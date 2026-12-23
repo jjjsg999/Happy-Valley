@@ -1,0 +1,53 @@
+// Shared by the browser and network checks: the real Worker offline, and phone-sized browsers.
+import { spawn } from 'node:child_process';
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+
+export const PORT = +(process.env.PORT || 8799), URL_ = `http://127.0.0.1:${PORT}`;
+export const sleep = ms => new Promise(r => setTimeout(r, ms));
+mkdirSync('test-results/shots', { recursive: true });
+
+export async function server() { // returns a stop function; reuses a server that is already up
+  const up = () => fetch(URL_).then(r => r.ok, () => false);
+  if (await up()) return () => {};
+  const p = spawn('node_modules/.bin/wrangler', ['dev', '--port', String(PORT), '--ip', '127.0.0.1', '--log-level', 'warn'], { env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
+  for (let i = 0; i < 100; i++) { if (await up()) return () => { try { process.kill(-p.pid, 'SIGTERM'); } catch {} }; await sleep(300); }
+  try { process.kill(-p.pid, 'SIGTERM'); } catch {}
+  throw new Error('wrangler dev did not start:\n' + log);
+}
+
+export const browser = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+
+export const errors = [];
+export function pageError(where, text) { errors.push(`${where}: ${text}`); appendFileSync('test-results/page-errors.txt', `${where}: ${text}\n`); }
+
+// One phone: its own browser context. `expect` lists console errors a test causes on purpose.
+export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1 } = {}) {
+  const context = await b.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch });
+  const page = await context.newPage();
+  const bad = t => { if (!expect.some(re => re.test(t))) pageError(label, t); };
+  page.on('pageerror', e => bad(String(e)));
+  page.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && /WebGL|THREE\./.test(m.text()) && !/GPU stall|software WebGL/i.test(m.text()))) bad(m.text()); });
+  await page.goto(URL_ + '/' + query);
+  await page.waitForSelector('#panel h1, #panel h2', { timeout: 60000 });
+  page.label = label; return page;
+}
+export const state = p => p.evaluate(() => window.__hv.state());
+export const until = async (p, fn, what, timeout = 30000) => {
+  const end = Date.now() + timeout; let s;
+  while (Date.now() < end) { s = await state(p); if (fn(s)) return s; await sleep(150); }
+  assert.fail(`${p.label}: timed out waiting for ${what}; last state ${JSON.stringify(s)}`);
+};
+export const onScreen = (p, name, timeout) => until(p, s => s.screen === name, `the ${name} screen`, timeout);
+export const shot = (p, name) => p.screenshot({ path: `test-results/shots/${name}.png`, timeout: 60000 });
+
+export async function createRace(p, name) { await p.fill('#name', name); await p.click('#create'); const s = await onScreen(p, 'lobby'); return s.code; }
+export async function joinByCode(p, name, code) { await p.fill('#name', name); await p.click('#join'); await p.fill('#code', code); await p.click('#joingo'); await onScreen(p, 'lobby'); }
+export async function readyAll(pages) {
+  for (const p of pages) await p.click('#ready');
+  await pages[0].waitForFunction(() => { const b = document.querySelector('#start'); return b && !b.disabled; }, null, { timeout: 30000 });
+}
+// Makes a rider do something sensible for the whole race, through the on-screen controls' keys.
+export async function drive(p, effort) { for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowDown'); for (let i = 0; i < effort; i++) await p.keyboard.press('ArrowUp'); }

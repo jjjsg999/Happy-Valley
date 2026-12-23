@@ -1,0 +1,42 @@
+// The message format between phones and the room, and the checks on everything a phone sends.
+//
+// Phone to room:  join {name, style, token, create}  ready {ready}  style {style}  start  again  leave  away
+//                 in {steer: -1|0|1, effort: 0..3, whip: 1}  ping {c}
+// Room to phone:  lobby  start  s (snapshot)  result  again  pong  full  none  taken  dropped
+// Phones send intentions only. There is no message that carries a position.
+import { STYLE_KEYS } from './field.js';
+
+export const MAX_BYTES = 300, NAME_MAX = 12;
+export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O: they read like 1 and 0
+export const CODE_RE = /^[A-HJ-NP-Z]{4}$/;
+export const makeCode = (rnd = Math.random) => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(rnd() * CODE_LETTERS.length)]).join('');
+
+export function cleanName(v) {
+  if (typeof v !== 'string') return '';
+  const s = v.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim();
+  return Array.from(s).slice(0, NAME_MAX).join('').trim();
+}
+
+// Returns a clean copy of a message, or null if it is malformed, oversized or unknown.
+export function parse(raw) {
+  if (typeof raw !== 'string' || raw.length > MAX_BYTES) return null;
+  let m; try { m = JSON.parse(raw); } catch { return null; }
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+  switch (m.k) {
+    case 'join':
+      if (typeof m.token !== 'string' || !/^[a-z0-9-]{8,64}$/i.test(m.token) || !STYLE_KEYS.includes(m.style)) return null;
+      return { k: 'join', name: cleanName(m.name), style: m.style, token: m.token, create: m.create === true };
+    case 'ready': return { k: 'ready', ready: m.ready === true };
+    case 'style': return STYLE_KEYS.includes(m.style) ? { k: 'style', style: m.style } : null;
+    case 'start': case 'again': case 'leave': case 'away': return { k: m.k };
+    case 'ping': return typeof m.c === 'number' && Number.isFinite(m.c) ? { k: 'ping', c: m.c } : null;
+    case 'in': {
+      const o = { k: 'in' };
+      if ([-1, 0, 1].includes(m.steer)) o.steer = m.steer;
+      if ([0, 1, 2, 3].includes(m.effort)) o.effort = m.effort;
+      if (m.whip === 1) o.whip = 1;
+      return o;
+    }
+    default: return null;
+  }
+}
