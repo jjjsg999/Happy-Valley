@@ -16,7 +16,10 @@ npm run verify   # every check; needs Chromium for Playwright
 |---|---|
 | [docs/SPEC.md](docs/SPEC.md) | What version 1 is, and what it is not |
 | [docs/PLAN.md](docs/PLAN.md) | Milestones and what must be proven |
-| [docs/GOAL.md](docs/GOAL.md) | The prompt that starts the build |
+| [docs/GOAL.md](docs/GOAL.md) | The prompt that built version 1 |
+| [docs/SPEC-2.md](docs/SPEC-2.md), [docs/PLAN-2.md](docs/PLAN-2.md) | Version 2: feel, courses and the cup. Not built yet |
+| [docs/GOAL-2.md](docs/GOAL-2.md) | The prompt that builds version 2 |
+| [next/](next/) | Version 2's race and cup rules, tuned and tested |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Chinese terms |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Where the design came from |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Putting it online so phones can open it |

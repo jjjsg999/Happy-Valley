@@ -1,5 +1,7 @@
 # Version 1: one race, 1 to 4 phones
 
+*Built and live. Version 2 adds [SPEC-2.md](SPEC-2.md), which wins where the two differ.*
+
 ## The idea
 Friends each open the game on their own phone and ride in the **same race at the same time**. Every phone is a complete game: its own 3D view from behind its own horse, and its own controls. There is no shared screen, app install, account or payment.
 

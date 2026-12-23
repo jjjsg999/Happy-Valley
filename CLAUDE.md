@@ -1,13 +1,13 @@
 # Happy Valley: working notes
 
-A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their own phone. Read `docs/SPEC.md` for what to build and `docs/PLAN.md` for the order and the proof required.
+A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their own phone. Version 1 is live (`docs/SPEC.md`). Version 2 is next: read `docs/SPEC-2.md` for what to build, `docs/PLAN-2.md` for the order and the proof required, and `next/README.md` for the parts already proven.
 
 ## Fixed
-- `prototype/` and `acceptance/` are frozen. Never edit them. `sha256sum -c acceptance/checksums.txt` must stay OK.
-- The race rules are playtested. `src/shared/race.js` starts as an exact copy of `prototype/race.js`, and its numbers and behaviour do not change in version 1. `acceptance/rules.test.mjs` proves it.
-- The Arcade look is the only look in version 1.
+- `prototype/`, `next/` and `acceptance/` are frozen. Never edit them. `sha256sum -c acceptance/checksums.txt` must stay OK.
+- Version 1's race rules are `prototype/race.js`, proven by `acceptance/rules.test.mjs`. Version 2 replaces them with the tuned rules in `next/`, proven by `acceptance/rules2.test.mjs`. Copy them into `src/shared/`; do not change their numbers or behaviour.
+- The Arcade look is the only look.
 - The repository is public. No keys, tokens, personal names or private data in files or commits.
-- Free services only. Do not deploy: the owner connects Cloudflare (`docs/DEPLOY.md`).
+- Free services only. **`main` is the live game:** Cloudflare publishes every push to it (`docs/DEPLOY.md`). Work on the branch `version-2` until everything passes.
 
 ## Shape of the code
 - `src/shared/`: rules, room and prediction. Plain JavaScript with no browser, Three.js or Cloudflare code, so Node can test it.
@@ -26,4 +26,7 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 - `wrangler dev` runs the real Durable Object code offline. Set `WRANGLER_SEND_METRICS=false`.
 - Inside a Worker the clock only moves between events. Count fixed steps, as `spike/worker.js` does.
 - A running `setInterval` keeps a Durable Object awake and uses the free allowance. Run it only during a race.
+- Keep every horse object the same shape. Mixed fields made the rules five times slower.
+- A hill at its true height cannot be seen from behind the horse. `next/track.js` draws it steeper; see `next/README.md` for the camera.
+- A test that finds a server already running reuses it. Stop your own `wrangler dev` before running the browser or network tests.
 - Do not run the horses' AI on phones. Phones replay the rules with each rival's last known steering and effort.
