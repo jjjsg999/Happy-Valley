@@ -1,15 +1,15 @@
 // The message format between phones and the room, and the checks on everything a phone sends.
 //
-// Phone to room:  join {v, name, style, token, create}  ready {ready}  style {style}  name {name}  setup {game, course, mode, random}  start
+// Phone to room:  join {v, name, style, token, create}  ready {ready}  style {style}  name {name}  setup {game, course, time, mode, random}  start
 //                 pick {style, gate}  next  again  lobby  leave  away  in {steer: -1|0|1, effort: 0..3, whip: 1}  ping {c}
 //                 test {speed, close}  (only a test server listens to it)
 // Room to phone:  lobby  cup  start  s (snapshot)  result  again  pong  full  none  taken  dropped  old
 // Phones send intentions only. There is no message that carries a position.
 import { STYLE_KEYS } from './field.js';
 import { COURSES, MODES } from './race.js';
-import { GATES } from './cup.js';
+import { GATES, TIMES, usualTime } from './cup.js';
 
-export const VERSION = 2; // a page older than the server is told to reload
+export const VERSION = 3; // a page older than the server is told to reload
 export const MAX_BYTES = 300, NAME_MAX = 12;
 export const GAMES = ['single', 3, 5];
 export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O: they read like 1 and 0
@@ -34,7 +34,7 @@ export function parse(raw) {
     case 'ready': return { k: 'ready', ready: m.ready === true };
     case 'name': return { k: 'name', name: cleanName(m.name) };
     case 'style': return STYLE_KEYS.includes(m.style) ? { k: 'style', style: m.style } : null;
-    case 'setup': return GAMES.includes(m.game) && Object.hasOwn(COURSES, m.course) && Object.hasOwn(MODES, m.mode) ? { k: 'setup', game: m.game, course: m.course, mode: m.mode, random: m.random === true } : null;
+    case 'setup': return GAMES.includes(m.game) && Object.hasOwn(COURSES, m.course) && Object.hasOwn(MODES, m.mode) ? { k: 'setup', game: m.game, course: m.course, time: TIMES.includes(m.time) ? m.time : usualTime(m.course), mode: m.mode, random: m.random === true } : null;
     case 'pick': return STYLE_KEYS.includes(m.style) ? { k: 'pick', style: m.style, gate: Object.hasOwn(GATES, m.gate) ? m.gate : undefined } : null;
     case 'start': case 'next': case 'again': case 'lobby': case 'leave': case 'away': return { k: m.k };
     case 'ping': return typeof m.c === 'number' && Number.isFinite(m.c) ? { k: 'ping', c: m.c } : null;

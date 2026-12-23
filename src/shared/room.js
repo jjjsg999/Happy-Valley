@@ -3,7 +3,7 @@
 // The caller passes the clock in (seconds). While `running` is true it calls tick() TICK times a second.
 // Between races no fast timer runs: the caller calls tick() once at `wakeAt`.
 import { makeRace, step, whip, finishers, timeLimit, COURSES } from './race.js';
-import { makeCup, cupEntries, scoreRace, autoPick, standings, isOver } from './cup.js';
+import { makeCup, cupEntries, cupTimes, scoreRace, autoPick, standings, isOver } from './cup.js';
 import { makeField, RIDERS_MAX, START_EFFORT } from './field.js';
 import { parse, VERSION } from './protocol.js';
 
@@ -24,7 +24,7 @@ export class Room {
     Object.assign(this, { send, rnd, code, local, testing });
     this.members = []; // in join order: {id, token, name, style, ready, cid, away, seen}
     this.conns = new Map(); // cid -> {tokens, at}
-    this.settings = { game: 'single', course: 'valley1200', mode: 'normal', random: false };
+    this.settings = { game: 'single', course: 'valley1200', time: 'night', mode: 'normal', random: false };
     this.nextId = 1; this.now = 0; this.reset();
   }
   reset() {
@@ -65,7 +65,7 @@ export class Room {
     if (m.k === 'ready') { p.ready = m.ready; this.lobby(); }
     else if (m.k === 'name') { p.name = m.name; this.lobby(); }
     else if (m.k === 'style') { p.style = m.style; this.lobby(); }
-    else if (m.k === 'setup') { if (p.id === this.hostId) { this.settings = { game: m.game, course: m.course, mode: m.mode, random: m.random }; this.lobby(); } }
+    else if (m.k === 'setup') { if (p.id === this.hostId) { this.settings = { game: m.game, course: m.course, time: m.time, mode: m.mode, random: m.random }; this.lobby(); } }
     else if (m.k === 'start') this.start(p, now);
   }
 
@@ -236,7 +236,7 @@ export class Room {
   }
   startMessage(p) {
     const R = this.race, cup = this.cup;
-    return { k: 'start', you: p.id, wait: r3(this.wait * TICK), t: r3(R.t), course: R.course.key, mode: R.mode, speed: this.test.speed,
+    return { k: 'start', you: p.id, wait: r3(this.wait * TICK), t: r3(R.t), course: R.course.key, time: cup ? cupTimes(cup.courses)[cup.next] : this.settings.time, mode: R.mode, speed: this.test.speed,
       final: !!cup && cup.next === cup.races - 1,
       roster: R.horses.map(h => ({ id: h.id, name: h.name, style: h.style, human: h.person, colour: h.colour, ability: h.ability, form: h.form, effort: h.effort })),
       cup: cup ? { race: cup.next, of: cup.races, points: Object.fromEntries(cup.riders.map(r => [r.id, r.points])) } : null };
@@ -306,7 +306,7 @@ function closeFinish(R, place) {
     const ahead = byPlace.filter(h => !pair.includes(h)).slice(0, place - 1);
     R.held = [...ahead, ...pair, ...byPlace.filter(h => !pair.includes(h) && !ahead.includes(h))];
   }
-  const behind = k => k < place - 1 ? k : place - 1 + (k === place - 1 ? 0 : k === place ? 0.2 : 4 + (k - place)); // metres behind the first of them
+  const behind = k => k < place - 1 ? k * 2.5 : (place - 1) * 2.5 + (k === place - 1 ? 0 : k === place ? 0.2 : 4 + (k - place)); // metres behind the first of them
   const [ref] = R.held; ref.x = 1.2;
   R.held.forEach((h, k) => { if (h.done || !k) return; h.s = ref.s - behind(k); h.v = ref.v; h.x = 1.2 + (k % 8) * 1.5; h.vx = 0; h.steer = 0; });
 }

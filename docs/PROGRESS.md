@@ -12,10 +12,17 @@
 | N6 the cup | Done | `tests/unit/` cup and room rules; `tests/browser/cup.mjs`, a cup of three on four phones |
 | N7 podium, final arch, cup of five, random order | Done | `tests/browser/cup.mjs`, `tests/browser/alone.mjs`; podium screenshots in portrait and landscape |
 | N8 trouble and screen sizes | Done | `tests/browser/cup-trouble.mjs`; screens at 320x568, 390x844, 844x390 and 932x430 in both languages; `docs/PLAYTEST.md` |
+| Polish after the first real-phone playtest | Done on branch `polish-1` | See below |
 
-`npm run verify` runs the 15 checks listed in `docs/PLAN-2.md`. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
+`npm run verify` runs the 15 checks listed in `docs/PLAN-2.md` and `tests/browser/smooth.mjs`. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
 Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
+
+## After the first real-phone playtest (one player, iPhone, sound off)
+- **The picture stopped for half a second to a second, twice, in the first race.** The big screen, the finish and the replay were drawn for the first time in mid-race, and the phone had to prepare about ten shaders at 400 m to go. Now everything is prepared behind the menu (`View.prepare`, `View.warm`). `tests/browser/smooth.mjs` fails if anything is prepared between the gates and the line.
+- **No photo for a win by 0.06 s.** The limit was a head (0.028 s) for every place. It is now half a length (0.075 s) for a win that involves a person, and a head for 2nd and 3rd. New margins: neck and half a length.
+- **The menus showed only towers.** Horses now gallop in slow motion behind them. The horses wear red bridles and breastplates and have striped silks.
+- **The surroundings were dull and all alike.** Both courses were rebuilt from photos, and both now race by day and at night.
 
 ## Faults found in screenshots and fixed (version 2)
 - Pressing right moved the horse left.

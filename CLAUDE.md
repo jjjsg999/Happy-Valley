@@ -34,4 +34,6 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 - `renderer.info` counts one pass unless `autoReset` is off. Count the shadow and big-screen passes too.
 - This machine can freeze a test phone for over 1.6 s in mid-race. The room then treats it as dropped and moves the host role. Tests must press Start on whichever phone is host.
 - A test that finds a server already running reuses it. Stop your own `wrangler dev` before running the browser or network tests.
+- Never draw anything for the first time in mid-race: on a phone that stops the picture for up to a second. Add it to `View.warm`, and do not switch shadows or lights on or off during a race, because that remakes every shader.
+- Buildings are blocks in one mesh with windows drawn by a shader (`surround.js`). Add to it rather than adding meshes: each mesh costs a draw call in the race and another on the big screen.
 - Do not run the horses' AI on phones. Phones replay the rules with each rival's last known steering and effort.

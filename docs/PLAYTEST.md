@@ -30,6 +30,9 @@ Also untried on any real phone. Each line needs a person to judge it.
 - [ ] **Steering:** right is right, and every bend turns right with the rail on your right.
 - [ ] **Courses:** the four feel different. At Happy Valley, can you tell when you are going down and up the dip?
 - [ ] **Photo finish:** a thrill or a delay? Can you read who won before it moves on?
+- [ ] **No freezes:** in the first race after opening the page, the picture never stops, above all at 400 m to go and at the finish. Try both courses.
+- [ ] **Day and night:** which do you like best at each course? Can you still see every horse, the rail and the *Sprint* sign at night?
+- [ ] **Menus:** the moving picture is a pleasure, and the menu still answers at once.
 - [ ] **A cup of three with friends:** picking is quick enough, the reveal is fun, the table is readable, and the last race matters.
 - [ ] **A cup of five**, in random order.
 - [ ] **Leaving and returning in a cup:** lock a phone while picking and between races. The same rider and points come back.

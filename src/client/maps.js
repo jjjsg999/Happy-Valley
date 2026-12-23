@@ -25,7 +25,9 @@ export function profile(c, w, base, up) {
 }
 
 // The card used in the lobby, the cup and the countdown: map, name, length, hills and the style it suits.
-export function courseCard(key, extra = '') {
+// time: 'day' or 'night', shown as a sun or a moon. pick: what to do when the host taps the other one; leave it out to show the time only.
+export const SKY = { day: '☀️', night: '🌙' };
+export function courseCard(key, extra = '', time = null, pick = null) {
   const c = COURSES[key], m = mapPath(c), card = document.createElement('div'); card.className = `course ${extra}`; card.dataset.course = key;
   const shape = c.hills.length ? T.dip : c.bends.length ? T.flatTrack : T.straight;
   card.append(svg('0 0 100 78', `<path d="${m.d}" fill="none" stroke="#6fa544" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${m.d}" fill="none" stroke="#fff" stroke-width="1.2"/>`
@@ -33,7 +35,10 @@ export function courseCard(key, extra = '') {
     + `<polygon points="0,78 ${profile(c, 100, 72, c.hills.length ? 9 : 0)} 100,78" fill="#b99a6b"/>`, 'map'));
   const words = document.createElement('div');
   for (const [tag, text] of [['b', T.courses[key][0]], ['span', `${T.metres(c.len)} · ${shape}`], ['span', T.courses[key][1]]]) { const e = document.createElement(tag); e.textContent = text; words.append(e); }
-  card.append(words); return card;
+  card.append(words);
+  if (time) { card.dataset.time = time; const box = document.createElement('div'); box.className = pick ? 'seg times' : 'time'; if (pick) { box.id = 'times'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', T.timeLabel); }
+    for (const k of pick ? Object.keys(SKY) : [time]) { const e = document.createElement(pick ? 'button' : 'span'); e.textContent = SKY[k]; e.setAttribute('aria-label', T.times[k]); if (pick) { e.type = 'button'; e.dataset.v = k; e.setAttribute('aria-pressed', String(k === time)); e.onclick = () => pick(k); } else e.setAttribute('role', 'img'); box.append(e); } card.append(box); }
+  return card;
 }
 
 // The strip along the top of the race: the course from the side, the sprint point, you and your friends.

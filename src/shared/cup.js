@@ -4,6 +4,11 @@ export const STYLE_KEYS = ['leader', 'stalker', 'closer'];
 export const POINTS = [12, 9, 7, 5, 4, 3, 2, 1, 0, 0];     // by place. The final counts double
 // The fixed order. Five races open with the course that suits everyone, visit each course once, and both cups end at Happy Valley over 1650 m.
 export const PROGRAMMES = { 3: ['valley1200', 'shatin1600', 'valley1650'], 5: ['shatin1000', 'valley1200', 'shatin1600', 'valley1200', 'valley1650'] };
+// Both places race by day and at night. usual: what a place is known for.
+export const TIMES = ['day', 'night'], USUAL = { valley: 'night', shatin: 'day' };
+export const usualTime = key => USUAL[COURSES[key].place];
+// The time of each race of a cup: the first visit to a place at its usual time, the next at the other. The final is always at night.
+export function cupTimes(courses) { const been = {}; return courses.map((k, i) => { const p = COURSES[k].place, n = been[p] = (been[p] || 0) + 1; return i === courses.length - 1 ? 'night' : n % 2 ? USUAL[p] : TIMES.find(t => t !== USUAL[p]); }); }
 export const GATES = { inside: [0, 1, 2], middle: [3, 4, 5, 6], outside: [7, 8, 9] };
 const WANT = { leader: 3, stalker: 4, closer: 3 };          // the mix of styles that tested as balanced
 const shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

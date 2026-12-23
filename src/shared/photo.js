@@ -1,19 +1,19 @@
 // Close finishes: when to show a photo, the slow-motion replay, and where each horse stands in the picture. No graphics here (see scene.js).
 // Races always run in real time. All of this happens afterwards, from the server's finishing times, so a picture can never disagree with the result.
 export const LINE_SPEED = 17;                                              // metres a second at the line: turns a gap in time into a gap in the photo
-export const MARGINS = [[0.007, 'nose'], [0.014, 'shortHead'], [0.028, 'head']]; // seconds between two horses, up to this much
-export const CLOSE = 0.028;                                                // a head or less is a photo. Half a length was tried: 80% of races between four good riders needed one
+export const MARGINS = [[0.007, 'nose'], [0.014, 'shortHead'], [0.028, 'head'], [0.045, 'neck'], [0.075, 'halfLength']]; // seconds between two horses, up to this much
+export const CLOSE = [0.075, 0.028, 0.028];                                // a photo when this close, for 1st, 2nd and 3rd: half a length for the win, a head for a place. Half a length for all three was tried: 80% of races between four good riders needed one
 export const REPLAY = { before: 1.2, after: 0.15, rate: 0.25 };            // seconds of the race shown before and after the line, and the speed it is shown at
 export const PHOTO_SECONDS = 4.5;
 
 export const marginOf = gap => MARGINS.find(([most]) => gap <= most + 1e-9)?.[1] ?? null;
 // horses: every horse in the race, with `done` (0 while running) and `person`. Returns those home so far, first to last.
 export const home = horses => horses.filter(h => h.done).sort((a, b) => a.done - b.done).map(h => ({ i: h.i, time: h.done, person: h.person }));
-// Which place needs a photo: 1st, 2nd or 3rd, when a head or less separates it from the next horse. Call it when four horses are home: the first three places are then settled.
-// A place that involves a person comes before one that does not. Between AI horses, only 1st is worth a photo.
+// Which place needs a photo: 1st, when half a length or less separates it from 2nd, or 2nd or 3rd, when a head or less does. Call it when four horses are home: the first three places are then settled.
+// A place that involves a person comes before one that does not. Between AI horses, only 1st is worth a photo, and only when a head or less decides it.
 export function contested(order) {
-  const near = [0, 1, 2].filter(k => order[k + 1]?.time && order[k + 1].time - order[k].time <= CLOSE + 1e-9);
-  const k = near.find(k => order[k].person || order[k + 1].person) ?? near.find(k => k === 0);
+  const near = [0, 1, 2].filter(k => order[k + 1]?.time && order[k + 1].time - order[k].time <= CLOSE[k] + 1e-9);
+  const k = near.find(k => order[k].person || order[k + 1].person) ?? near.find(k => k === 0 && order[1].time - order[0].time <= CLOSE[1] + 1e-9);
   if (k === undefined) return null;
   const gap = order[k + 1].time - order[k].time;
   return { place: k + 1, first: order[k].i, second: order[k + 1].i, time: order[k].time, gap, margin: marginOf(gap) };

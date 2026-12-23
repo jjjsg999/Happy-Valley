@@ -1,3 +1,5 @@
+// Signs around the courses, the same in both languages, as signs in Hong Kong are. wide: along the buildings beside the track. towers: on top of the city's towers. All invented.
+export const SIGNS = { wide: ['HAPPY VALLEY 跑馬地', 'GOOD LUCK 馬到功成', 'SHA TIN 沙田'], towers: ['飛馬', 'LUCKY PLUM', '翡翠', 'NIGHT FERRY', '大勝', 'PAPER KITE', '紅封包', 'SILVER WOK'] };
 // Every word the player reads is here, in each language. Add a key to one language and the unit tests ask for the others.
 // After changing the Chinese, run scripts/font-zh.sh so that the display font has every character. Terms: docs/GLOSSARY.md
 const en = {
@@ -24,9 +26,9 @@ const en = {
   courses: { valley1200: ['Happy Valley 1200\u00a0m', 'Suits a Leader'], valley1650: ['Happy Valley 1650\u00a0m', 'Suits a Stalker'], shatin1600: ['Sha Tin 1600\u00a0m', 'Suits a Closer'], shatin1000: ['Sha Tin 1000\u00a0m straight', 'Suits anyone'] },
   places2: { valley: 'Happy Valley', shatin: 'Sha Tin' }, credit: 'Course shapes © OpenStreetMap contributors',
   modes: { normal: ['Normal', 'For everyone. Your horse helps you.'], expert: ['Expert', 'Real gate odds. Every mistake costs.'] },
-  games: { single: 'Single race', 3: 'Cup of 3', 5: 'Cup of 5' }, gameLabel: 'Race or cup', courseLabel: 'Course', modeLabel: 'Mode', orders: { fixed: 'Fixed order', random: 'Random order' }, orderLabel: 'Order of courses',
+  games: { single: 'Single race', 3: 'Cup of 3', 5: 'Cup of 5' }, gameLabel: 'Race or cup', courseLabel: 'Course', timeLabel: 'Day or night', times: { day: 'Day', night: 'Night' }, modeLabel: 'Mode', orders: { fixed: 'Fixed order', random: 'Random order' }, orderLabel: 'Order of courses',
   bigHeart: 'Big Heart!', heartReady: 'Heart ready!', letsGo: 'Let’s go!', heartWas: n => `Heart ${n}`,
-  photo: 'Photo!', photoFor: ['Photo for 1st', 'Photo for 2nd', 'Photo for 3rd'], margins: { nose: 'Nose', shortHead: 'Short head', head: 'Head' }, by: (who, m) => `${who} by a ${m.toLowerCase()}`, skip: 'Tap to skip', replay: 'Replay', boardTitle: 'ORDER',
+  photo: 'Photo!', photoFor: ['Photo for 1st', 'Photo for 2nd', 'Photo for 3rd'], margins: { nose: 'Nose', shortHead: 'Short head', head: 'Head', neck: 'Neck', halfLength: 'Half length' }, by: (who, m) => `${who} by a ${m.toLowerCase()}`, skip: 'Tap to skip', replay: 'Replay', boardTitle: 'ORDER',
   coach: {
     'job.leader': 'Get me to the front early, then settle.', 'job.stalker': 'Keep me 3rd to 5th, just behind the leaders.', 'job.closer': 'Tuck me in behind the others, and wait.',
     valley1200: 'Short home straight: be close by the last bend.', valley1650: 'There’s a dip in the back straight: roll down, push up.', shatin1600: 'Long home straight: there’s time, so wait.', shatin1000: 'Straight all the way: find a clear path.',
@@ -75,9 +77,9 @@ const zh = {
   courses: { valley1200: ['跑馬地 1200\u00a0米', '適合領放'], valley1650: ['跑馬地 1650\u00a0米', '適合跟前'], shatin1600: ['沙田 1600\u00a0米', '適合後上'], shatin1000: ['沙田 1000\u00a0米直路', '任何跑法皆宜'] },
   places2: { valley: '跑馬地', shatin: '沙田' }, credit: '賽道形狀 © OpenStreetMap 貢獻者',
   modes: { normal: ['普通', '適合所有人，馬匹會給你提示'], expert: ['專家', '檔位優劣如真實賽事，失誤代價更大'] },
-  games: { single: '單場賽事', 3: '三場盃賽', 5: '五場盃賽' }, gameLabel: '單場或盃賽', courseLabel: '賽道', modeLabel: '模式', orders: { fixed: '固定賽程', random: '隨機賽程' }, orderLabel: '賽道次序',
+  games: { single: '單場賽事', 3: '三場盃賽', 5: '五場盃賽' }, gameLabel: '單場或盃賽', courseLabel: '賽道', timeLabel: '日間或夜間', times: { day: '日間', night: '夜間' }, modeLabel: '模式', orders: { fixed: '固定賽程', random: '隨機賽程' }, orderLabel: '賽道次序',
   bigHeart: '鬥心旺盛！', heartReady: '鬥心就緒！', letsGo: '出發！', heartWas: n => `鬥心 ${n}`,
-  photo: '影相！', photoFor: ['影相定第一', '影相定第二', '影相定第三'], margins: { nose: '鼻位', shortHead: '短馬頭位', head: '馬頭位' }, by: (who, m) => `${who}以${m}勝出`, skip: '點按略過', replay: '重播', boardTitle: '走位',
+  photo: '影相！', photoFor: ['影相定第一', '影相定第二', '影相定第三'], margins: { nose: '鼻位', shortHead: '短馬頭位', head: '馬頭位', neck: '頸位', halfLength: '半個馬位' }, by: (who, m) => `${who}以${m}勝出`, skip: '點按略過', replay: '重播', boardTitle: '走位',
   coach: {
     'job.leader': '早段帶我搶到前面，然後留力。', 'job.stalker': '讓我排第三至第五，緊跟領放馬。', 'job.closer': '讓我躲在馬群後面，等待時機。',
     valley1200: '終點直路較短：最後一彎前就要靠近。', valley1650: '對面直路先落後上：落坡順勢，上坡加把勁。', shatin1600: '終點直路很長：時間充裕，沉住氣。', shatin1000: '全程直路：找一條暢通的路。',

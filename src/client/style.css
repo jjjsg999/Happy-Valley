@@ -76,7 +76,7 @@ body.menu #pad,body.menu #bubble,body.menu #place,body.menu #radar,body.menu #fr
   #panel.lobby{max-width:860px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-auto-flow:row dense;align-content:start;column-gap:14px}
   #panel.lobby>.share,#panel.lobby>#namebox,#panel.lobby>h2,#panel.lobby>b,#panel.lobby>#back{grid-column:1}
   #panel.lobby>#riders,#panel.lobby>#actions{grid-column:2}
-  #panel.lobby #choices .course{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:2px 6px}#panel.lobby #choices .course b{font-size:14px}#panel.lobby #choices .course span{font-size:11px;line-height:1.2}
+  #panel.lobby #choices .course{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:2px 6px}#panel.lobby #choices .course[data-time]{grid-template-columns:52px minmax(0,1fr) auto}#panel.lobby #choices .course .times{grid-auto-flow:column}#panel.lobby #choices .course b{font-size:14px}#panel.lobby #choices .course span{font-size:11px;line-height:1.2}
   #panel.lobby>.share{grid-row:span 2;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px}
   #panel.lobby .styles button{padding:6px}
   /* riding alone there is nothing for a second column */
@@ -116,9 +116,11 @@ body:not([data-screen=race]) #snd{display:none}
 .course{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border-radius:12px;padding:6px 10px}
 .course .map{width:100%;height:auto;display:block}
 .course div{display:grid;line-height:1.3}.course b{font:400 18px var(--big)}.course span{font-size:13px;color:#5b4d70}
+.course[data-time]{grid-template-columns:112px minmax(0,1fr) auto}.course .times{grid-auto-flow:row;gap:4px}.course .times button{width:46px;height:44px;font-size:20px;padding:0}.course .time{font-size:20px}.course.mini .time{font-size:15px}.course.mini .time span{font-size:inherit}
+.course .time span{font-size:inherit}
 .courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 @media (max-width:359px){.courses{grid-template-columns:minmax(0,1fr)}}
-.course.mini{grid-template-columns:64px minmax(0,1fr);gap:6px;padding:4px 6px}.course.mini b{font-size:14px}.course.mini span{font-size:11px;line-height:1.25}
+.course.mini{grid-template-columns:64px minmax(0,1fr);gap:6px;padding:4px 6px}.course.mini[data-time]{grid-template-columns:64px minmax(0,1fr);position:relative}.course.mini .time{position:absolute;right:6px;bottom:3px}.course.mini b{font-size:14px}.course.mini span{font-size:11px;line-height:1.25}
 .lines{margin:0;padding-left:20px;display:grid;gap:4px}
 /* picking a horse */
 #secs{font:400 24px var(--big);color:var(--coral)}

@@ -68,7 +68,7 @@ So a beginner who likes one style can stay with it, and learning the courses sti
 
 The first coach made Stalkers and Closers finish worse: *drop back* and *move up* chased each other. Two things fixed it: judging by metres behind the leader as well as by place, and *steady*, which says when to stop.
 
-**Photos.** With half a length as the limit, 80% of races between four good riders needed one. With a head, 19 to 21% of races for a good rider alone, 8 to 12% for a beginner alone, and 13 to 43% for four people.
+**Photos.** With half a length as the limit, 80% of races between four good riders needed one. With a head, a rider who won by 0.06 s got none, and that felt like a fault. So it is half a length for the win and a head for 2nd and 3rd: about 25 to 37% of races for a good rider alone, 12% for a beginner alone, 27 to 63% for four people.
 
 ## Facts for the build
 - **Prediction works with these rules.** Four simulated phones on `wrangler dev`, on an earlier hilly course, Normal, 60 to 90 ms one-way: same result on all four, own horse 99% within 0.26 m, rivals 0.39 m. At 150 to 210 ms: 0.74 m and 1.13 m. It needed three changes: add `kick` to `FIELDS` in `room.js`; send `ability`, the course and the mode with the roster; and on the phone call `makeRace` with `human: true` (no AI) and `person` set to whether the horse is a person's.

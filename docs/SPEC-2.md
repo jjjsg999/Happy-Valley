@@ -33,7 +33,9 @@ Adds to `docs/SPEC.md`. Where the two differ, this file wins. Everything not men
 
 ## 1. The courses
 `next/scene.js` is a working scene for both racecourses, within budget. Start from it and match `docs/reference/courses.jpg`.
-- **Happy Valley** at night: floodlights, lit apartment towers close by, a dip in the back straight. **Sha Tin** by day: river, green hills, towers, palms, light masts.
+- **Surroundings** (`src/client/surround.js`, drawn from the owner's photos, which are not in the repository). **Happy Valley:** a long curved grandstand with a lit balcony on every floor, tents on the lawn, sports pitches and a long low building inside the track, homes and low blocks close by, offices straight ahead on the way home, hills behind; a dip in the back straight. **Sha Tin:** the river with mountains across it, long rows of matching towers, deep packed terraces under one leaning roof, a dirt track and a park with ponds inside the turf. Signs carry invented names only.
+- **Day and night** at both courses. In a single race the host picks (sun or moon on the course card); another place starts at its usual time, night at Happy Valley and day at Sha Tin. A cup sets the time of each race by itself (`cupTimes`): the final is always at night. It changes nothing in the rules.
+- **Behind the menus** the field gallops in slow motion on the course that comes next, filmed from four places in turn; after a race, the winner leads. It stops after 90 seconds, on a slow phone, and for people who ask their phone for less motion.
 - **Finish:** the yellow and navy arch beside the right-hand rail, turned partly towards the riders; dark red winning post, flower beds, hedge, crowd with phones. **Sprint point:** an orange post on the right, with the word in the player's language.
 - **Big screen** beyond the finish: this race and its running order. Draw it about 8 times a second, only over the last 400 m and in the replay.
 - **The last race of a cup** has the navy *CUP FINAL 跑馬地盃決賽* arch.
@@ -53,7 +55,7 @@ Adds to `docs/SPEC.md`. Where the two differ, this file wins. Everything not men
 
 ## 3. Photo finish
 The race is never slowed, paused or cut. All of this comes after your own horse is home. Logic: `next/photo.js`. Pictures: `World.beside`, `poseAt` and `photo` in `next/scene.js`. Match `docs/reference/finish-and-photo.jpg` and `finish-upright.jpg`.
-1. **When.** `contested()`: a head or less (0.028 s) between two horses for 1st, 2nd or 3rd. It can be asked once four horses are home, so there is no need to wait for the last one. Until it is settled, the two horses' places read *Photo!* everywhere on screen.
+1. **When.** `contested()`: half a length or less (0.075 s) for a win that involves a person, or a head or less (0.028 s) for 2nd, for 3rd, or for a win between AI horses. It can be asked once four horses are home, so there is no need to wait for the last one. Until it is settled, the two horses' places read *Photo!* everywhere on screen.
 2. **Replay.** From the stands beside the line, at a quarter of the speed, about 5 seconds. `Recorder` keeps the finish; it is fed every server snapshot. No white line here. If this phone missed part of the finish (`covers()` is false), go straight to the photo.
 3. **Photo.** Cut to the striped photo: green stripes, the board along the top with the course in both languages, race number and date, white cloths with big blue numbers, a blue frame. The thin white line slides in and stops at the nose of the horse that takes the place. Beside it: the crest and *Photo for 1st*, *2nd* or *3rd*, clear of the horses. Then the winner's name and the margin: nose, short head or head.
 4. A tap skips to the photo, and another to the result. Each phone plays its own; nobody waits for anybody.

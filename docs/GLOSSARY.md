@@ -38,7 +38,8 @@ Version 2 (suggested; keep them unless they do not fit the screen):
 | Big Heart! / Heart ready! / Let's go! | 鬥心旺盛！ / 鬥心就緒！ / 出發！ | At the sprint point |
 | Photo! | 影相！ | As said in Hong Kong racing |
 | Photo for 1st / 2nd / 3rd | 影相定第一 / 影相定第二 / 影相定第三 | |
-| Nose / Short head / Head | 鼻位 / 短馬頭位 / 馬頭位 | Margins |
+| Day / Night | 日間 / 夜間 | When a race is run |
+| Nose / Short head / Head / Neck / Half length | 鼻位 / 短馬頭位 / 馬頭位 / 頸位 / 半個馬位 | Margins |
 | Standings / Podium | 積分榜 / 頒獎台 | |
 | Champion / Second / Third | 冠軍 / 亞軍 / 季軍 | |
 | Sound on / off | 音效：開 / 關 | |

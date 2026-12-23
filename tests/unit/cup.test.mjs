@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Room, TICK, COUNTDOWN, PICK_TIME, OPENING_TIME, TABLE_TIME, CUP_GRACE } from '../../src/shared/room.js';
 import { VERSION, parse } from '../../src/shared/protocol.js';
-import { POINTS, PROGRAMMES, STYLE_KEYS, GATES, standings } from '../../src/shared/cup.js';
+import { POINTS, PROGRAMMES, STYLE_KEYS, GATES, standings, cupTimes, programme } from '../../src/shared/cup.js';
 import { COURSES } from '../../src/shared/race.js';
 
 const seeded = seed => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -182,4 +182,10 @@ test('the mode holds for the whole cup, and no lobby style is used', () => {
 test('the new messages are checked like the old ones', () => {
   for (const raw of ['{"k":"pick","style":"dragon"}', '{"k":"setup","game":4,"course":"valley1200","mode":"normal"}', '{"k":"setup","game":3,"course":"__proto__","mode":"normal"}', '{"k":"setup","game":3,"course":"valley1200","mode":"toString"}']) assert.equal(parse(raw), null, raw);
   assert.deepEqual(parse('{"k":"pick","style":"leader","gate":"constructor"}'), { k: 'pick', style: 'leader', gate: undefined });
+});
+
+test('every cup has day and night, changes the light when it returns to a place, and ends at night', () => {
+  for (const n of [3, 5]) { const t = cupTimes(PROGRAMMES[n]); assert.equal(t.length, n); assert.equal(t.at(-1), 'night'); assert.ok(t.includes('day')); }
+  assert.deepEqual(cupTimes(PROGRAMMES[5]), ['day', 'night', 'night', 'day', 'night']);
+  for (let k = 1; k <= 200; k++) assert.equal(cupTimes(programme(5, true, seeded(k))).at(-1), 'night');
 });

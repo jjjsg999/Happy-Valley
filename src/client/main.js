@@ -4,9 +4,9 @@ import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/800.css';
 import './style.css';
 import qrcode from 'qrcode-generator';
-import { makeRace, step, COURSES, MODES } from '../shared/race.js';
-import { GATES, programme } from '../shared/cup.js';
-import { makeField, STYLE_KEYS } from '../shared/field.js';
+import { COURSES, MODES } from '../shared/race.js';
+import { GATES, TIMES, programme, cupTimes, usualTime } from '../shared/cup.js';
+import { STYLE_KEYS } from '../shared/field.js';
 import { CODE_RE, GAMES, makeCode, cleanName } from '../shared/protocol.js';
 import { contested, home as homeOrder, replayTime, PHOTO_SECONDS } from '../shared/photo.js';
 import { Coach } from '../shared/coach.js';
@@ -32,23 +32,19 @@ let screen = 'home', net = null, lobby = null, cup = null, session = null, run =
 let choice = {}, openingEnds = 0, opened = false, sendPrefs = false, deadline = 0, tableFrom = '';
 const solo = () => !!net?.local;
 // what the host chose last time
-const prefs = () => ({ game: GAMES.find(g => String(g) === stored(localStorage, 'hv-game')) ?? 'single', course: Object.hasOwn(COURSES, stored(localStorage, 'hv-course')) ? stored(localStorage, 'hv-course') : 'valley1200', mode: Object.hasOwn(MODES, stored(localStorage, 'hv-mode')) ? stored(localStorage, 'hv-mode') : 'normal', random: stored(localStorage, 'hv-random') === '1' });
+const prefs = () => ({ game: GAMES.find(g => String(g) === stored(localStorage, 'hv-game')) ?? 'single', course: Object.hasOwn(COURSES, stored(localStorage, 'hv-course')) ? stored(localStorage, 'hv-course') : 'valley1200', time: lastTime(), mode: Object.hasOwn(MODES, stored(localStorage, 'hv-mode')) ? stored(localStorage, 'hv-mode') : 'normal', random: stored(localStorage, 'hv-random') === '1' });
 
 const sound = makeSound();
 const view = new View(broken => { $('no3d').hidden = !broken; document.body.classList.toggle('broken', broken); });
 const controls = makeControls(m => { if (!session || (screen !== 'race' && screen !== 'countdown')) return; session.input(now(), m); net?.send({ k: 'in', ...m }); });
 lockPage();
-// the picture behind the menus: a race some way down each course, made when it is first wanted
-const backdrops = {};
-function backdrop(course) {
-  if (backdrops[course]) return backdrops[course];
-  let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647, race = makeRace(makeField([], rnd), rnd, COURSES[course]);
-  for (let i = 0; i < 60 * 13; i++) step(race, 1 / 60);
-  return (backdrops[course] = race);
-}
-// Drawn behind the menus on the course that comes next, so that it is already built when its race starts.
-const showBackdrop = (course = 'valley1200', final = false) => view.drawStill(course, backdrop(course), backdrop(course).horses[3], final);
-const nextCourse = () => cup ? cup.courses[Math.min(cup.race, cup.of - 1)] : !lobby ? 'valley1200' : lobby.game === 'single' ? lobby.course : programme(lobby.game)[0];
+// Behind the menus: horses in slow motion on the course that comes next, so that it is already built, and everything in it prepared, when its race starts.
+let leaders = []; // after a race, the horses in the order they finished
+const lastTime = () => { const t = stored(localStorage, 'hv-time'); return TIMES.includes(t) ? t : usualTime(lastCourse()); };
+const lastCourse = () => { const k = stored(localStorage, 'hv-course'); return Object.hasOwn(COURSES, k) ? k : 'valley1200'; };
+const showBackdrop = ([course, time, final = false] = [lastCourse(), lastTime()]) => { if (!view.still || view.still.course !== course || view.still.time !== time || view.still.final !== final || view.still.leaders !== leaders) { view.hero(course, leaders, { time, final }); if (view.still) view.still.leaders = leaders; } };
+const cupRace = (k = Math.min(cup.race, cup.of - 1)) => [cup.courses[k], cupTimes(cup.courses)[k], k === cup.of - 1];
+const nextRace = () => { if (cup) return cupRace(); if (!lobby) return [lastCourse(), lastTime()]; if (lobby.game === 'single') return [lobby.course, lobby.time]; const p = programme(lobby.game); return [p[0], cupTimes(p)[0]]; }; // course, day or night, and whether it is a cup final
 
 const note = text => { $('note').textContent = text || ''; };
 function show(name_, ...kids) {
@@ -74,7 +70,7 @@ $('snd').onclick = flipSound;
 function speak(k) { // changes every label at once; the signs are drawn again when the letters have arrived
   useLanguage(k); document.documentElement.lang = HTML_LANG[language]; document.title = T.title; controls.relabel(); view.relabel?.();
   $('no3dtitle').textContent = T.no3d; $('no3dhelp').textContent = T.no3dHelp; soundButtons();
-  if (language === 'zh') document.fonts.load('400 92px "Happy Valley TC"', T.signSprint).then(() => { if (language === 'zh') { view.relabel?.(); if (view.still && !session) showBackdrop(nextCourse()); } }).catch(() => {});
+  if (language === 'zh') document.fonts.load('400 92px "Happy Valley TC"', T.signSprint).then(() => { if (language === 'zh') { view.relabel?.(); view.redraw(); } }).catch(() => {});
 }
 const keepLanguage = () => store(localStorage, 'hv-lang', language);
 const nameInput = changed => h('input', { id: 'name', maxLength: 12, value: name, placeholder: T.namePlaceholder, autocomplete: 'nickname', enterKeyHint: 'done',
@@ -87,7 +83,7 @@ function setup(then) {
 
 // ---- home ----
 function home(message = '') {
-  net?.leave(); net = null; lobby = null; cup = null; session = null; letSleep(); sound.quiet();
+  net?.leave(); net = null; lobby = null; cup = null; session = null; leaders = []; letSleep(); sound.quiet();
   history.replaceState(null, '', location.pathname + (testing ? '?test=1' : ''));
   const other = language === 'zh' ? 'en' : 'zh';
   const code = h('input', { id: 'code', maxLength: 4, placeholder: 'ABCD', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, 'aria-label': T.codeLabel, style: 'text-transform:uppercase;letter-spacing:.2em;text-align:center', onkeydown: e => { if (e.key === 'Enter') joinTyped(); } });
@@ -135,7 +131,7 @@ function lobbyNews(m) {
   if (cup && !m.cup) cup = null;
   if (screen === 'home' || screen === 'lobby') showLobby();
   else if (!m.racing && !session?.result && (screen === 'race' || screen === 'countdown' || screen === 'pick' || screen === 'opening' || screen === 'table')) { session = null; letSleep(); showLobby(); } // it ended while we were away
-  if (screen === 'lobby' && view.key !== nextCourse()) showBackdrop(nextCourse());
+  if (screen === 'lobby') showBackdrop(nextRace());
 }
 const viewingRace = () => session && ['countdown', 'race', 'replay', 'photo', 'result'].includes(screen);
 function cupNews(m) {
@@ -161,14 +157,14 @@ function stylePicker(onpick) {
 const segments = (label, id, keys, now_, text, choose) => h('div', { className: 'seg', id, role: 'group', 'aria-label': label }, ...keys.map(k => button(text(k), '', () => choose(k), { 'data-v': String(k), 'aria-pressed': String(k === now_) })));
 // The host chooses the game, the course and Normal or Expert. Everyone else sees the choice.
 function choices(host) {
-  const s = { game: lobby.game, course: lobby.course, mode: lobby.mode, random: lobby.random };
-  const set = change => { const v = { ...s, ...change }; store(localStorage, 'hv-game', String(v.game)); store(localStorage, 'hv-course', v.course); store(localStorage, 'hv-mode', v.mode); store(localStorage, 'hv-random', v.random ? '1' : '0'); net.send({ k: 'setup', ...v }); };
+  const s = { game: lobby.game, course: lobby.course, time: lobby.time, mode: lobby.mode, random: lobby.random };
+  const set = change => { const v = { ...s, ...change }; store(localStorage, 'hv-game', String(v.game)); store(localStorage, 'hv-course', v.course); store(localStorage, 'hv-time', v.time); store(localStorage, 'hv-mode', v.mode); store(localStorage, 'hv-random', v.random ? '1' : '0'); net.send({ k: 'setup', ...v }); };
   const single = s.game === 'single', kind = k => T.orders[k];
-  return h('div', { id: 'choices', 'data-game': String(s.game), 'data-course': s.course, 'data-mode': s.mode, 'data-random': String(!!s.random) },
+  return h('div', { id: 'choices', 'data-game': String(s.game), 'data-course': s.course, 'data-time': s.time, 'data-mode': s.mode, 'data-random': String(!!s.random) },
     host ? segments(T.gameLabel, 'games', GAMES, s.game, k => T.games[k], game => set({ game })) : h('b', { className: 'big', textContent: T.games[s.game] }),
-    host && single && segments(T.courseLabel, 'courses', Object.keys(COURSES), s.course, k => T.courses[k][0], course => set({ course })),
+    host && single && segments(T.courseLabel, 'courses', Object.keys(COURSES), s.course, k => T.courses[k][0], course => set({ course, time: COURSES[course].place === COURSES[s.course].place ? s.time : usualTime(course) })), // another place starts at its usual time
     !single && (host ? segments(T.orderLabel, 'orders', ['fixed', 'random'], s.random ? 'random' : 'fixed', kind, k => set({ random: k === 'random' })) : h('b', { textContent: kind(s.random ? 'random' : 'fixed') })),
-    single ? courseCard(s.course) : !s.random && h('div', { className: 'courses' }, ...programme(s.game).map(k => courseCard(k, 'mini'))),
+    single ? courseCard(s.course, '', s.time, host && (time => set({ time }))) : !s.random && h('div', { className: 'courses' }, ...programme(s.game).map((k, i, all) => courseCard(k, 'mini', cupTimes(all)[i]))),
     host ? segments(T.modeLabel, 'modes', Object.keys(MODES), s.mode, k => T.modes[k][0], mode => set({ mode })) : h('b', { textContent: T.modes[s.mode][0] }),
     h('p', { className: 'hint', id: 'modeline', textContent: T.modes[s.mode][1] }));
 }
@@ -179,7 +175,7 @@ function showLobby() {
   if (solo()) {
     show('lobby', h('h2', { textContent: T.aloneLobby }), h('div', { id: 'actions' }, choices(true), lobby.game === 'single' && h('b', { textContent: T.pick }), lobby.game === 'single' && stylePicker(k => net.send({ k: 'style', style: k })),
       button(T.start, 'main', () => { net.send({ k: 'ready', ready: true }); net.send({ k: 'start' }); }, { id: 'start' })), button(T.home, 'btn', () => home(), { id: 'back' }));
-    return showBackdrop(nextCourse());
+    return showBackdrop(nextRace());
   }
   const again = screen === 'lobby' && panel.dataset.code === lobby.code && $('riders');
   const url = `${location.origin}${location.pathname}?room=${lobby.code}`;
@@ -210,7 +206,7 @@ function showLobby() {
   const nameBox = !name && h('label', { id: 'namebox' }, h('b', { textContent: T.nameLabel }), nameInput(() => net.send({ k: 'name', name })));
   show('lobby', h('div', { className: 'share' }, h('div', {}, h('div', { className: 'code', id: 'roomcode', textContent: lobby.code }), h('p', { className: 'hint', textContent: T.shareHint }), h('div', { className: 'row' }, copy, button(T.home, 'btn', () => home(), { id: 'back' }))), qrBox),
     nameBox, riders, h('div', { id: 'actions' }, ...actions.filter(Boolean)));
-  panel.dataset.code = lobby.code; showBackdrop(nextCourse());
+  panel.dataset.code = lobby.code; showBackdrop(nextRace());
 }
 
 // ---- the cup: names and colours ----
@@ -222,16 +218,15 @@ const leaveButton = () => button(T.home, 'quiet', () => home(), { id: 'back' });
 function showOpening() {
   openingEnds = now() + Math.max(0, cup.left - 30); // the opening takes the time in front of the first pick
   deadline = now() + cup.left;
-  show('opening', h('h2', { textContent: T.cupTitle }), h('div', { className: 'courses', id: 'programme' }, ...cup.courses.map(k => courseCard(k, 'mini'))),
+  show('opening', h('h2', { textContent: T.cupTitle }), h('div', { className: 'courses', id: 'programme' }, ...cup.courses.map((k, i) => courseCard(k, 'mini', cupRace(i)[1]))),
     h('ul', { className: 'lines' }, ...T.opening.map(text => h('li', { textContent: text }))), h('p', { className: 'hint' }, h('b', { textContent: `${T.modes[cup.mode][0]} · ${T.modes[cup.mode][1]}` })),
     button(T.toPick, 'main', () => { opened = true; showPick(); }, { id: 'topick' }));
-  showBackdrop();
+  showBackdrop(cupRace(0));
 }
 function showPick() {
   opened = true;
   if (!cup || cup.phase !== 'pick') return;
-  const last_ = cup.race === cup.of - 1;
-  if (view.key !== cup.courses[cup.race] || view.final !== last_ || screen !== 'pick') showBackdrop(cup.courses[cup.race], last_);
+  showBackdrop(cupRace());
   const me = cup.riders.find(r => r.id === cup.you), key = cup.courses[cup.race], course = COURSES[key], final = cup.race === cup.of - 1;
   const horses = h('div', { className: 'styles horses', role: 'group', 'aria-label': T.pick }, ...STYLE_KEYS.map(k => h('button', { type: 'button', 'data-k': k, 'aria-pressed': String(choice.style === k), onclick: () => { choice.style = k; showPick(); } },
     h('b', { className: 'big', textContent: T.styles[k][0] }), h('span', { textContent: T.styles[k][1] }), course.best === k && h('em', { className: 'suits', textContent: T.suits }))));
@@ -239,7 +234,7 @@ function showPick() {
   const friends = cup.riders.filter(r => r.person && r.id !== cup.you);
   show('pick', h('div', { className: 'top' }, h('h2', { textContent: T.pick }), h('b', { id: 'secs', textContent: '' })),
     h('p', {}, h('b', { textContent: `${T.raceOf(cup.race + 1, cup.of)}${final ? ` · ${T.finalDouble}` : ''} · ${T.modes[cup.mode][0]}` }), h('span', { className: 'hint', textContent: ` ${T.points(me.points)}` })),
-    courseCard(key), horses,
+    courseCard(key, '', cupRace()[1]), horses,
     cup.mode === 'normal' && choice.style && h('p', { id: 'job', textContent: T.coach[`job.${choice.style}`] }),
     h('div', { className: 'gates' }, h('b', { textContent: T.gateLabel }), segments(T.gateLabel, 'gates', ['any', ...Object.keys(GATES)], choice.gate ?? 'any', k => T.gates[k], g => { choice.gate = g === 'any' ? undefined : g; showPick(); })),
     button(picked ? T.rideOn : T.ride, picked ? 'btn dark' : 'main', () => net.send({ k: 'pick', style: choice.style, gate: choice.gate }), { id: 'ride', disabled: !choice.style }),
@@ -259,7 +254,7 @@ function horseName(e, i) { return e.human ? e.name || T.defaultName : session.cu
 function beginRace(m) {
   const roster = session.roster, mine = { index: session.index, colour: roster[session.index].colour || 0 };
   view.begin(m.course, roster.map((e, index) => ({ index, name: horseName(e, index), colour: e.colour, human: e.human })).filter(e => e.human && e.index !== mine.index), mine,
-    { final: session.final, names: roster.map((e, i) => horseName(e, i)) });
+    { time: session.time = m.time, final: session.final, names: roster.map((e, i) => horseName(e, i)) });
   session.course = COURSES[m.course]; session.key = m.course; session.mode = m.mode;
   controls.reset(session.me); run = { off: false, finishedAt: 0, banner: 0, stage: '', whips: 3, said: '' };
   const style = roster[session.index].style; coach = m.mode === 'normal' ? new Coach(style, { goodRuns: goodRuns(style) }) : null; session.style = style;
@@ -285,8 +280,8 @@ function raceFrame(t, dt) {
     if (run.stage !== 'entries') {
       run.stage = 'entries';
       show('countdown', h('h2', { textContent: session.cup ? T.raceOf(session.cup.race + 1, session.cup.of) : T.entries }), coach && h('p', { id: 'job' }, h('b', { textContent: T.coach[`job.${session.style}`] }), h('br'), T.coach[session.key]),
-        courseCard(session.key, 'mini'), h('p', { className: 'hint', id: 'modeline', textContent: `${T.modes[session.mode][0]} · ${T.modes[session.mode][1]}` }), entryList());
-      view.drawStill(session.key, race, me, session.final);
+        courseCard(session.key, 'mini', session.time), h('p', { className: 'hint', id: 'modeline', textContent: `${T.modes[session.mode][0]} · ${T.modes[session.mode][1]}` }), entryList());
+      view.hero(session.key, [session.index], { time: session.time, final: session.final }); // your own horse in front
     }
     return;
   }
@@ -384,8 +379,8 @@ function showResult() {
   const buttons = inCup ? [button(T.seeStandings, 'main', showTable, { id: 'tostandings' })]
     : [button(T.again, 'main', () => net.send({ k: 'again' }), { id: 'again' }), button(T.home, 'btn', () => home(), { id: 'back' })];
   show('result', h('h2', { textContent: place === 1 ? T.won : T.placed(T.ord(place)) }), report(), list, h('div', { className: 'row' }, ...buttons));
-  session.shown = now();
-  showBackdrop(session.key); // the same course, with horses on it: by now ours has run on past the end
+  session.shown = now(); leaders = order.map(o => o.i);
+  showBackdrop([session.key, session.time, session.final]); // the same course, with the first horses home in front
 }
 
 // ---- the cup: table, podium and the last table ----
@@ -418,7 +413,7 @@ function showPodium() {
   const top = cup.order.slice(0, 3).map(id => cup.riders.find(r => r.id === id)), mine = cup.order.indexOf(cup.you) + 1;
   if (view.dead) return showFinal();
   show('podium', mine > 3 && h('p', { id: 'yourplace' }, h('b', { textContent: T.yourPlace(T.ord(mine)) })), h('p', { className: 'hint', textContent: T.tapOn }));
-  view.setCourse(cup.courses.at(-1), true); view.size(); view.startPodium(top.map(r => ({ colour: riderColour(r) })));
+  view.setCourse(cup.courses.at(-1), { time: 'night', final: true }); view.size(); view.startPodium(top.map(r => ({ colour: riderColour(r) })));
   const tags = top.map((r, k) => h('div', { className: 'ptag', 'data-place': String(k + 1), style: `background:${riderColour(r)}` }, h('small', { textContent: T.places[k] }), h('b', { textContent: riderName(r) }), h('span', { textContent: T.points(0) })));
   $('podiumtags').replaceChildren(...tags); podium = { start: now(), top, tags, cheered: false };
   podiumFrame(now());
@@ -445,9 +440,11 @@ function showFinal() {
   show('final', h('h2', { textContent: T.finalTable }), h('p', { id: 'yourplace' }, h('b', { textContent: T.yourPlace(T.ord(mine)) })), standingsList(cup.order, null, null),
     h('div', { className: 'row' }, button(T.anotherCup, 'main', () => net.send({ k: 'again' }), { id: 'another' }), button(T.toLobby, 'btn', () => net.send({ k: 'lobby' }), { id: 'tolobby' })),
     button(T.home, 'btn', () => home(), { id: 'back' }));
-  showBackdrop();
+  showBackdrop(cupRace(cup.of - 1));
 }
 
+const heroMoves = new URLSearchParams(location.search).has('hero'); // the browser tests keep the picture still, unless they ask
+view.heroAlways = heroMoves;
 function loop(ms) {
   requestAnimationFrame(loop);
   const t = now(), dt = Math.min(0.5, (ms - last) / 1000 || 0.016); last = ms;
@@ -459,6 +456,7 @@ function loop(ms) {
   else if (screen === 'podium') podiumFrame(t);
   else if (screen === 'opening') { if (t >= openingEnds) showPick(); }
   else if (screen === 'pick') tick();
+  if (screen !== 'race' && (!testing || heroMoves)) view.moveHero(dt);
 }
 
 // ---- staying awake, leaving and coming back ----
@@ -485,16 +483,16 @@ addEventListener('pagehide', () => controls.release());
 })();
 
 if (testing) window.__hv = { // read-only game state for the browser tests, plus a way to cut the line
-  state: () => ({ screen, solo: solo(), code: lobby?.code, you: lobby?.you, riders: lobby?.riders, racing: lobby?.racing, game: lobby?.game, lobbyCourse: lobby?.course, lobbyMode: lobby?.mode,
-    index: session?.index, result: session?.result?.map(o => o.i), order: session?.result, raceT: session?.p?.race.t ?? session?.race?.t, course: session?.key, mode: session?.p?.race.mode ?? session?.race?.mode, roster: session?.roster,
+  state: () => ({ screen, solo: solo(), code: lobby?.code, you: lobby?.you, riders: lobby?.riders, racing: lobby?.racing, game: lobby?.game, lobbyCourse: lobby?.course, lobbyTime: lobby?.time, lobbyMode: lobby?.mode,
+    index: session?.index, result: session?.result?.map(o => o.i), order: session?.result, raceT: session?.p?.race.t ?? session?.race?.t, course: session?.key, time: session?.time, mode: session?.p?.race.mode ?? session?.race?.mode, roster: session?.roster,
     me: session && (({ s, x, vx, effort, steer, whips, stamina, done, rank, heart, happy, near, tired, max }) => ({ s, x, vx, effort, steer, whips, stamina, done, rank, heart, happy, near, tired, max }))(session.me), info: view.info, size: { w: view.w, h: view.h },
     cup, photo: photo && { phase: photo.phase, pair: [photo.shot.first, photo.shot.second], place: photo.shot.place, margin: photo.shot.margin, line: photo.line, box: photo.box }, sound: sound.state(), bubble: run?.said ?? '', coach: coach ? run?.key ?? null : undefined, coaching: !!coach, report: session?.report, railGap: session && screen === 'race' && !view.dead ? view.railGap(session.me) : null }),
   cut: () => { if (net) { net.held = true; net.ws?.close(); net.ws = null; clearInterval(net.pinger); } },
   restore: () => { if (net) { net.held = false; net.since = 0; session?.resync?.(); net.open(); } },
   send: m => net?.send(m), // only a test server listens to {k: 'test'}
   renderPeak,
-  arch: () => ({ course: view.world?.course?.key ?? view.key, final: !!view.world?.final }), // what the 3D world is built as
+  arch: () => ({ course: view.world?.course?.key ?? view.key, time: view.world?.time, final: !!view.world?.final }), // what the 3D world is built as
   peak: () => { const p = view.peak; view.peak = { calls: 0, triangles: 0 }; return p; }, // the dearest frame since last asked
   // Draws the podium on its own, to count what it costs.
-  podium: (course, t = PODIUM_TIME) => { show('budget'); view.setCourse(course, true); view.size(); view.startPodium(BOT_COLOURS.slice(0, 3).map(colour => ({ colour }))); view.drawPodium(t * 0.5); view.drawPodium(t); return view.info; },
+  podium: (course, t = PODIUM_TIME) => { show('budget'); view.setCourse(course, { time: 'night', final: true }); view.size(); view.startPodium(BOT_COLOURS.slice(0, 3).map(colour => ({ colour }))); view.drawPodium(t * 0.5); view.drawPodium(t); return view.info; },
 };

@@ -12,7 +12,7 @@ Passing automated checks. Not yet tried on a real phone.
 |---|---|
 | Racing | Heart that matters and can be seen |
 | Courses | Happy Valley 1200 m and 1650 m, Sha Tin 1600 m and 1000 m straight, all turning right |
-| Look | Happy Valley at night, Sha Tin by day, arch beside the right-hand rail, our own crest, cup final arch |
+| Look | Both courses by day and at night, each with its own skyline, grandstand and infield, arch beside the right-hand rail, our own crest, cup final arch |
 | Photo finish | Slow-motion replay after a close race, then the striped photo for 1st, 2nd or 3rd; numbers on the saddlecloths |
 | Difficulty | Normal and Expert, with gates evened out in Normal and true to life in Expert |
 | Learning | Coaching from the horse, and a short report |

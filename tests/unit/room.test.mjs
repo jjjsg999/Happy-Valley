@@ -207,3 +207,12 @@ test('a test server can set up a photo for first, second or third, on any course
     assert.equal([photo.first, photo.second].filter(i => roster[i].human).length, 2);
   }
 });
+
+test('every phone gets the same day or night, and a phone that says neither gets the usual one', () => {
+  for (const [time, course, want] of [['day', 'valley1200', 'day'], ['night', 'shatin1600', 'night'], [undefined, 'shatin1600', 'day'], ['noon', 'valley1650', 'night']]) {
+    const out = [], room = new Room({ send: (cid, m) => out.push([cid, structuredClone(m)]), rnd: seeded(5) }), tell = (cid, m) => room.message(cid, JSON.stringify(m), 100);
+    for (const c of ['a', 'b']) tell(c, { k: 'join', v: VERSION, name: c, style: 'stalker', token: `token-${c}-0000`, create: c === 'a' });
+    tell('a', { k: 'setup', game: 'single', course, time, mode: 'normal' }); assert.deepEqual(['a', 'b'].map(c => out.findLast(([q, m]) => q === c && m.k === 'lobby')[1].time), [want, want]);
+    for (const c of ['a', 'b']) tell(c, { k: 'ready', ready: true }); tell('a', { k: 'start' }); assert.deepEqual(out.filter(([, m]) => m.k === 'start').map(([, m]) => m.time), [want, want]);
+  }
+});

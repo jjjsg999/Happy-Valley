@@ -25,6 +25,7 @@ check('Browser: trouble, old page and no 3D', 'node tests/browser/trouble.mjs');
 check('Browser: touch controls', 'node tests/browser/controls.mjs');
 check('Browser: languages and first visit', 'node tests/browser/language.mjs');
 check('Budget on every home straight, the replay, the photo and the podium', 'node tests/browser/budget.mjs');
+check('Nothing is prepared in mid-race, where it would freeze the picture', 'node tests/browser/smooth.mjs');
 check('Browser: a cup of three on four phones', 'node tests/browser/cup.mjs');
 check('Browser: cup trouble', 'node tests/browser/cup-trouble.mjs');
 check('Browser: a cup of five alone, offline', 'node tests/browser/alone.mjs');
