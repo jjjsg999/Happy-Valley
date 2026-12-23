@@ -2,7 +2,7 @@
 
 A horse racing game for 1 to 4 phones. Everyone opens the same link, picks a horse, and rides in one shared race of ten horses, each seen from right behind their own horse on their own phone.
 
-**Status:** version 1 is built and passes its automated checks. It has not yet been tried on a real phone or put online. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
+**Status:** version 1 is built and passes its automated checks. English and Traditional Chinese. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
 
 ## Run it
 
@@ -17,6 +17,7 @@ npm run verify   # every check; needs Chromium for Playwright
 | [docs/SPEC.md](docs/SPEC.md) | What version 1 is, and what it is not |
 | [docs/PLAN.md](docs/PLAN.md) | Milestones and what must be proven |
 | [docs/GOAL.md](docs/GOAL.md) | The prompt that starts the build |
+| [docs/GLOSSARY.md](docs/GLOSSARY.md) | Chinese terms |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Where the design came from |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Putting it online so phones can open it |
 | [prototype/](prototype/) | The playtested game. Frozen: the reference for feel and look |

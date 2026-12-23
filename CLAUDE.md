@@ -12,7 +12,7 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 ## Shape of the code
 - `src/shared/`: rules, room and prediction. Plain JavaScript with no browser, Three.js or Cloudflare code, so Node can test it.
 - `src/worker/`: a thin Cloudflare Worker and Durable Object around the shared room.
-- `src/client/`: screens, controls and the Three.js scene. All player-facing text lives in one file.
+- `src/client/`: screens, controls and the Three.js scene. All player-facing text lives in `text.js`, in English and Traditional Chinese. Every new line needs both; after changing the Chinese, run `scripts/font-zh.sh`.
 - Start from `spike/` for the network code and `prototype/scene.js` for the scene. Both already work. Copy them, then improve the copy.
 
 ## Working

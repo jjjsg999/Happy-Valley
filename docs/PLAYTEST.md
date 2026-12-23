@@ -15,4 +15,5 @@ First put the game online (`docs/DEPLOY.md`). Use an iPhone with Safari first, t
 - [ ] **Screen stays on** through a race without being touched.
 - [ ] **Mobile data:** one phone off Wi-Fi. Do its controls still feel immediate, and do horses jump?
 - [ ] **Ride alone** with flight mode switched on after the page has loaded.
+- [ ] **Chinese:** on an iPhone, choose 繁體中文 on the first visit, type a Chinese name with the usual keyboard, and race against a phone set to English.
 - [ ] **Names and colours:** can you pick out your friends by tag, strip and radar at a glance?

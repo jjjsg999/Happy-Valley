@@ -11,9 +11,11 @@ Friends each open the game on their own phone and ride in the **same race at the
 | Race rules exactly as in `prototype/race.js` | Playtested, and good enough for a first version |
 | No rhythm tapping. Effort is set and stays set | Tapping was tried and felt repetitive |
 | AI horses fill the field to ten | Four people cannot make a crowd, and traffic is the game |
+| English and Traditional Chinese, chosen on the first visit | Added after version 1. Terms are in `docs/GLOSSARY.md` |
 | Stamina is never secret | You should be able to see a friend tiring |
 
 ## What the player does
+0. **First visit.** Choose 繁體中文 or English and enter a name, once. A Chinese phone is offered Chinese first. The home screen has a switch for later. Riders in one race may use different languages.
 1. **Home.** Enter a name (up to 12 characters, remembered on the phone). Then *Create a race*, *Join a race* (four-letter code) or *Ride alone*.
 2. **Lobby.** Shows the code in large letters, a QR code, a *Copy link* button and up to four riders with name, colour, chosen style and ready state. Opening the link goes straight to this lobby. Each rider picks Leader, Stalker or Closer; two riders may pick the same. The host starts when everyone is ready. A fifth person is told the race is full.
 3. **Countdown.** The gates are drawn at random. The entry list shows all ten horses and their styles for four seconds, because reading the field is part of the strategy. Then 3, 2, 1.

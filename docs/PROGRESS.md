@@ -9,6 +9,7 @@
 | M3 shared race | Done | `tests/browser/four.mjs`: four phones, same finishing order, race again with the same code. `tests/network.mjs`: within limits |
 | M4 trouble | Done | `tests/browser/trouble.mjs`: one test each for drop and return, reload, app switch, host change, late arrival, fifth person, unreachable server, bad input, leaving |
 | M5 finish | Done | `npm run verify` passes all 10 checks (`VERIFY: ALL PASSED`); home, lobby, countdown, race (portrait and landscape) and result with four phones in one room compared with `docs/reference/`; screen sizes 320x568, 430x932, 667x375 and 932x430 reviewed; `docs/PLAYTEST.md` |
+| Traditional Chinese | Done | `tests/browser/language.mjs`: first visit, home switch, Chinese and English phones in one race. Unit tests catch missing or untranslated text and missing letters |
 
 `npm run verify` runs every check. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
@@ -26,11 +27,14 @@ Measured in the last run: own horse 99% within 0.26 m and rivals within 0.45 m a
 - **No real phone, no iPhone Safari, no Android Chrome.** All browser tests used headless desktop Chromium with phone-sized windows and emulated touch.
 - Frame rate, heat, battery, touch feel, Safari's address bar, the notch and home bar, screen wake lock and really locking a phone. The automatic quality reduction has not been checked on a slow phone.
 - No real network. Delay was simulated in Node; packet loss and Wi-Fi to mobile hand-over were not.
-- Not deployed to Cloudflare: only `wrangler dev` and `wrangler deploy --dry-run`. Free-plan usage is not measured.
+- Published on Cloudflare since 23 December 2026, but no automated test runs against the live site. Free-plan usage is not measured.
 - Scanning the QR code with a camera, and the *Copy link* button against a real clipboard.
 - At 150 to 210 ms, rivals were about 1.2 m out at the 99th percentile. The plan sets no limit for that.
 
 ## Choices made while building
+- The first visit asks for a language and a name before anything else, also when arriving by a shared link. People who played before Chinese was added are asked once, with their name filled in.
+- A rider with no name is "Rider" or 騎師 in each phone's own language.
+- Chinese display letters are a 79 KB cut of Chiron GoRound TC. Names typed by players use the phone's own Chinese font.
 - The server drops a racing phone after 1.6 s of silence; a hidden or closed page is handed to the AI at once. A waiting or lobby phone is removed after 45 s, so a host can switch apps to send the link.
 - If every phone drops without leaving, the race is kept for 10 s so a lone phone can return. If everyone taps Home, it is forgotten at once.
 - A shared link opens the room even if it has emptied. A typed code that nobody holds is refused, to catch typing mistakes.
