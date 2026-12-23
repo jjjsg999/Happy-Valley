@@ -22,7 +22,7 @@
 
 `npm run verify` runs every check. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
-Measured in the last run: own horse 99% within 0.26 m and rivals within 0.45 m at 60 to 90 ms one-way delay; own horse within 0.65 m at 150 to 210 ms; at most 106 draw calls and 0.83 million triangles on the home straight.
+Measured in the last version 2 run (`VERIFY: ALL PASSED`, 15 checks): own horse 99% within 0.26 m and rivals within 0.41 m at 60 to 90 ms one-way delay; own horse within 0.73 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 121 draw calls and 0.86 million triangles on any home straight (the hill), 64 and 0.71 million on the podium.
 
 ## Faults found in screenshots and fixed
 - The *Join* code row showed before *Join a race* was tapped.

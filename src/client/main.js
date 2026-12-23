@@ -388,6 +388,10 @@ function podiumFrame(t) {
     tag.style.display = q.up >= 0.6 ? '' : 'none'; tag.style.left = Math.max(half + 4, Math.min(view.w - half - 4, q.x)) + 'px'; tag.style.top = Math.max(tag.offsetHeight + 4, q.y) + 'px';
     tag.lastChild.textContent = T.points(Math.round(p.top[k].points * u));
   });
+  // long names on a narrow screen: the champion's tag moves up, clear of the other two
+  const [first, ...others] = p.tags; let bottom = parseFloat(first.style.top);
+  for (const o of others) if (o.style.display !== 'none' && Math.abs(parseFloat(o.style.left) - parseFloat(first.style.left)) < (o.offsetWidth + first.offsetWidth) / 2 + 4) bottom = Math.min(bottom, parseFloat(o.style.top) - o.offsetHeight - 4);
+  first.style.top = Math.max(first.offsetHeight + 4, bottom) + 'px';
   if (!p.cheered && e > RISE[0] + 1.8) { p.cheered = true; sound.gate(); }
   sound.hear(e > RISE[0] + 1.8 ? 0.7 : 0.15);
   if (e >= PODIUM_TIME) showFinal();

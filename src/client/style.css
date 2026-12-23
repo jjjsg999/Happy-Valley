@@ -140,7 +140,7 @@ body[data-screen=photo] #photocard{display:grid;justify-items:center;gap:4px;pos
 body[data-screen=photo] #cv,body[data-screen=podium] #cv{cursor:pointer}
 /* the podium */
 #podiumtags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.ptag{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;color:#fff;border:2px solid #fff;border-radius:12px;padding:2px 8px;text-shadow:0 1px 2px #0009;line-height:1.2;max-width:31vw}
+.ptag{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;color:#fff;border:2px solid #fff;border-radius:12px;padding:2px 8px;text-shadow:0 1px 2px #0009;line-height:1.2;width:max-content;max-width:31vw}
 .ptag b{font-size:14px;max-width:100%;text-align:center;overflow-wrap:anywhere}.ptag small{font-size:11px;font-weight:800}.ptag span{font:400 16px var(--big)}
 body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:center;width:max-content;max-width:94%;border-radius:20px;bottom:max(8px,3vh);padding-block:8px;gap:2px}
 /* no 3D: say so, never an empty background */
@@ -163,4 +163,4 @@ body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:cent
 #panel.lobby #actions>.row{background:var(--paper)}
 #panel.final>.row{position:sticky;bottom:-10px;background:var(--paper);box-shadow:0 0 0 6px var(--paper)}
 .horses button[disabled]{background:#e4d8c2!important;color:#6d5f80!important;opacity:1}
-@media (max-height:480px) and (min-width:640px){#panel.pick>.horses{align-self:start}#panel.pick>#back{grid-column:2}}
+@media (max-height:480px) and (min-width:640px){#panel.pick>.horses{align-self:start}#panel.pick>#back{grid-column:2;align-self:start}}
