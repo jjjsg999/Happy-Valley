@@ -2,7 +2,15 @@
 
 A horse racing game for 1 to 4 phones. Everyone opens the same link, picks a horse, and rides in one shared race of ten horses, each seen from right behind their own horse on their own phone.
 
-**Status:** the single-player prototype has been playtested on phones and liked. Version 1, multiplayer on phones, is specified here and ready to build.
+**Status:** version 1 is built . It has not yet been tried on a real phone or put online. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
+
+## Run it
+
+```
+npm install
+npm run dev      # builds, then serves the game at http://localhost:8787
+npm run verify   # every check; needs Chromium for Playwright
+```
 
 | Read | For |
 |---|---|
