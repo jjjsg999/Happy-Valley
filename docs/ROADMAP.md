@@ -5,7 +5,9 @@ The owner's working copy is a spreadsheet. This page is the summary kept with th
 ## Done: version 1, live
 Races for 1 to 4 phones in real time, joining by code, link or QR code, Ride alone, three riding styles, AI horses, touch controls, dropped phones return to their horse, English and Traditional Chinese, automatic publishing.
 
-## Next: version 2 (`docs/SPEC-2.md`)
+## Done: version 2 (`docs/SPEC-2.md`)
+Passing automated checks. Not yet tried on a real phone.
+
 | Area | What |
 |---|---|
 | Racing | Heart that matters and can be seen |

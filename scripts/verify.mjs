@@ -15,20 +15,20 @@ function check(name, ...commands) {
 // The fifteen checks under "What verify must run" in docs/PLAN-2.md, in that order.
 check('Frozen files unchanged', 'sha256sum -c acceptance/checksums.txt');
 check('Race and cup rules as tuned', 'node --test --test-reporter=spec acceptance/rules2.test.mjs');
-check('Unit tests, with the cup in the room', 'node --test --test-reporter=spec tests/unit/*.test.mjs');
+check('Unit tests, with the cup in the room and every glossary line', 'node --test --test-reporter=spec tests/unit/*.test.mjs');
 check('Production build and deploy dry run', 'npx vite build --logLevel warn', 'npx wrangler deploy --dry-run');
 let stop = () => {};
 try { stop = await server(); } catch (e) { console.log(String(e)); }
-check('Network: four simulated phones, Classic and Hill', 'node tests/network.mjs');
+check('Network: four simulated phones, Happy Valley 1200 m and 1650 m', 'node tests/network.mjs');
 check('Browser: four phones, Normal then Expert', 'node tests/browser/four.mjs');
 check('Browser: trouble, old page and no 3D', 'node tests/browser/trouble.mjs');
 check('Browser: touch controls', 'node tests/browser/controls.mjs');
 check('Browser: languages and first visit', 'node tests/browser/language.mjs');
-check('Budget on every home straight and the podium', 'node tests/browser/budget.mjs');
+check('Budget on every home straight, the replay, the photo and the podium', 'node tests/browser/budget.mjs');
 check('Browser: a cup of three on four phones', 'node tests/browser/cup.mjs');
 check('Browser: cup trouble', 'node tests/browser/cup-trouble.mjs');
 check('Browser: a cup of five alone, offline', 'node tests/browser/alone.mjs');
-check('Feel: sounds, sound switch, Heart and photo finish', 'node tests/browser/feel.mjs');
+check('Feel: sounds, sound switch, Heart, coaching on and off, replay and photo', 'node tests/browser/feel.mjs');
 stop();
 check('No page errors and no secrets', 'node scripts/secrets.mjs');
 

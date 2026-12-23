@@ -2,7 +2,7 @@
 
 A horse racing game for 1 to 4 phones. Everyone opens the same link, picks a horse, and rides in one shared race of ten horses, each seen from right behind their own horse on their own phone.
 
-**Status:** version 1 is built and passes its automated checks. English and Traditional Chinese. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
+**Status:** version 2 is built and passes its automated checks: Happy Valley and Sha Tin, a cup of three or five, coaching and a photo finish. Not yet tried on real phones. English and Traditional Chinese. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
 
 ## Run it
 
@@ -17,7 +17,7 @@ npm run verify   # every check; needs Chromium for Playwright
 | [docs/SPEC.md](docs/SPEC.md) | What version 1 is, and what it is not |
 | [docs/PLAN.md](docs/PLAN.md) | Milestones and what must be proven |
 | [docs/GOAL.md](docs/GOAL.md) | The prompt that built version 1 |
-| [docs/SPEC-2.md](docs/SPEC-2.md), [docs/PLAN-2.md](docs/PLAN-2.md) | Version 2: Hong Kong's courses, the cup, coaching and the photo finish. Not built yet |
+| [docs/SPEC-2.md](docs/SPEC-2.md), [docs/PLAN-2.md](docs/PLAN-2.md) | Version 2: Hong Kong's courses, the cup, coaching and the photo finish |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What is done, next and later |
 | [docs/GOAL-2.md](docs/GOAL-2.md) | The prompt that builds version 2 |
 | [next/](next/) | Version 2's rules, coach, photo finish and scene, tuned and tested |

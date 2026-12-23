@@ -2,22 +2,30 @@
 
 | Milestone | State | Proof |
 |---|---|---|
-| Prototype | Playtested on phones by the owner and friends, one player | Arcade look preferred by all; rules accepted for version 1 |
-| Shared-race spike | Works | Four simulated phones, same result, see `spike/README.md` |
-| M1 project and Ride alone | Done | Rules test on `src/shared/race.js` (an exact copy of the prototype's); portrait and landscape screenshots compared with `docs/reference/` |
-| M2 room and messages | Done | 16 unit tests for the lobby and "When things go wrong" rules |
-| M3 shared race | Done | `tests/browser/four.mjs`: four phones, same finishing order, race again with the same code. `tests/network.mjs`: within limits |
-| M4 trouble | Done | `tests/browser/trouble.mjs`: one test each for drop and return, reload, app switch, host change, late arrival, fifth person, unreachable server, bad input, leaving |
-| M5 finish | Done | `npm run verify` passes all 10 checks (`VERIFY: ALL PASSED`); home, lobby, countdown, race (portrait and landscape) and result with four phones in one room compared with `docs/reference/`; screen sizes 320x568, 430x932, 667x375 and 932x430 reviewed; `docs/PLAYTEST.md` |
-| Traditional Chinese | Done | `tests/browser/language.mjs`: first visit, home switch, Chinese and English phones in one race. Unit tests catch missing or untranslated text and missing letters |
-| Version 2, newer plan: rules, courses, cup, coach, photo finish and scene | Proven in `next/` | See `docs/PLAN-2.md` |
-| Version 2, newer plan: N1 to N8 | In progress | |
+| Version 1 (prototype, spike, M1 to M5, Traditional Chinese) | Done, live | Playtested as a prototype; its checks are now part of the version 2 checks |
+| Version 2 rules, courses, cup, coach, photo finish and scene | Proven in `next/` | See `docs/PLAN-2.md` |
+| N1 rules, room and prediction | Done | `acceptance/rules2.test.mjs` on `src/shared/`; `tests/network.mjs` on Happy Valley 1200 m and 1650 m; `tests/unit/` |
+| N2 courses and steering | Done | `tests/browser/controls.mjs` (right moves right, by touch and key); all four courses screenshotted from start to finish beside `docs/reference/` |
+| N3 Heart, sound, no 3D | Done | `tests/browser/feel.mjs`, `tests/browser/trouble.mjs`; screenshots with a full, burning and empty Heart |
+| N4 replay and photo finish | Done | `tests/browser/feel.mjs`: forced close finish for 1st, 2nd and 3rd on two phones; screenshots beside `docs/reference/` |
+| N5 coaching and report | Done | `tests/browser/feel.mjs` (on and off), `tests/browser/language.mjs`, `tests/unit/text.test.mjs` |
+| N6 the cup | Done | `tests/unit/` cup and room rules; `tests/browser/cup.mjs`, a cup of three on four phones |
+| N7 podium, final arch, cup of five, random order | Done | `tests/browser/cup.mjs`, `tests/browser/alone.mjs`; podium screenshots in portrait and landscape |
+| N8 trouble and screen sizes | Done | `tests/browser/cup-trouble.mjs`; screens at 320x568, 390x844, 844x390 and 932x430 in both languages; `docs/PLAYTEST.md` |
 
-`npm run verify` runs every check. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
+`npm run verify` runs the 15 checks listed in `docs/PLAN-2.md`. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
-Measured in the last version 2 run (`VERIFY: ALL PASSED`, 15 checks): own horse 99% within 0.26 m and rivals within 0.41 m at 60 to 90 ms one-way delay; own horse within 0.73 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 121 draw calls and 0.86 million triangles on any home straight (the hill), 64 and 0.71 million on the podium.
+MEASURED
 
-## Faults found in screenshots and fixed
+## Faults found in screenshots and fixed (version 2)
+- Pressing right moved the horse left.
+- A hill stood on the Sha Tin 1600 m course at the start; horizon hills now keep clear of every course.
+- The photo's margin covered the horses in landscape, and the crest covered the board.
+- The podium stood behind a hedge, and the big screen behind it was a black rectangle.
+- A phone on its side hid the course pictures in the lobby and Normal or Expert on the list of runners.
+- A slow phone opening a shared link could say the server was unreachable while it was still building the 3D picture.
+
+## Faults found in screenshots and fixed (version 1)
 - The *Join* code row showed before *Join a race* was tapped.
 - Friends' name tags were deleted on the countdown screen.
 - A stray "false" printed in the lobby, and riders who came by link could not give a name.
@@ -26,25 +34,29 @@ Measured in the last version 2 run (`VERIFY: ALL PASSED`, 15 checks): own horse 
 - Name tags hid each other or sat under the speech bubble.
 
 ## Version 2: not tested
-- **No real phone at all.** Nothing about how it sounds or feels, whether Heart is strong enough, whether Normal is enjoyable, whether Expert is fair or the cup is fun. See `docs/PLAYTEST.md`.
+- **No real phone at all.** Nothing about how it sounds or feels, whether Heart is strong enough, whether the horse's advice helps, whether Normal is enjoyable, Expert fair or the cup fun, or whether the photo is a thrill or a delay. See `docs/PLAYTEST.md`.
 - Sounds were rendered offline and checked for level only. Nobody has heard them.
-- Frame rate on the hill, the long course and the podium, heat and battery.
-- Cups over a real network, and a real old page on a real phone (the test builds version 1 and runs it in Chromium).
+- Frame rate on any course, at the finish and on the podium; heat and battery. The test machine has no graphics card.
+- Cups over a real network, and an old page on a real phone (the test builds version 1 and runs it in Chromium).
 - Version 2 is not tested against the live Cloudflare site.
+- A cup of five in the room with several phones. It is covered by the room's unit tests and by a cup of five alone.
 
 ## Version 2: choices made
-- The opening screen lasts 12 s before the 30 s pick starts. The table moves on after about 20 s, and the result goes to the table by itself.
+- The opening screen adds 12 s to the first 30 s pick. The table moves on 35 s after the result, which leaves time for a photo.
 - *Another cup* or *Back to lobby* from any one rider moves everyone.
-- A rider who leaves a cup keeps their points; their horse is picked for them and ridden by the AI.
+- A rider who drops in a cup keeps their points; their horse is picked for them and ridden by the AI.
 - A host who drops briefly stays host.
-- A photo finish between two people further back freezes when the one ahead of that pair touches the line, and names the margin between them.
 - *Ride alone* runs the same room code on the phone itself, so it works offline.
 - The pick and table screens have a *Home* button, so a cup can be left.
 - A version 1 page left open is shown a lobby whose rider names say to reload, the only thing it can display.
+- The coach says less with a style after two good races with it, remembered on the phone.
+- The world for the cup final is built while horses are picked, so that its start is not late.
+- A first join waits longer for the server's answer, because a slow phone can be busy drawing.
+- Sha Tin's hills are moved where needed so that none stands on a course.
 - A test-only server variable, `HV_TEST`, lets tests run races faster and force a close finish. The published Worker does not set it.
-- The podium's triangle budget is measured through the `?test=1` hook.
+- The podium's budget is measured through the `?test=1` hook.
 
-## Not tested
+## Version 1: not tested
 - **No real phone, no iPhone Safari, no Android Chrome.** All browser tests used headless desktop Chromium with phone-sized windows and emulated touch.
 - Frame rate, heat, battery, touch feel, Safari's address bar, the notch and home bar, screen wake lock and really locking a phone. The automatic quality reduction has not been checked on a slow phone.
 - No real network. Delay was simulated in Node; packet loss and Wi-Fi to mobile hand-over were not.
@@ -52,7 +64,7 @@ Measured in the last version 2 run (`VERIFY: ALL PASSED`, 15 checks): own horse 
 - Scanning the QR code with a camera, and the *Copy link* button against a real clipboard.
 - At 150 to 210 ms, rivals were about 1.2 m out at the 99th percentile. The plan sets no limit for that.
 
-## Choices made while building
+## Version 1: choices made
 - The first visit asks for a language and a name before anything else, also when arriving by a shared link. People who played before Chinese was added are asked once, with their name filled in.
 - A rider with no name is "Rider" or 騎師 in each phone's own language.
 - Chinese display letters are a 79 KB cut of Chiron GoRound TC. Names typed by players use the phone's own Chinese font.
