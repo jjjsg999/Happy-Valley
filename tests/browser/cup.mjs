@@ -1,14 +1,14 @@
 // Four phones play a whole cup of three, at the real speed. Picks stay secret, the points match cup.js,
 // every phone shows the same podium, and Another cup works.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, pick, toPick, errors } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, pick, toPick, fast, atPodium, errors } from './lib.mjs';
 import { POINTS, standings } from '../../src/shared/cup.js';
 
 const stop = await server(), b = await browser();
 try {
   const names = ['Ann', 'Ben', 'Cat', 'Dee'], all = [], frames = new Map();
   for (const [i, n] of names.entries()) {
-    const p = await phone(b, n, i === 3 ? { width: 844, height: 390 } : {});
+    const p = await phone(b, n, i === 3 ? { width: 844, height: 390, fast: 1 } : { fast: 1 });
     const got = []; frames.set(p, got); p.on('websocket', ws => ws.on('framereceived', f => { const m = JSON.parse(f.payload); if (m.k !== 's' && m.k !== 'pong') got.push(m); }));
     await p.reload(); await p.waitForSelector('#create'); all.push(p);
   }
@@ -52,12 +52,12 @@ try {
     await a.waitForTimeout(2200); await shot(a, `cup-table-${race + 1}`); await shot(dee, `cup-table-${race + 1}-landscape`);
     for (const p of all) await p.click('#nextrace');
   }
-  await Promise.all(all.map(p => onScreen(p, 'podium', 30000)));
-  await a.waitForTimeout(7200); await Promise.all([shot(a, 'cup-podium'), shot(dee, 'cup-podium-landscape')]);
+  await Promise.all(all.map(atPodium)); await a.waitForTimeout(1500); await shot(a, 'cup-podium'); await shot(dee, 'cup-podium-landscape');
   const podiums = await Promise.all(all.map(p => p.locator('#podiumtags .ptag').evaluateAll(l => l.map(e => e.querySelector('b').textContent).join('|'))));
   assert.equal(new Set(podiums).size, 1, `all four podiums are the same: ${podiums}`); assert.equal(podiums[0].split('|').length, 3);
   const info = (await state(a)).info; assert.ok(info.calls <= 160 && info.triangles <= 1.2e6, `podium budget ${JSON.stringify(info)}`);
   console.log('  podium on all four:', podiums[0], `(${info.calls} draw calls)`);
+  await Promise.all(all.map(p => fast(p, 1)));
   await Promise.all(all.map(p => onScreen(p, 'final', 30000))); await shot(a, 'cup-final');
   const finals = await Promise.all(all.map(p => p.locator('#table li').evaluateAll(l => l.map(e => e.querySelector('.who').textContent + e.querySelector('.pts').textContent).join('|'))));
   assert.equal(new Set(finals).size, 1, 'the same full table');

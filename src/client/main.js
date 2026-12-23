@@ -47,7 +47,7 @@ function backdrop(course) {
   return (backdrops[course] = race);
 }
 // Drawn behind the menus on the course that comes next, so that it is already built when its race starts.
-const showBackdrop = (course = 'valley1200') => view.drawStill(course, backdrop(course), backdrop(course).horses[3]);
+const showBackdrop = (course = 'valley1200', final = false) => view.drawStill(course, backdrop(course), backdrop(course).horses[3], final);
 const nextCourse = () => cup ? cup.courses[Math.min(cup.race, cup.of - 1)] : !lobby ? 'valley1200' : lobby.game === 'single' ? lobby.course : programme(lobby.game)[0];
 
 const note = text => { $('note').textContent = text || ''; };
@@ -230,7 +230,8 @@ function showOpening() {
 function showPick() {
   opened = true;
   if (!cup || cup.phase !== 'pick') return;
-  if (view.key !== cup.courses[cup.race] || screen !== 'pick') showBackdrop(cup.courses[cup.race]);
+  const last_ = cup.race === cup.of - 1;
+  if (view.key !== cup.courses[cup.race] || view.final !== last_ || screen !== 'pick') showBackdrop(cup.courses[cup.race], last_);
   const me = cup.riders.find(r => r.id === cup.you), key = cup.courses[cup.race], course = COURSES[key], final = cup.race === cup.of - 1;
   const horses = h('div', { className: 'styles horses', role: 'group', 'aria-label': T.pick }, ...STYLE_KEYS.map(k => h('button', { type: 'button', 'data-k': k, 'aria-pressed': String(choice.style === k), onclick: () => { choice.style = k; showPick(); } },
     h('b', { className: 'big', textContent: T.styles[k][0] }), h('span', { textContent: T.styles[k][1] }), course.best === k && h('em', { className: 'suits', textContent: T.suits }))));
@@ -285,7 +286,7 @@ function raceFrame(t, dt) {
       run.stage = 'entries';
       show('countdown', h('h2', { textContent: session.cup ? T.raceOf(session.cup.race + 1, session.cup.of) : T.entries }), coach && h('p', { id: 'job' }, h('b', { textContent: T.coach[`job.${session.style}`] }), h('br'), T.coach[session.key]),
         courseCard(session.key, 'mini'), h('p', { className: 'hint', id: 'modeline', textContent: `${T.modes[session.mode][0]} · ${T.modes[session.mode][1]}` }), entryList());
-      view.drawStill(session.key, race, me);
+      view.drawStill(session.key, race, me, session.final);
     }
     return;
   }

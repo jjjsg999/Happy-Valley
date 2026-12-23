@@ -70,3 +70,5 @@ export async function pick(p, style, gate) {
 export const fast = (p, k) => p.evaluate(k => { window.__fast = k; }, k);
 // The opening moves on by itself after a while, so the button may already be gone.
 export const toPick = p => p.evaluate(() => document.querySelector('#topick')?.click());
+// The podium moves on by itself: stop the page's clock once all three riders are up.
+export const atPodium = p => p.waitForFunction(() => { const t = [...document.querySelectorAll('#podiumtags .ptag')]; if (t.length < 3 || t.some(e => e.style.display === 'none' || /^0 |^0分/.test(e.lastChild.textContent))) return false; window.__fast = 0; return true; }, null, { polling: 100, timeout: 90000 });

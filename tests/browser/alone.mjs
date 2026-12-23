@@ -1,6 +1,6 @@
 // Ride alone: a cup of five in random order, played with no connection. The page's own clock is run faster from outside.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, choose, pick, toPick, drive, fast, errors } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, choose, pick, toPick, drive, fast, atPodium, errors } from './lib.mjs';
 
 const stop = await server(), b = await browser();
 try {
@@ -18,7 +18,7 @@ try {
     await p.click('#nextrace'); console.log(`  race ${race + 1} on ${s.course}, riding a ${plan[race]}: ${(await state(p)).cup.riders.find(r => r.person).points} points so far`);
   }
   assert.deepEqual(courses, drawn, 'raced in the order drawn'); assert.equal(new Set(courses.slice(0, 4)).size, 4, 'all four before any repeats'); assert.notEqual(courses[4], courses[3]);
-  await onScreen(p, 'podium'); await p.waitForTimeout(8500); await shot(p, 'alone-podium');
+  await atPodium(p); await p.waitForTimeout(500); await shot(p, 'alone-podium'); await fast(p, 1);
   const end = await onScreen(p, 'final', 30000); assert.equal(end.cup.riders.find(r => r.person).ran.length, 5);
   await shot(p, 'alone-final'); await p.click('#another'); await until(p, s => s.cup?.race === 0 && ['opening', 'pick'].includes(s.screen), 'another cup');
   console.log('  a cup of five alone, with no connection, and another one started');

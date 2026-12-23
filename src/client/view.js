@@ -37,13 +37,13 @@ export class View {
     this.endPodium(); this.world?.dispose();
     this.key = key; this.final = final; this.course = COURSES[key]; this.world = new World(this.r, this.course, { final, words: { sprint: T.signSprint } });
   }
-  rebuild() { if (this.dead || this.pod) return; const { key, final } = this; this.key = null; this.setCourse(key, final); if (this.still) this.drawStill(this.still.course, this.still.race, this.still.me); }
+  rebuild() { if (this.dead || this.pod) return; const { key, final } = this; this.key = null; this.setCourse(key, final); if (this.still) this.drawStill(this.still.course, this.still.race, this.still.me, this.still.final); }
   relabel() { $('cv').setAttribute('aria-label', T.canvas); this.world?.setWords({ sprint: T.signSprint }); }
   size() {
     if (this.dead) return;
     const b = $('stage').getBoundingClientRect(); this.w = b.width; this.h = b.height; if (!b.width || !b.height) return;
     this.r.setPixelRatio(this.ratio); this.r.setSize(b.width, b.height, false);
-    if (this.still) this.drawStill(this.still.course, this.still.race, this.still.me);
+    if (this.still) this.drawStill(this.still.course, this.still.race, this.still.me, this.still.final);
     else if (this.shot) this.onShot?.();
   }
   // A new race: set colours and the friends strip. riders = [{index, name, colour}] for the other people.
@@ -73,9 +73,9 @@ export class View {
     if (live) this.screen(race);
     this.paint(); this.snap = false;
   }
-  drawStill(course, race, me) {
-    this.setCourse(course, false); if (this.dead) return;
-    this.endPodium(); this.still = { course, race, me }; this.shot = null; this.snap = true; this.cam.userData = {}; this.world.horses.forEach(h => { h.root.visible = true; }); this.render(race, me, 0.016, false);
+  drawStill(course, race, me, final = false) { // final: build the cup final's arch now, so that its race starts at once
+    this.setCourse(course, final); if (this.dead) return;
+    this.endPodium(); this.still = { course, race, me, final }; this.shot = null; this.snap = true; this.cam.userData = {}; this.world.horses.forEach(h => { h.root.visible = true; }); this.render(race, me, 0.016, false);
   }
   draw(race, me, dt, photo) { // photo: the places of horses waiting for one, as { horse index: true }
     if (this.dead) return;

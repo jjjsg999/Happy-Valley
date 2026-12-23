@@ -1,6 +1,6 @@
 // The first visit asks for a language and a name. English and Chinese phones share one race, each in its own language.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, choose, pick, toPick, errors } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, choose, pick, toPick, fast, atPodium, errors } from './lib.mjs';
 
 const text = p => p.evaluate(() => [...document.querySelectorAll('#panel, #pad, #place, #bubble, #banner, #photocard, #phototag')].filter(e => e.offsetParent).map(e => e.innerText).join('\n'));
 // English left on a Chinese screen, apart from names, race codes, "QR Code" and the language buttons
@@ -12,7 +12,7 @@ const oneLine = async (p, sel, where) => assert.deepEqual(await p.locator(sel).e
 const stop = await server(), b = await browser();
 try {
   // first visit on a Chinese phone
-  const ming = await phone(b, 'Ming', { width: 360, height: 640, lang: null, locale: 'zh-HK' });
+  const ming = await phone(b, 'Ming', { width: 360, height: 640, lang: null, locale: 'zh-HK', fast: 1 });
   assert.equal((await state(ming)).screen, 'setup'); assert.equal(await ming.locator('[data-lang=zh]').getAttribute('aria-pressed'), 'true', 'a Chinese phone is offered Chinese');
   await ming.click('[data-lang=en]'); assert.equal(await ming.locator('h1').textContent(), 'Welcome'); await ming.fill('#name', '阿明'); await ming.click('[data-lang=zh]');
   assert.equal(await ming.locator('h1').textContent(), '歡迎'); assert.equal(await ming.inputValue('#name'), '阿明', 'the name survives a change of language');
@@ -26,7 +26,7 @@ try {
 
   // one room, two languages; the English phone arrives by link on its first visit
   await ming.click('#create'); const { code } = await onScreen(ming, 'lobby');
-  const ann = await phone(b, 'Ann', { width: 844, height: 390, lang: null, query: `?room=${code}&test=1` });
+  const ann = await phone(b, 'Ann', { width: 844, height: 390, lang: null, query: `?room=${code}&test=1`, fast: 1 });
   assert.equal((await state(ann)).screen, 'setup'); assert.equal(await ann.locator('[data-lang=en]').getAttribute('aria-pressed'), 'true'); await fits(ann, 'setup landscape'); await shot(ann, 'en-setup-landscape');
   await ann.fill('#name', 'Ann'); await ann.click('#next'); await onScreen(ann, 'lobby');
   const kit = await phone(b, 'Kit', { width: 844, height: 390, lang: 'zh', query: `?room=${code}&test=1` }); await onScreen(kit, 'lobby'); // a returning Chinese player with no name
@@ -51,10 +51,13 @@ try {
   await ming.click('#again'); const two = [ming, ann];
   await kit.click('#back'); await Promise.all(two.map(p => onScreen(p, 'lobby'))); await until(ming, s => s.riders.length === 2, 'two riders');
   const host = await ming.locator('#games').count() ? ming : ann; await choose(host, { game: 3 });
+  // screens that move on by themselves are looked at with the phones' clocks stopped: a picture takes seconds to take here
   const check = async (name, extra = []) => {
+    await Promise.all(two.map(p => fast(p, 0)));
     await fits(ming, `${name} (Chinese)`); await fits(ann, `${name} (English)`); assert.deepEqual(await english(ming, 'Ann', ...extra), [], name); assert.equal(await chinese(ann), false, name);
     await shot(ming, `zh-${name}`); await shot(ann, `en-${name}-landscape`);
     await ming.setViewportSize({ width: 844, height: 390 }); await ming.waitForTimeout(500); await fits(ming, `${name} (Chinese, on its side)`); await shot(ming, `zh-${name}-landscape`); await ming.setViewportSize({ width: 360, height: 640 });
+    await Promise.all(two.map(p => fast(p, 1)));
   };
   await check('cup-lobby');
   await host.evaluate(() => window.__hv.send({ k: 'test', speed: 1, close: 1 }));
@@ -69,15 +72,15 @@ try {
     if (!race) await check('cup-countdown');
     await Promise.all(two.map(p => onScreen(p, 'race', 40000))); await drive(ming, 2); await drive(ann, 2);
     if (race === 0) { // a close finish, forced by the test server: the photo in both languages
-      await Promise.all(two.map(p => onScreen(p, 'photo', 200000))); await Promise.all(two.map(p => p.waitForTimeout(400)));
+      await Promise.all(two.map(p => p.waitForFunction(() => { if (window.__hv.state().screen !== 'photo') return false; window.__fast = 0; return true; }, null, { polling: 50, timeout: 200000 })));
       assert.ok(/影相定第一/.test(await ming.locator('#tagword').textContent())); assert.equal(await ann.locator('#tagword').textContent(), 'Photo for 1st'); assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false);
-      await shot(ming, 'zh-photo'); await shot(ann, 'en-photo-landscape');
+      await shot(ming, 'zh-photo'); await shot(ann, 'en-photo-landscape'); await Promise.all(two.map(p => fast(p, 1)));
     }
     await Promise.all(two.map(p => onScreen(p, 'result', 200000))); await check(`cup-result-${race + 1}`);
     await Promise.all(two.map(p => onScreen(p, 'table', 30000))); await ming.waitForTimeout(2000); await check(`table-${race + 1}`);
     for (const p of two) await p.click('#nextrace');
   }
-  await Promise.all(two.map(p => onScreen(p, 'podium', 30000))); await ming.waitForTimeout(9000);
+  await Promise.all(two.map(atPodium));
   const labels = p => p.locator('#podiumtags').innerText();
   assert.ok(!/[A-Za-z]{2,}/.test((await labels(ming)).replace(/Ann/g, '')), 'podium in Chinese'); assert.ok(!/[\u4e00-\u9fff]/.test((await labels(ann)).replace(/阿明/g, '')), 'podium in English'); await check('podium');
   await Promise.all(two.map(p => onScreen(p, 'final', 30000))); await check('final');
