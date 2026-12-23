@@ -28,7 +28,18 @@ Measured in the last version 2 run (`VERIFY: ALL PASSED`, 15 checks): own horse 
 - This branch builds the Version 2 plan as it stood when the work started. All 15 checks of **that** plan pass here.
 - While it was being built, commit `f34180d` put a newer Version 2 plan on `main` (new spec, rules, acceptance tests, checksums and reference pictures).
 - So it was **not** merged or published: it does not meet the newer plan. The newer acceptance test cannot even load here, as `src/shared/coach.js` does not exist.
-- Left to do, for the newer plan: N1 to N8 in `docs/PLAN-2.md` on `main`, starting from this branch and merging `main` into it first (`docs/PROGRESS.md` conflicts). How much of this work carries over has not been assessed.
+- Left to do, for the newer plan (`docs/SPEC-2.md` and `docs/PLAN-2.md` on `main`). Start from this branch and merge `main` into it first; only `docs/PROGRESS.md` conflicts. None of the items below is done. Where this branch has the older form of something, it is named.
+
+| Milestone | Left to do | This branch has |
+|---|---|---|
+| N1 | Copy the new `race.js`, `cup.js`, `track.js`, `coach.js`, `photo.js`; room, messages and prediction carry course, mode, ability, person, `kick`; network test on Happy Valley 1200 m and 1650 m; pass the new `acceptance/rules2.test.mjs` | The older rules and four made-up courses; no `coach.js` |
+| N2 | Happy Valley (night, apartment towers, dip) and Sha Tin (day) from `next/scene.js`; every bend turns right, with `STEER` for keys and buttons; mirrored radar and name tags; finish arch, winning post, sprint post, big screen, crest, course strip and maps; OpenStreetMap credit; test that right moves right | Left-hand courses and their maps |
+| N3 | New Heart states (`h.near`) and banner words; recheck the sounds and no-3D message against the new scene | Heart bar, banner, sounds, sound switch, no-3D message |
+| N4 | `contested()` for 1st, 2nd and 3rd; *Photo!* in the places; `Recorder` replay; striped photo with the white line; tap twice to skip; test for each place | A simpler photo finish for first place or a pair of people |
+| N5 | All coaching: pre-race job, lines in the race, report after it, fading, Normal only; remove the lines the spec rules out; test of player text | A one-line tip in Normal |
+| N6 | Free pick every race (no tiredness); fixed or random order; new course list; table waits 35 s after the result; six to nine lasting AI riders as the new `cup.js` sets them | Cup screens and room with one run per style and tired horses |
+| N7 | *CUP FINAL* arch; podium by the new finish line; cup of five; random order | Podium and cup of five |
+| N8 | Trouble tests and size review for every new screen; budget counted with shadow and big-screen passes; `docs/PLAYTEST.md` and `docs/ROADMAP.md`; the 15 checks as now worded; merge to `main` | The same for the older plan |
 
 ## Faults found in screenshots and fixed
 - The *Join* code row showed before *Join a race* was tapped.
