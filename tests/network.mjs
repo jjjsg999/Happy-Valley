@@ -66,5 +66,5 @@ async function race(course, lag, jitter, ownMax, rivalMax) {
 }
 
 const stop = await server();
-try { for (const course of ['classic', 'hill']) { await race(course, 60, 30, 0.4, 0.7); await race(course, 150, 60, 1.0); } } finally { stop(); }
+try { for (const course of ['valley1200', 'valley1650']) { await race(course, 60, 30, 0.4, 0.7); await race(course, 150, 60, 1.0); } } finally { stop(); }
 process.exit(0);

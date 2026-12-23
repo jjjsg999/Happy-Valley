@@ -487,11 +487,12 @@ if (testing) window.__hv = { // read-only game state for the browser tests, plus
   state: () => ({ screen, solo: solo(), code: lobby?.code, you: lobby?.you, riders: lobby?.riders, racing: lobby?.racing, game: lobby?.game, lobbyCourse: lobby?.course, lobbyMode: lobby?.mode,
     index: session?.index, result: session?.result?.map(o => o.i), order: session?.result, raceT: session?.p?.race.t ?? session?.race?.t, course: session?.key, mode: session?.p?.race.mode ?? session?.race?.mode, roster: session?.roster,
     me: session && (({ s, x, vx, effort, steer, whips, stamina, done, rank, heart, happy, near, tired, max }) => ({ s, x, vx, effort, steer, whips, stamina, done, rank, heart, happy, near, tired, max }))(session.me), info: view.info, size: { w: view.w, h: view.h },
-    cup, photo: photo && { phase: photo.phase, pair: [photo.shot.first, photo.shot.second], place: photo.shot.place, margin: photo.shot.margin, line: photo.line, box: photo.box }, sound: sound.state(), bubble: run?.said ?? '', coach: coach ? run?.key ?? null : undefined, coaching: !!coach, report: session?.report }),
+    cup, photo: photo && { phase: photo.phase, pair: [photo.shot.first, photo.shot.second], place: photo.shot.place, margin: photo.shot.margin, line: photo.line, box: photo.box }, sound: sound.state(), bubble: run?.said ?? '', coach: coach ? run?.key ?? null : undefined, coaching: !!coach, report: session?.report, railGap: session && screen === 'race' && !view.dead ? view.railGap(session.me) : null }),
   cut: () => { if (net) { net.held = true; net.ws?.close(); net.ws = null; clearInterval(net.pinger); } },
   restore: () => { if (net) { net.held = false; net.since = 0; session?.resync?.(); net.open(); } },
   send: m => net?.send(m), // only a test server listens to {k: 'test'}
   renderPeak,
+  peak: () => { const p = view.peak; view.peak = { calls: 0, triangles: 0 }; return p; }, // the dearest frame since last asked
   // Draws the podium on its own, to count what it costs.
   podium: (course, t = PODIUM_TIME) => { show('budget'); view.setCourse(course, true); view.size(); view.startPodium(BOT_COLOURS.slice(0, 3).map(colour => ({ colour }))); view.drawPodium(t * 0.5); view.drawPodium(t); return view.info; },
 };

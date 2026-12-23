@@ -1,5 +1,6 @@
 // Left, right, the four-step effort slider and the whip. Two thumbs work at once.
 import { T } from './text.js';
+import { STEER } from '../shared/track.js';
 const $ = id => document.getElementById(id);
 
 export function makeControls(send) { // send({steer|effort|whip}) is only acted on while a race is on
@@ -7,7 +8,7 @@ export function makeControls(send) { // send({steer|effort|whip}) is only acted 
   eff.replaceChildren(...[3, 2, 1, 0].map(() => document.createElement('span')));
   const paint = e => { effort = e; [...eff.children].forEach((s, i) => s.classList.toggle('on', 3 - i === e)); eff.setAttribute('aria-valuenow', e); eff.setAttribute('aria-valuetext', T.effort[e]); };
   const setEffort = e => { e = Math.max(0, Math.min(3, e)); if (e === effort) return; paint(e); send({ effort: e }); };
-  const steerNow = () => { const s = held.R - held.L; if (s !== steer) { steer = s; send({ steer }); } };
+  const steerNow = () => { const s = held.L * STEER.left + held.R * STEER.right; /* every bend turns right: the rail is on the rider's right */ if (s !== steer) { steer = s; send({ steer }); } };
   const hold = (k, v) => { held[k] = v; $(k).classList.toggle('on', !!v); steerNow(); };
   for (const k of ['L', 'R']) {
     const b = $(k);

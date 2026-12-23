@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, choose, pick, toPick, errors } from './lib.mjs';
 
-const text = p => p.evaluate(() => [...document.querySelectorAll('#panel, #pad, #place, #bubble, #banner, #friends .x')].filter(e => e.offsetParent).map(e => e.innerText).join('\n'));
+const text = p => p.evaluate(() => [...document.querySelectorAll('#panel, #pad, #place, #bubble, #banner, #photocard, #phototag')].filter(e => e.offsetParent).map(e => e.innerText).join('\n'));
 // English left on a Chinese screen, apart from names, race codes, "QR Code" and the language buttons
-const english = async (p, ...names) => [...(await text(p)).matchAll(/[A-Za-z]{2,}/g)].map(m => m[0]).filter(w => !['QR', 'Code', 'English', 'Language', ...names].includes(w) && !/^[A-HJ-NP-Z]{4}$/.test(w));
+const english = async (p, ...names) => [...(await text(p)).matchAll(/[A-Za-z]{2,}/g)].map(m => m[0]).filter(w => !['QR', 'Code', 'English', 'Language', 'OpenStreetMap', ...names].includes(w) && !/^[A-HJ-NP-Z]{4}$/.test(w));
 const chinese = async p => /[\u4e00-\u9fff]/.test((await text(p)).replace(/繁體中文|語言|阿明/g, ''));
 const fits = async (p, where) => assert.deepEqual(await p.evaluate(() => { const W = innerWidth, panel = document.querySelector('#panel'); return [...document.querySelectorAll('#panel *, #pad *, #place, #friends, #bubble')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > W + 0.5 || b.left < -0.5); }).map(e => e.id || e.className || e.tagName).concat(panel.scrollWidth > panel.clientWidth ? ['panel'] : []); }), [], `${where} sticks out sideways`);
 const oneLine = async (p, sel, where) => assert.deepEqual(await p.locator(sel).evaluateAll(l => l.filter(e => e.offsetParent && e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)), [], `${where}: cut off`);
@@ -57,6 +57,7 @@ try {
     await ming.setViewportSize({ width: 844, height: 390 }); await ming.waitForTimeout(500); await fits(ming, `${name} (Chinese, on its side)`); await shot(ming, `zh-${name}-landscape`); await ming.setViewportSize({ width: 360, height: 640 });
   };
   await check('cup-lobby');
+  await host.evaluate(() => window.__hv.send({ k: 'test', speed: 1, close: 1 }));
   await (await readyAll(two)).click('#start');
   await Promise.all(two.map(p => onScreen(p, 'opening'))); await check('opening');
   for (const p of two) await toPick(p);
@@ -67,6 +68,11 @@ try {
     await Promise.all(two.map(p => onScreen(p, 'countdown'))); assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false);
     if (!race) await check('cup-countdown');
     await Promise.all(two.map(p => onScreen(p, 'race', 40000))); await drive(ming, 2); await drive(ann, 2);
+    if (race === 0) { // a close finish, forced by the test server: the photo in both languages
+      await Promise.all(two.map(p => onScreen(p, 'photo', 200000))); await Promise.all(two.map(p => p.waitForTimeout(400)));
+      assert.ok(/影相定第一/.test(await ming.locator('#tagword').textContent())); assert.equal(await ann.locator('#tagword').textContent(), 'Photo for 1st'); assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false);
+      await shot(ming, 'zh-photo'); await shot(ann, 'en-photo-landscape');
+    }
     await Promise.all(two.map(p => onScreen(p, 'result', 200000))); await check(`cup-result-${race + 1}`);
     await Promise.all(two.map(p => onScreen(p, 'table', 30000))); await ming.waitForTimeout(2000); await check(`table-${race + 1}`);
     for (const p of two) await p.click('#nextrace');

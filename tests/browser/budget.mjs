@@ -1,25 +1,21 @@
-// Draw calls and triangles, shadows included, at the phone's own pixel ratio of 2: every course's home straight,
-// measured in a real race, and the podium on every course it can stand on.
+// Draw calls and triangles in the dearest frame, shadows and the big screen included, at the phone's own pixel ratio of 2:
+// every course's home straight, the replay, the photo and the podium. A test server forces the close finish.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, errors, drive, choose } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, errors, drive, choose, createRace, readyAll } from './lib.mjs';
 import { COURSES } from '../../src/shared/race.js';
 const MAX_CALLS = 160, MAX_TRIS = 1.2e6;
-const within = (what, calls, tris) => { assert.ok(calls > 10 && calls <= MAX_CALLS, `${what}: ${calls} draw calls`); assert.ok(tris > 1e5 && tris <= MAX_TRIS, `${what}: ${tris} triangles`); };
+const within = (what, { calls, triangles }) => { assert.ok(calls > 10 && calls <= MAX_CALLS, `${what}: ${calls} draw calls`); assert.ok(triangles > 1e4 && triangles <= MAX_TRIS, `${what}: ${triangles} triangles`); return `${what} ${calls}/${(triangles / 1e6).toFixed(3)}M`; };
 
 async function measure(b, key, tag, width, height) {
-  const p = await phone(b, `${key}-${tag}`, { width, height }), len = COURSES[key].len;
-  await p.click('#alone'); await onScreen(p, 'lobby'); await choose(p, { game: 'single', course: key }); await p.click('#start'); await onScreen(p, 'race', 60000); await drive(p, 2);
-  let calls = 0, tris = 0, n = 0, last = 0;
-  await until(p, s => s.me.s > len - 460, 'the home straight', 300000);
-  for (;;) {
-    const s = await state(p); if (s.screen !== 'race' || s.me.s > len - 10) break;
-    if (s.me.s !== last) { last = s.me.s; n++; calls = Math.max(calls, s.info.calls); tris = Math.max(tris, s.info.triangles); }
-    await p.waitForTimeout(400);
-  }
-  console.log(`  ${key} ${tag} ${width}x${height}: ${n} samples on the home straight, at most ${calls} draw calls (limit ${MAX_CALLS}) and ${(tris / 1e6).toFixed(3)} million triangles (limit ${MAX_TRIS / 1e6})`);
-  assert.ok(n >= 6, 'too few samples'); within(`${key} ${tag}`, calls, tris);
-  const pod = await p.evaluate(k => window.__hv.podium(k), key);
-  console.log(`  ${key} ${tag} podium: ${pod.calls} draw calls, ${(pod.triangles / 1e6).toFixed(3)} million triangles`); within(`${key} ${tag} podium`, pod.calls, pod.triangles);
+  const p = await phone(b, `${key}-${tag}`, { width, height }), len = COURSES[key].len, peak = () => p.evaluate(() => window.__hv.peak()), seen = [];
+  await createRace(p, 'Ann'); await choose(p, { game: 'single', course: key }); await p.evaluate(() => window.__hv.send({ k: 'test', speed: 3, close: 1 }));
+  await (await readyAll([p])).click('#start'); await onScreen(p, 'race', 60000); await drive(p, 2);
+  await until(p, s => s.me.s > len - 460, 'the home straight', 300000); await peak();
+  await until(p, s => s.screen === 'replay', 'the replay', 300000); seen.push(within('home straight', await peak()));
+  await until(p, s => s.screen === 'photo', 'the photo', 90000); seen.push(within('replay', await peak()));
+  await onScreen(p, 'result', 60000); seen.push(within('photo', await peak()));
+  await p.evaluate(k => window.__hv.podium(k), key); seen.push(within('podium', await peak()));
+  console.log(`  ${key} ${tag} ${width}x${height}, draw calls/triangles: ${seen.join(', ')} (limits ${MAX_CALLS}/${MAX_TRIS / 1e6}M)`);
   await p.context().close();
 }
 

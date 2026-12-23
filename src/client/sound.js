@@ -62,7 +62,7 @@ export function makeSound() {
       const near = race.horses.filter(h => h !== me && Math.abs(h.s - me.s) < 14).sort((a, b) => Math.hypot(a.s - me.s, a.x - me.x) - Math.hypot(b.s - me.s, b.x - me.x)).slice(0, 3);
       for (const h of [me, ...near]) {
         const q = Math.floor(h.ph * 4) , last = beats.get(h.i);
-        if (last !== q && h.v > 6 && q % 4 !== 3) play('hoof', h === me ? 0.9 : 0.3, h === me ? 0 : Math.max(-0.9, Math.min(0.9, (h.x - me.x) / 3)));
+        if (last !== q && h.v > 6 && q % 4 !== 3) play('hoof', h === me ? 0.9 : 0.3, h === me ? 0 : Math.max(-0.9, Math.min(0.9, (me.x - h.x) / 3)));
         beats.set(h.i, q);
       }
       const left = course.len - me.s; hear(me.done ? 0.75 : 0.05 + 0.3 * Math.max(0, Math.min(1, (400 - left) / 400)));

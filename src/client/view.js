@@ -17,7 +17,7 @@ export const burning = (course, h) => !h.done && course.len - h.s <= course.spri
 export class View {
   constructor(onBroken) { // onBroken(true) when 3D cannot be had, onBroken(false) if it comes back
     const cv = $('cv');
-    this.ratio = Math.min(window.devicePixelRatio || 1, 2); this.slow = 0; this.names = []; this.screenAt = 0; this.final = false; this.shot = null; this.info = { calls: 0, triangles: 0 }; this.snap = true; this.still = null; this.dead = false; this.signs = null;
+    this.ratio = Math.min(window.devicePixelRatio || 1, 2); this.slow = 0; this.names = []; this.screenAt = 0; this.final = false; this.shot = null; this.info = { calls: 0, triangles: 0 }; this.peak = { calls: 0, triangles: 0 }; this.snap = true; this.still = null; this.dead = false; this.signs = null;
     try {
       this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     } catch { this.dead = true; onBroken(true); return; }
@@ -59,7 +59,9 @@ export class View {
       li.style.borderLeftColor = RIDER_COLOURS[f.colour]; name.textContent = f.name; return { place, bar };
     });
   }
-  paint(scene = this.world.scene, cam = this.cam) { this.r.render(scene, cam); this.info = { calls: this.r.info.render.calls, triangles: this.r.info.render.triangles }; }
+  paint(scene = this.world.scene, cam = this.cam) { this.r.render(scene, cam); this.count(); }
+  // What the frame cost, every pass counted (shadows and the big screen too), and the dearest frame since the tests last asked.
+  count() { const { calls, triangles } = this.r.info.render; this.info = { calls, triangles }; this.peak = { calls: Math.max(this.peak.calls, calls), triangles: Math.max(this.peak.triangles, triangles) }; }
   screen(race) { // the big screen shows this race; counted in the same frame as the picture
     const lead = race.order[0], now = performance.now() / 1000;
     if (this.course.len - lead.s > SCREEN_FROM || now - this.screenAt < SCREEN_EVERY) return;
@@ -94,6 +96,8 @@ export class View {
     this.riders.forEach((f, q) => { const h = race.horses[f.index]; this.rows[q].place.textContent = place(h); this.rows[q].bar.style.width = 100 * h.stamina / h.max + '%'; });
     this.strip.set([...this.riders.map(f => ({ s: race.horses[f.index].s, colour: RIDER_COLOURS[f.colour] })), { s: me.s, colour: RIDER_COLOURS[this.mine.colour], me: true }]);
   }
+  // How many pixels the rail is to the right of a horse, for the tests.
+  railGap(h) { return this.project(at(h.s + 3, 0, 1)).x - this.project(at(h.s + 3, h.x, 1)).x; }
   project(p) { p.project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h, ok: p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 }; }
   nameTags(race) { // above each friend's horse, moved up so that no tag hides another or sits under the speech bubble
     const v = this.v ||= new THREE.Vector3(), b = $('bubble'), shown = [];
@@ -128,7 +132,7 @@ export class View {
     r.info.reset(); r.setClearColor('#3a5f9c'); r.setScissorTest(false); r.setViewport(0, 0, w, h); r.clear();
     r.setViewport(box.x, h - box.y - box.h, box.w, box.h); r.setScissor(box.x, h - box.y - box.h, box.w, box.h); r.setScissorTest(true);
     const out = this.world.photo(box, { ...shot, metres: tall ? 6.6 : 9.4 });
-    this.info = { calls: r.info.render.calls, triangles: r.info.render.triangles };
+    this.count();
     r.setScissorTest(false); r.setViewport(0, 0, w, h); r.setClearColor('#000000');
     return { box, line: out.line, list: out.list };
   }

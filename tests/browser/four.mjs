@@ -23,16 +23,17 @@ try {
   await until(a, s => s.riders.map(r => r.style).join() === 'leader,closer,stalker,leader', 'the chosen styles');
   assert.equal(await ben.locator('#start').count(), 0, 'only the host has Start');
   assert.ok(await a.locator('#start').isDisabled(), 'host waits for ready');
-  await choose(a, { course: 'hill', mode: 'normal' });
-  for (const p of all) await until(p, s => s.lobbyCourse === 'hill' && s.lobbyMode === 'normal', 'the choice on every phone');
-  assert.equal(await ben.locator('#courses, #modes').count(), 0, 'only the host chooses'); assert.ok((await ben.locator('#modeline').textContent()).includes('mistakes'));
+  await choose(a, { course: 'valley1200', mode: 'normal' });
+  for (const p of all) await until(p, s => s.lobbyCourse === 'valley1200' && s.lobbyMode === 'normal', 'the choice on every phone');
+  assert.equal(await ben.locator('#courses, #modes').count(), 0, 'only the host chooses'); assert.ok((await ben.locator('#modeline').textContent()).includes('helps you'));
   await readyAll(all);
   await shot(a, 'lobby'); await shot(dee, 'lobby-landscape');
   await a.click('#start');
   await Promise.all(all.map(p => onScreen(p, 'countdown')));
   assert.equal(await ben.locator('#entries li').count(), 10); assert.equal(await ben.locator('#entries li.rider').count(), 4);
   assert.ok((await ben.locator('#modeline').textContent()).includes('Normal'), 'the mode is on the entry list');
-  for (const p of all) { const s = await state(p); assert.deepEqual([s.course, s.mode, s.lobbyMode], ['hill', 'normal', 'normal']); }
+  for (const p of all) { const s = await state(p); assert.deepEqual([s.course, s.mode, s.lobbyMode], ['valley1200', 'normal', 'normal']); }
+  assert.equal(await a.locator('#job').count(), 1, 'the coach says this style’s job');
   await shot(a, 'countdown'); await shot(dee, 'countdown-landscape');
   await Promise.all(all.map(p => onScreen(p, 'race', 30000)));
   await shot(cat, 'count-321');
@@ -54,21 +55,22 @@ try {
   assert.equal(new Set(orders).size, 1, 'same result on all four');
   const lists = await Promise.all(all.map(p => p.locator('#order li').evaluateAll(l => l.map(e => e.querySelector('.who').textContent + ' ' + e.querySelector('.tail').textContent).join('|'))));
   assert.equal(new Set(lists).size, 1, 'same names and times shown'); assert.equal(new Set(results.map(s => s.index)).size, 4, 'four different horses');
-  assert.ok((await a.locator('#tip').textContent()).length > 30, 'a tip');
-  assert.equal(await a.locator('#order li.rider .heart').count(), 4, 'each player’s Heart at the sprint point');
+  for (const p of all) assert.equal(await p.locator('#report li').count(), 3, 'three lines from the coach, private to each phone');
   await shot(a, 'result'); await shot(dee, 'result-landscape');
   // race again: everyone returns to the lobby with the same code
   await ben.click('#again');
   const back = await Promise.all(all.map(p => onScreen(p, 'lobby')));
   assert.ok(back.every(s => s.code === code)); assert.equal(back[0].riders.length, 4);
   const host = await readyAll(all);
-  await choose(host, { course: 'dash', mode: 'expert' });
+  await choose(host, { course: 'shatin1600', mode: 'expert' });
   await host.click('#start');
   await Promise.all(all.map(p => onScreen(p, 'countdown')));
-  for (const p of all) { const s = await state(p); assert.deepEqual([s.course, s.mode, s.lobbyMode], ['dash', 'expert', 'expert']); }
+  for (const p of all) { const s = await state(p); assert.deepEqual([s.course, s.mode, s.lobbyMode], ['shatin1600', 'expert', 'expert']); }
+  assert.equal(await a.locator('#job').count(), 0, 'no coaching in Expert');
   await Promise.all(all.map(p => onScreen(p, 'race', 30000))); await Promise.all(all.map(p => drive(p, 2)));
-  const second = await Promise.all(all.map(p => onScreen(p, 'result', 150000)));
+  const second = await Promise.all(all.map(p => onScreen(p, 'result', 200000)));
+  for (const p of all) assert.equal(await p.locator('#report').count(), 0, 'no report in Expert');
   assert.equal(new Set(second.map(s => s.result.join())).size, 1, 'same result in Expert');
-  console.log('second race, in Expert on the Dash, with the same code', code);
+  console.log('second race, in Expert at Sha Tin, with the same code', code);
   assert.deepEqual(errors, []);
 } finally { await b.close(); stop(); }

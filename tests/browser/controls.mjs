@@ -23,15 +23,24 @@ async function ride(b, tag, width, height) {
   // one thumb holds right, the other sets the effort
   const right = { ...await centre('#R'), id: 1 }, drive = { ...await centre('#eff span', 0), id: 2 }, settle = { ...await centre('#eff span', 2), id: 2 };
   await touch('touchStart', right); await touch('touchStart', right, drive);
-  const both = await until(p, s => s.me.steer === 1 && s.me.effort === 3, 'steering and driving at once');
+  const both = await until(p, s => s.me.steer === -1 && s.me.effort === 3, 'steering right and driving at once'); // the rail is on the right: x gets smaller
   await touch('touchMove', right, settle);
-  await until(p, s => s.me.steer === 1 && s.me.effort === 1, 'sliding the effort while still steering');
-  await until(p, s => s.me.x > both.me.x + 0.5 || s.me.x > 13, 'the horse moving right');
+  await until(p, s => s.me.steer === -1 && s.me.effort === 1, 'sliding the effort while still steering');
+  const moved = await until(p, s => s.me.x < both.me.x - 0.5 || s.me.x < 0.9, 'the horse moving towards the rail');
+  if (both.me.x > 2) assert.ok(moved.railGap < both.railGap, `the right button moves the horse right on screen: the rail was ${both.railGap.toFixed(0)} px to its right, then ${moved.railGap.toFixed(0)}`);
   await shot(p, `controls-${tag}`);
   await noSideScroll(p, 'race');
   await touch('touchEnd');
   await until(p, s => s.me.steer === 0, 'letting go');
-  const left = { ...await centre('#L'), id: 1 }; await touch('touchStart', left); await until(p, s => s.me.steer === -1, 'left'); await touch('touchEnd'); await until(p, s => s.me.steer === 0, 'letting go');
+  // then left, by touch and by key: the horse moves left on screen, away from the rail
+  for (const [how, press, release] of [['touch', async () => touch('touchStart', { ...await centre('#L'), id: 1 }), () => touch('touchEnd')], ['key', () => p.keyboard.down('ArrowLeft'), () => p.keyboard.up('ArrowLeft')]]) {
+    const before = await state(p); await press(); await until(p, s => s.me.steer === 1, `left by ${how}`);
+    const after = await until(p, s => s.me.x > before.me.x + 0.7 || s.me.x > 13.5, `moving left by ${how}`); await release(); await until(p, s => s.me.steer === 0, 'letting go');
+    if (before.me.x < 12) assert.ok(after.railGap > before.railGap, `left by ${how}: rail gap ${before.railGap.toFixed(0)} then ${after.railGap.toFixed(0)} px`);
+    const start_ = await state(p); await p.keyboard.down('ArrowRight'); await until(p, s => s.me.steer === -1, 'right by key');
+    const back = await until(p, s => s.me.x < start_.me.x - 0.7 || s.me.x < 0.9, 'moving right by key'); await p.keyboard.up('ArrowRight'); await until(p, s => s.me.steer === 0, 'letting go');
+    if (start_.me.x > 2) assert.ok(back.railGap < start_.railGap, `right by key: rail gap ${start_.railGap.toFixed(0)} then ${back.railGap.toFixed(0)} px`);
+  }
   await until(p, s => s.me.s > 700, 'the sprint', 120000);
   const d = { ...await centre('#eff span', 0), id: 3 }; await touch('touchStart', d); await touch('touchEnd');
   await tap('#wh'); await until(p, s => s.me.whips === 2, 'the whip'); assert.match(await p.locator('#wh small').textContent(), /2 left/);

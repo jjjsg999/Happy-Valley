@@ -28,8 +28,8 @@ try {
   await a.click('#nextrace'); await ben.click('#nextrace');
   await Promise.all([a, ben].map(p => onScreen(p, 'pick')));
   await cat.evaluate(() => window.__hv.restore()); const back = await until(cat, s => s.screen === 'pick', 'Cat back at the pick');
-  assert.equal(back.cup.race, 1); assert.equal(rider(back, benId).points, points); assert.equal(await cat.locator('.horses button[disabled]').count(), 1, 'the horse already run is gone');
-  pass('a drop between races: they keep their points and horses and land on the pick');
+  assert.equal(back.cup.race, 1); assert.equal(rider(back, benId).points, points); assert.equal(await cat.locator('.horses button:not([disabled])').count(), 3, 'any style, every race');
+  pass('a drop between races: they keep their points and land on the pick');
 
   // the host leaves, a late arrival waits
   await a.click('#back'); await onScreen(a, 'home');

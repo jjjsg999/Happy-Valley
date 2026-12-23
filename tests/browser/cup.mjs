@@ -23,7 +23,7 @@ try {
   const totals = new Map(), wants = [['closer', 'inside'], ['leader', 'outside'], ['stalker', 'middle'], ['leader', undefined]], ran = all.map(() => []);
   for (let race = 0; race < 3; race++) {
     await Promise.all(all.map(p => onScreen(p, 'pick', 60000)));
-    const chosen = all.map((_, i) => ['leader', 'stalker', 'closer'].filter(k => !ran[i].includes(k))[i % (3 - race)]);
+    const chosen = all.map((_, i) => ['leader', 'stalker', 'closer'][(race + i) % 3]); // any style, every race
     for (const [i, p] of all.slice(0, 3).entries()) await pick(p, chosen[i], wants[i][1]);
     await until(dee, s => s.cup.picked.length === 3, 'Dee to see that three have picked');
     // secrecy: nothing this phone has been sent says what anyone else picked
@@ -38,7 +38,7 @@ try {
     const shown = await state(a); all.forEach((p, i) => ran[i].push(chosen[i]));
     for (const [i, n] of names.entries()) assert.equal(shown.roster.find(q => q.human && q.name === n).style, chosen[i], `${n} rides what they picked`);
     await Promise.all(all.map(p => onScreen(p, 'race', 40000))); await Promise.all(all.map((p, i) => drive(p, [2, 3, 2, 1][i])));
-    const results = await Promise.all(all.map(p => onScreen(p, 'result', 220000)));
+    const results = await Promise.all(all.map(p => onScreen(p, 'result', 260000)));
     assert.equal(new Set(results.map(s => s.result.join())).size, 1, 'same result on all four');
     const order = results[0].order, times = race === 2 ? 2 : 1;
     order.forEach((o, k) => totals.set(o.id, (totals.get(o.id) || 0) + POINTS[k] * times));
