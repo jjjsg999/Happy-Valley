@@ -22,6 +22,7 @@ check('Network: four simulated phones', 'node tests/network.mjs');
 check('Browser: four phones', 'node tests/browser/four.mjs');
 check('Browser: trouble', 'node tests/browser/trouble.mjs');
 check('Browser: touch controls', 'node tests/browser/controls.mjs');
+check('Browser: languages and first visit', 'node tests/browser/language.mjs');
 check('Budget on the home straight', 'node tests/browser/budget.mjs');
 stop();
 check('No page errors and no secrets', 'node scripts/secrets.mjs');

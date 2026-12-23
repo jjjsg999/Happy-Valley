@@ -70,7 +70,7 @@ export class Horse {
 function grainTex(c1, c2) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
   let r = 7; const R = () => (r = (r * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 9000; i++) { const v = 90 + R() * 90 | 0; x.fillStyle = `rgba(${v},${v},${v},.55)`; x.fillRect(R() * 256, R() * 256, 1 + R() * 1.4, 2 + R() * 5); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-function sign(txt, bg, fg) { const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 1024, 128); x.fillStyle = fg; x.font = '800 92px "Titan One", "Arial Rounded MT Bold", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (const p of [0.2, 0.5, 0.8]) x.fillText(txt, 1024 * p, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function sign(txt, bg, fg) { const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 1024, 128); x.fillStyle = fg; x.font = '400 92px "Titan One", "Happy Valley TC", "Arial Rounded MT Bold", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (const p of [0.2, 0.5, 0.8]) x.fillText(txt, 1024 * p, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
 export class World {
   constructor(renderer, look) {
@@ -112,7 +112,8 @@ export class World {
     const pole = [], ball = []; for (let s = TRACK.len - 800; s < TRACK.len; s += 200) for (let k = 0; k < 6; k++) pole.push({ p: V(s, -1.1, 0.35 + k * 0.5), c: k % 2 ? '#ffffff' : '#e2483d' }); this.inst(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 10), this.mat({ color: '#ffffff' }), pole);
     for (let s = TRACK.len - 800; s < TRACK.len; s += 200) ball.push({ p: V(s, -1.1, 3.3), c: '#ffd23f' }); this.inst(new THREE.SphereGeometry(0.22, 14, 10), this.mat({ color: '#ffffff' }), ball);
     // arches
-    for (const [s, t, bg, fg] of [[TRACK.len - TRACK.sprint, 'SPRINT', '#ff8a2a', '#ffffff'], [TRACK.len, 'FINISH', '#e2483d', '#ffffff']]) { const g = new THREE.Group(), w = W + 3; const b = new THREE.Mesh(new THREE.BoxGeometry(w, 1.7, 0.35), [bg, bg, bg, bg].map(c => this.mat({ color: c })).concat([this.mat({ map: sign(t, bg, fg) }), this.mat({ map: sign(t, bg, fg) })])); b.position.set(-(W / 2 + 0.2), 6.4, 0); b.castShadow = true; g.add(b);
+    this.signs = [];
+    for (const [s, t, bg, fg] of [[TRACK.len - TRACK.sprint, 'SPRINT', '#ff8a2a', '#ffffff'], [TRACK.len, 'FINISH', '#e2483d', '#ffffff']]) { const face = this.mat({ map: sign(t, bg, fg) }); this.signs.push({ face, bg, fg }); const g = new THREE.Group(), w = W + 3; const b = new THREE.Mesh(new THREE.BoxGeometry(w, 1.7, 0.35), [bg, bg, bg, bg].map(c => this.mat({ color: c })).concat([face, face])); b.position.set(-(W / 2 + 0.2), 6.4, 0); b.castShadow = true; g.add(b);
       for (const x of [0.9, -(W + 1.3)]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 7.2, 12), this.mat({ color: '#ffffff' })); p.position.set(x, 3.6, 0); p.castShadow = true; g.add(p); } const p = V(s, 0, 0); g.position.copy(p); g.rotation.y = a(s); S.add(g); }
     // finish line squares
     const sq = []; for (let i = 0; i < 30; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) sq.push({ p: V(TRACK.len + j * 0.5, 0.05 + i * 0.5, 0.012), ry: a(TRACK.len) }); const pg = new THREE.PlaneGeometry(0.5, 0.5); pg.rotateX(-Math.PI / 2); this.inst(pg, this.mat({ color: '#ffffff' }), sq, false);
@@ -141,6 +142,7 @@ export class World {
     this.cl.forEach((c, i) => { if (c.l > 0) { c.l -= dt; c.v.y -= 9.8 * dt; c.p.addScaledVector(c.v, dt); } o.position.copy(c.l > 0 ? c.p : up.clone().multiplyScalar(-9)); o.rotation.set(c.l * 9, c.l * 7, 0); o.scale.setScalar(0.6 + (i % 5) * 0.22); o.updateMatrix(); this.clods.setMatrixAt(i, o.matrix); }); this.clods.instanceMatrix.needsUpdate = true;
     const near = Math.max(0.15, Math.min(1, (race.order[0].s - 520) / 250)); this.crowd.forEach((g, k) => g.forEach(m => { m.position.y = Math.abs(Math.sin(t * 5.2 + k * 1.1)) * 0.28 * near; }));
   }
+  setSigns(...words) { this.signs.forEach((q, i) => { q.face.map.dispose(); q.face.map = sign(words[i], q.bg, q.fg); }); }
   light(h, wide) { const p = at(h.s + (wide ? 4 : 9), h.x, 0), d = this.L.sun[2], q = wide ? 32 : 22, sc = this.sun.shadow.camera; if (sc.right !== q) { Object.assign(sc, { left: -q, right: q, top: q, bottom: -q }); sc.updateProjectionMatrix(); } this.sun.target.position.copy(p); this.sun.position.set(p.x + d[0], d[1], p.z + d[2]); if (d[1] < 40) this.sun.position.y = d[1] + 6; this.sky.position.set(p.x, 0, p.z); }
   clear(cam, race, me) { race.horses.forEach((h, i) => { const r = this.horses[i].root; r.visible = h === me || r.position.distanceTo(cam.position) > 4.3; }); }
   dispose() { this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }

@@ -4,9 +4,7 @@ const $ = id => document.getElementById(id);
 
 export function makeControls(send) { // send({steer|effort|whip}) is only acted on while a race is on
   const held = { L: 0, R: 0 }, eff = $('eff'); let steer = 0, effort = 1;
-  $('sl').textContent = T.stamina; $('hl').textContent = T.heart; $('wh').firstChild.textContent = T.whip; eff.setAttribute('aria-label', T.effortLabel);
-  $('L').setAttribute('aria-label', T.moveLeft); $('R').setAttribute('aria-label', T.moveRight);
-  eff.replaceChildren(...[3, 2, 1, 0].map(k => { const s = document.createElement('span'); s.textContent = T.effort[k]; return s; }));
+  eff.replaceChildren(...[3, 2, 1, 0].map(() => document.createElement('span')));
   const paint = e => { effort = e; [...eff.children].forEach((s, i) => s.classList.toggle('on', 3 - i === e)); eff.setAttribute('aria-valuenow', e); eff.setAttribute('aria-valuetext', T.effort[e]); };
   const setEffort = e => { e = Math.max(0, Math.min(3, e)); if (e === effort) return; paint(e); send({ effort: e }); };
   const steerNow = () => { const s = held.R - held.L; if (s !== steer) { steer = s; send({ steer }); } };
@@ -26,6 +24,10 @@ export function makeControls(send) { // send({steer|effort|whip}) is only acted 
   });
   addEventListener('keyup', e => { if (e.key === 'ArrowLeft') hold('L', 0); else if (e.key === 'ArrowRight') hold('R', 0); });
   return {
+    relabel() { // after a change of language
+      $('sl').textContent = T.stamina; $('hl').textContent = T.heart; $('wh').firstChild.textContent = T.whip; eff.setAttribute('aria-label', T.effortLabel);
+      $('L').setAttribute('aria-label', T.moveLeft); $('R').setAttribute('aria-label', T.moveRight); [...eff.children].forEach((s, i) => { s.textContent = T.effort[3 - i]; }); paint(effort);
+    },
     show(me) { if (me.effort !== effort) paint(me.effort); $('wh').lastChild.textContent = T.left(me.whips); },
     release() { held.L = held.R = 0; $('L').classList.remove('on'); $('R').classList.remove('on'); steerNow(); },
     reset(me) { this.release(); paint(me.effort); $('wh').lastChild.textContent = T.left(me.whips); },

@@ -1,4 +1,4 @@
-// Screens: home, lobby, countdown, race, result.
+// Screens: setup (first visit), home, lobby, countdown, race, result.
 import '@fontsource/titan-one/400.css';
 import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/800.css';
@@ -12,7 +12,7 @@ import { SILKS } from './scene.js';
 import { makeControls, lockPage } from './controls.js';
 import { Alone, Shared } from './sessions.js';
 import { Net } from './net.js';
-import { T } from './text.js';
+import { T, LANGUAGES, HTML_LANG, language, useLanguage, guessLanguage } from './text.js';
 
 const $ = id => document.getElementById(id), now = () => performance.now() / 1000, panel = $('panel');
 const testing = new URLSearchParams(location.search).has('test');
@@ -37,16 +37,30 @@ function show(name_, ...kids) {
 }
 const button = (label, cls, onclick, props = {}) => h('button', { type: 'button', className: cls, textContent: label, onclick, ...props });
 
+// ---- language and first visit ----
+function speak(k) { // changes every label at once; the signs are drawn again when the letters have arrived
+  useLanguage(k); document.documentElement.lang = HTML_LANG[language]; document.title = T.title; controls.relabel(); view.relabel();
+  if (language === 'zh') document.fonts.load('400 92px "Happy Valley TC"', T.signSprint + T.signFinish).then(() => { if (language === 'zh') { view.relabel(); if (view.still) showBackdrop(); } }).catch(() => {});
+}
+const keepLanguage = () => store(localStorage, 'hv-lang', language);
+const nameInput = changed => h('input', { id: 'name', maxLength: 12, value: name, placeholder: T.namePlaceholder, autocomplete: 'nickname', enterKeyHint: 'done',
+  oninput: e => { name = cleanName(e.target.value); store(localStorage, 'hv-name', name); changed?.(); }, onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); } }); // Enter while composing picks a Chinese word
+function setup(then) {
+  const langs = h('div', { className: 'row langs', role: 'group', 'aria-label': 'Language 語言' }, ...Object.entries(LANGUAGES).map(([k, label]) => button(label, '', () => { speak(k); setup(then); }, { 'data-lang': k, lang: HTML_LANG[k], 'aria-pressed': String(k === language) })));
+  show('setup', h('h1', { textContent: T.welcome }), h('b', { textContent: 'Language 語言' }), langs, h('label', {}, h('b', { textContent: T.nameLabel }), nameInput()), button(T.next, 'main', () => { keepLanguage(); then(); }, { id: 'next' }));
+  showBackdrop();
+}
+
 // ---- home ----
 function home(message = '') {
   net?.leave(); net = null; lobby = null; session = null; solo = false; letSleep();
   history.replaceState(null, '', location.pathname + (testing ? '?test=1' : ''));
-  const input = h('input', { id: 'name', maxLength: 12, value: name, placeholder: T.namePlaceholder, autocomplete: 'nickname', enterKeyHint: 'done', oninput: e => { name = cleanName(e.target.value); store(localStorage, 'hv-name', name); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+  const other = language === 'zh' ? 'en' : 'zh';
   const code = h('input', { id: 'code', maxLength: 4, placeholder: 'ABCD', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, 'aria-label': T.codeLabel, style: 'text-transform:uppercase;letter-spacing:.2em;text-align:center', onkeydown: e => { if (e.key === 'Enter') joinTyped(); } });
   const joinTyped = () => { const c = code.value.trim().toUpperCase(); if (!CODE_RE.test(c)) return note(T.badCode); enter(c); };
   const joinRow = h('div', { className: 'row', id: 'joinrow', hidden: true }, code, button(T.joinGo, 'btn dark', joinTyped, { id: 'joingo' }));
-  show('home', h('h1', { textContent: T.title }), h('p', { textContent: T.tagline }),
-    h('label', {}, h('b', { textContent: T.nameLabel }), input),
+  show('home', h('div', { className: 'top' }, h('h1', { textContent: T.title }), button(LANGUAGES[other], '', () => { speak(other); keepLanguage(); home(); }, { id: 'lang', lang: HTML_LANG[other] })), h('p', { textContent: T.tagline }),
+    h('label', {}, h('b', { textContent: T.nameLabel }), nameInput()),
     button(T.create, 'main', () => enter(makeCode(), { create: true }), { id: 'create' }),
     h('div', { className: 'row' }, button(T.join, 'btn', () => { joinRow.hidden = false; code.focus(); }, { id: 'join' }), button(T.alone, 'btn', rideAlone, { id: 'alone' })),
     joinRow);
@@ -54,7 +68,7 @@ function home(message = '') {
 }
 function enter(code, how = {}) {
   net?.close(); solo = false; lobby = null; note(T.connecting);
-  net = new Net(code, () => ({ name: name || T.defaultName, style, token }), how, {
+  net = new Net(code, () => ({ name, style, token }), how, { // with no name, each phone shows "Rider" in its own language
     message: received,
     lost: () => note(T.lost),
     unreachable: () => { net = null; home(T.noServer); },
@@ -89,7 +103,7 @@ function stylePicker(onpick) {
 }
 function showLobby() {
   if (solo) return show('lobby', h('h2', { textContent: T.aloneLobby }), h('b', { textContent: T.pick }), stylePicker(showLobby),
-    button(T.start, 'main', () => { session = new Alone(name || T.defaultName, style, now()); beginRace(); }, { id: 'start' }), button(T.home, 'btn', () => home(), { id: 'back' }));
+    button(T.start, 'main', () => { session = new Alone(name, style, now()); beginRace(); }, { id: 'start' }), button(T.home, 'btn', () => home(), { id: 'back' }));
   if (!lobby) return;
   const me = lobby.riders.find(r => r.id === lobby.you); if (!me) return;
   const top = panel.scrollTop, again = screen === 'lobby' && panel.dataset.code === lobby.code && $('riders');
@@ -101,7 +115,7 @@ function showLobby() {
   for (let k = 0; k < 4; k++) {
     const r = lobby.riders[k];
     if (!r) { riders.append(h('li', { className: 'open', textContent: T.empty })); continue; }
-    const tags = [r.id === lobby.you && T.you, r.host && T.host].filter(Boolean).join(', ');
+    const tags = [r.id === lobby.you && T.you, r.host && T.host].filter(Boolean).join(T.comma);
     riders.append(h('li', { style: `border-left-color:${RIDER_COLOURS[r.colour]}` },
       h('span', { className: 'who', textContent: r.name || T.defaultName }), h('span', { className: 'tail', textContent: tags }),
       h('span', { className: 'tail', textContent: T.styles[r.style][0] }), h('span', { className: 'tail', textContent: r.away ? T.isAway : r.racing ? T.isRacing : r.ready ? `✓ ${T.isReady}` : T.choosing })));
@@ -117,8 +131,7 @@ function showLobby() {
     $('riders').replaceWith(riders); $('actions').replaceChildren(...actions.filter(Boolean)); return;
   }
   // someone who came straight in by link has not been asked for a name yet
-  const nameBox = !name && h('label', { id: 'namebox' }, h('b', { textContent: T.nameLabel }), h('input', { id: 'name', maxLength: 12, placeholder: T.namePlaceholder, autocomplete: 'nickname', enterKeyHint: 'done',
-    oninput: e => { name = cleanName(e.target.value); store(localStorage, 'hv-name', name); net.send({ k: 'name', name: name || T.defaultName }); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }));
+  const nameBox = !name && h('label', { id: 'namebox' }, h('b', { textContent: T.nameLabel }), nameInput(() => net.send({ k: 'name', name })));
   show('lobby', h('div', { className: 'share' }, h('div', {}, h('div', { className: 'code', id: 'roomcode', textContent: lobby.code }), h('p', { className: 'hint', textContent: T.shareHint }), h('div', { className: 'row' }, copy, button(T.home, 'btn', () => home(), { id: 'back' }))), qrBox),
     nameBox, riders, h('div', { id: 'actions' }, ...actions.filter(Boolean)));
   panel.dataset.code = lobby.code; panel.scrollTop = top; showBackdrop();
@@ -191,9 +204,10 @@ addEventListener('pagehide', () => controls.release());
 (async () => {
   await Promise.race([document.fonts.load('20px "Titan One"'), new Promise(r => setTimeout(r, 1000))]).catch(() => {});
   const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
-  home();
-  // A shared link goes straight to the lobby; a reload during a race comes back to the same horse.
-  if (CODE_RE.test(room)) enter(room, { link: true });
+  const begin = () => { home(); if (CODE_RE.test(room)) enter(room, { link: true }); }; // a shared link goes straight to the lobby; a reload during a race comes back to the same horse
+  const chosen = stored(localStorage, 'hv-lang');
+  speak(LANGUAGES[chosen] ? chosen : guessLanguage(navigator.languages));
+  if (LANGUAGES[chosen]) begin(); else setup(begin); // the first visit asks for a language and a name
   requestAnimationFrame(loop);
 })();
 

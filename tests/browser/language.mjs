@@ -1,0 +1,50 @@
+// The first visit asks for a language and a name. English and Chinese phones share one race, each in its own language.
+import assert from 'node:assert/strict';
+import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, errors } from './lib.mjs';
+
+const text = p => p.evaluate(() => [...document.querySelectorAll('#panel, #pad, #place, #bubble, #banner, #friends .x')].filter(e => e.offsetParent).map(e => e.innerText).join('\n'));
+// English left on a Chinese screen, apart from names, race codes, "QR Code" and the language buttons
+const english = async (p, ...names) => [...(await text(p)).matchAll(/[A-Za-z]{2,}/g)].map(m => m[0]).filter(w => !['QR', 'Code', 'English', 'Language', ...names].includes(w) && !/^[A-HJ-NP-Z]{4}$/.test(w));
+const chinese = async p => /[\u4e00-\u9fff]/.test((await text(p)).replace(/繁體中文|語言|阿明/g, ''));
+const fits = async (p, where) => assert.deepEqual(await p.evaluate(() => { const W = innerWidth, panel = document.querySelector('#panel'); return [...document.querySelectorAll('#panel *, #pad *, #place, #friends, #bubble')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > W + 0.5 || b.left < -0.5); }).map(e => e.id || e.className || e.tagName).concat(panel.scrollWidth > panel.clientWidth ? ['panel'] : []); }), [], `${where} sticks out sideways`);
+const oneLine = async (p, sel, where) => assert.deepEqual(await p.locator(sel).evaluateAll(l => l.filter(e => e.offsetParent && e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)), [], `${where}: cut off`);
+
+const stop = await server(), b = await browser();
+try {
+  // first visit on a Chinese phone
+  const ming = await phone(b, 'Ming', { width: 360, height: 640, lang: null, locale: 'zh-HK' });
+  assert.equal((await state(ming)).screen, 'setup'); assert.equal(await ming.locator('[data-lang=zh]').getAttribute('aria-pressed'), 'true', 'a Chinese phone is offered Chinese');
+  await ming.click('[data-lang=en]'); assert.equal(await ming.locator('h1').textContent(), 'Welcome'); await ming.fill('#name', '阿明'); await ming.click('[data-lang=zh]');
+  assert.equal(await ming.locator('h1').textContent(), '歡迎'); assert.equal(await ming.inputValue('#name'), '阿明', 'the name survives a change of language');
+  await ming.waitForTimeout(600); await shot(ming, 'zh-setup'); await fits(ming, 'setup'); assert.deepEqual(await english(ming), []);
+  await ming.click('#next'); assert.equal((await state(ming)).screen, 'home'); assert.equal(await ming.inputValue('#name'), '阿明'); assert.equal(await ming.evaluate(() => document.documentElement.lang + document.title), 'zh-Hant跑馬地');
+  await fits(ming, 'home'); await shot(ming, 'zh-home'); assert.deepEqual(await english(ming), []);
+  await ming.reload(); await ming.waitForSelector('#create'); assert.equal(await ming.locator('h1').textContent(), '跑馬地', 'asked only once');
+  // the switch on the home screen
+  await ming.click('#lang'); assert.equal(await ming.locator('h1').textContent(), 'Happy Valley'); await ming.reload(); await ming.waitForSelector('#create'); assert.equal(await ming.locator('h1').textContent(), 'Happy Valley'); await ming.click('#lang');
+  console.log('  first visit, remembered choice and home switch');
+
+  // one room, two languages; the English phone arrives by link on its first visit
+  await ming.click('#create'); const { code } = await onScreen(ming, 'lobby');
+  const ann = await phone(b, 'Ann', { width: 844, height: 390, lang: null, query: `?room=${code}&test=1` });
+  assert.equal((await state(ann)).screen, 'setup'); assert.equal(await ann.locator('[data-lang=en]').getAttribute('aria-pressed'), 'true'); await fits(ann, 'setup landscape'); await shot(ann, 'en-setup-landscape');
+  await ann.fill('#name', 'Ann'); await ann.click('#next'); await onScreen(ann, 'lobby');
+  const kit = await phone(b, 'Kit', { width: 844, height: 390, lang: 'zh', query: `?room=${code}&test=1` }); await onScreen(kit, 'lobby'); // a returning Chinese player with no name
+  await until(ming, s => s.riders.length === 3, 'three riders');
+  assert.ok((await ming.locator('#riders').textContent()).includes('騎師')); assert.ok((await ann.locator('#riders').textContent()).includes('Rider'), 'a rider with no name is shown in each phone’s own language');
+  await fits(ming, 'lobby'); await fits(kit, 'lobby landscape'); assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false);
+  await readyAll([ming, ann, kit]); await shot(ming, 'zh-lobby'); await shot(kit, 'zh-lobby-landscape');
+  await ming.click('#start'); await Promise.all([ming, ann, kit].map(p => onScreen(p, 'countdown')));
+  assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false); await fits(ming, 'entries'); await shot(ming, 'zh-countdown');
+  await Promise.all([ming, ann, kit].map(p => onScreen(p, 'race', 40000))); await drive(ming, 2); await drive(ann, 1); await drive(kit, 3);
+  const said = new Set(), end = Date.now() + 150000; let shots = 0;
+  while (Date.now() < end) { const s = await state(ming); if (s.screen !== 'race') break; said.add(await ming.locator('#bubble').textContent()); said.add(await kit.locator('#bubble').textContent());
+    if (!shots && s.me.s > 260) { shots = 1; await fits(ming, 'race'); await oneLine(ming, '#eff span, #wh span, #wh small', 'controls'); assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false); await shot(ming, 'zh-race'); await shot(kit, 'zh-race-landscape'); }
+    if (shots === 1 && s.me.s > 560) { shots = 2; await shot(kit, 'zh-sign'); await ming.keyboard.press('ArrowUp'); }
+    await ming.waitForTimeout(150); }
+  assert.ok([...said].every(t => /[\u4e00-\u9fff]/.test(t)), 'the horse only speaks Chinese: ' + [...said].join(' ')); console.log('  the horse said:', [...said].join(' '));
+  const r = await Promise.all([ming, ann, kit].map(p => onScreen(p, 'result', 150000))); assert.equal(new Set(r.map(s => s.result.join())).size, 1, 'same result');
+  assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false); await fits(ming, 'result'); await shot(ming, 'zh-result');
+  console.log('  Chinese and English phones: one race, same result, each in its own language');
+  assert.deepEqual(errors, []);
+} finally { await b.close(); stop(); }

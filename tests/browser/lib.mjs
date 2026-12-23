@@ -24,8 +24,9 @@ export const errors = [];
 export function pageError(where, text) { errors.push(`${where}: ${text}`); appendFileSync('test-results/page-errors.txt', `${where}: ${text}\n`); }
 
 // One phone: its own browser context. `expect` lists console errors a test causes on purpose.
-export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1 } = {}) {
-  const context = await b.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch });
+export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1, lang = 'en', locale = 'en-GB' } = {}) { // lang: null is a first visit
+  const context = await b.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch, locale });
+  if (lang) await context.addInitScript(k => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', k); } catch {} }, lang);
   const page = await context.newPage();
   const bad = t => { if (!expect.some(re => re.test(t))) pageError(label, t); };
   page.on('pageerror', e => bad(String(e)));

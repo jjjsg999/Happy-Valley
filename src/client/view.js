@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id), el = (tag, cls) => { const e = docu
 
 export class View {
   constructor() {
-    const cv = $('cv'); cv.setAttribute('aria-label', T.canvas);
+    const cv = $('cv');
     this.ratio = Math.min(window.devicePixelRatio || 1, 2); this.slow = 0; this.info = { calls: 0, triangles: 0 }; this.snap = true; this.still = null;
     this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.info.autoReset = false;
@@ -17,6 +17,7 @@ export class View {
     this.dots = Array.from({ length: 10 }, () => $('radar').appendChild(el('i'))); this.tags = []; this.rows = [];
     new ResizeObserver(() => this.size()).observe($('stage')); this.size();
   }
+  relabel() { $('cv').setAttribute('aria-label', T.canvas); this.world.setSigns(T.signSprint, T.signFinish); }
   size() {
     const b = $('stage').getBoundingClientRect(); this.w = b.width; this.h = b.height; if (!b.width || !b.height) return;
     this.r.setPixelRatio(this.ratio); this.r.setSize(b.width, b.height, false);
