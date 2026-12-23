@@ -1,13 +1,13 @@
 // Ride alone: a cup of five with a tired horse, played with no connection. The page's own clock is run faster from outside.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, choose, pick, drive, fast, errors } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, choose, pick, toPick, drive, fast, errors } from './lib.mjs';
 
 const stop = await server(), b = await browser();
 try {
   const p = await phone(b, 'Solo', { fast: 1 });
   await p.context().setOffline(true);
   await p.click('#alone'); await onScreen(p, 'lobby'); await choose(p, { game: 5 }); await shot(p, 'alone-lobby');
-  await p.click('#start'); await onScreen(p, 'opening'); assert.equal(await p.locator('#programme .course').count(), 5); await p.click('#topick');
+  await p.click('#start'); await onScreen(p, 'opening'); assert.equal(await p.locator('#programme .course').count(), 5); await toPick(p);
   const plan = ['leader', 'leader', 'closer', 'closer', 'stalker'], courses = [];
   for (let race = 0; race < 5; race++) {
     await onScreen(p, 'pick', 60000);

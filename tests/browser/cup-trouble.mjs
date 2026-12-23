@@ -1,7 +1,7 @@
 // Things going wrong in a cup: a drop while picking, a drop between races, the host leaving, a late arrival.
 // The races are run faster, which only a test server allows.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, choose, pick, errors, sleep } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, choose, pick, toPick, errors, sleep } from './lib.mjs';
 
 const small = { width: 360, height: 640 }, pass = t => console.log('  ok:', t);
 const stop = await server(), b = await browser();
@@ -10,7 +10,7 @@ try {
   const code = await createRace(a, 'Ann'); await joinByCode(ben, 'Ben', code); await joinByCode(cat, 'Cat', code);
   await a.evaluate(() => window.__hv.send({ k: 'test', speed: 6 }));
   await choose(a, { game: 3 }); await (await readyAll([a, ben, cat])).click('#start');
-  await Promise.all([a, ben, cat].map(p => onScreen(p, 'opening'))); for (const p of [a, ben, cat]) await p.click('#topick');
+  await Promise.all([a, ben, cat].map(p => onScreen(p, 'opening'))); for (const p of [a, ben, cat]) await toPick(p);
   const benId = (await state(ben)).cup.you, rider = (s, id) => s.cup?.riders.find(r => r.id === id);
 
   // one phone drops while picking

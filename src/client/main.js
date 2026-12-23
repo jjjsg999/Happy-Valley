@@ -39,7 +39,9 @@ const controls = makeControls(m => { if (!session || (screen !== 'race' && scree
 lockPage();
 // the picture behind the menus: a race some way down the track
 const backdrop = makeRace(makeField([]).map(e => ({ ...e }))); for (let i = 0; i < 60 * 13; i++) step(backdrop, 1 / 60);
-const showBackdrop = () => view.drawStill('classic', backdrop, backdrop.horses[3]);
+// Drawn behind the menus on the course that comes next, so that it is already built when its race starts.
+const showBackdrop = (course = 'classic') => view.drawStill(course, backdrop, backdrop.horses[3]);
+const nextCourse = () => cup ? cup.courses[Math.min(cup.race, cup.of - 1)] : !lobby ? 'classic' : lobby.game === 'single' ? lobby.course : programme(lobby.game)[0];
 
 const note = text => { $('note').textContent = text || ''; };
 function show(name_, ...kids) {
@@ -65,7 +67,7 @@ $('snd').onclick = flipSound;
 function speak(k) { // changes every label at once; the signs are drawn again when the letters have arrived
   useLanguage(k); document.documentElement.lang = HTML_LANG[language]; document.title = T.title; controls.relabel(); view.relabel?.();
   $('no3dtitle').textContent = T.no3d; $('no3dhelp').textContent = T.no3dHelp; soundButtons();
-  if (language === 'zh') document.fonts.load('400 92px "Happy Valley TC"', T.signSprint + T.signFinish).then(() => { if (language === 'zh') { view.relabel?.(); if (view.still) showBackdrop(); } }).catch(() => {});
+  if (language === 'zh') document.fonts.load('400 92px "Happy Valley TC"', T.signSprint + T.signFinish).then(() => { if (language === 'zh') { view.relabel?.(); if (view.still && !session) showBackdrop(nextCourse()); } }).catch(() => {});
 }
 const keepLanguage = () => store(localStorage, 'hv-lang', language);
 const nameInput = changed => h('input', { id: 'name', maxLength: 12, value: name, placeholder: T.namePlaceholder, autocomplete: 'nickname', enterKeyHint: 'done',
@@ -126,7 +128,7 @@ function lobbyNews(m) {
   if (cup && !m.cup) cup = null;
   if (screen === 'home' || screen === 'lobby') showLobby();
   else if (!m.racing && !session?.result && (screen === 'race' || screen === 'countdown' || screen === 'pick' || screen === 'opening' || screen === 'table')) { session = null; letSleep(); showLobby(); } // it ended while we were away
-  if (first) showBackdrop();
+  if (screen === 'lobby' && view.key !== nextCourse()) showBackdrop(nextCourse());
 }
 const viewingRace = () => session && ['countdown', 'race', 'photo', 'result'].includes(screen);
 function cupNews(m) {
@@ -168,8 +170,9 @@ function showLobby() {
   const me = lobby.riders.find(r => r.id === lobby.you); if (!me) return;
   sound.quiet();
   if (solo()) {
-    return show('lobby', h('h2', { textContent: T.aloneLobby }), h('div', { id: 'actions' }, choices(true), lobby.game === 'single' && h('b', { textContent: T.pick }), lobby.game === 'single' && stylePicker(k => net.send({ k: 'style', style: k })),
+    show('lobby', h('h2', { textContent: T.aloneLobby }), h('div', { id: 'actions' }, choices(true), lobby.game === 'single' && h('b', { textContent: T.pick }), lobby.game === 'single' && stylePicker(k => net.send({ k: 'style', style: k })),
       button(T.start, 'main', () => { net.send({ k: 'ready', ready: true }); net.send({ k: 'start' }); }, { id: 'start' })), button(T.home, 'btn', () => home(), { id: 'back' }));
+    return showBackdrop(nextCourse());
   }
   const again = screen === 'lobby' && panel.dataset.code === lobby.code && $('riders');
   const url = `${location.origin}${location.pathname}?room=${lobby.code}`;
@@ -200,7 +203,7 @@ function showLobby() {
   const nameBox = !name && h('label', { id: 'namebox' }, h('b', { textContent: T.nameLabel }), nameInput(() => net.send({ k: 'name', name })));
   show('lobby', h('div', { className: 'share' }, h('div', {}, h('div', { className: 'code', id: 'roomcode', textContent: lobby.code }), h('p', { className: 'hint', textContent: T.shareHint }), h('div', { className: 'row' }, copy, button(T.home, 'btn', () => home(), { id: 'back' }))), qrBox),
     nameBox, riders, h('div', { id: 'actions' }, ...actions.filter(Boolean)));
-  panel.dataset.code = lobby.code;
+  panel.dataset.code = lobby.code; showBackdrop(nextCourse());
 }
 
 // ---- the cup: names and colours ----
@@ -219,6 +222,7 @@ function showOpening() {
 function showPick() {
   opened = true;
   if (!cup || cup.phase !== 'pick') return;
+  if (view.key !== cup.courses[cup.race] || screen !== 'pick') showBackdrop(cup.courses[cup.race]);
   const me = cup.riders.find(r => r.id === cup.you), key = cup.courses[cup.race], course = COURSES[key], final = cup.race === cup.of - 1;
   const left = runsLeft({ races: cup.of }, me);
   if (choice.style && !canRide({ races: cup.of }, me, choice.style)) delete choice.style;

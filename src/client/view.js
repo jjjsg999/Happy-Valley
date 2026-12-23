@@ -131,7 +131,7 @@ export class View {
     const n = 220, confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.16, 0.24), mat('#ffffff', { side: THREE.DoubleSide }), n), tints = ['#e2483d', '#2f7fe0', '#ffd23f', '#1f9e78', '#ef6fae', '#ff8a2a'];
     for (let i = 0; i < n; i++) confetti.setColorAt(i, new THREE.Color(tints[i % 6]));
     confetti.frustumCulled = false; confetti.visible = false; g.add(confetti); w.scene.add(g);
-    this.pod = { g, horses, confetti, s, angle, t: 0, bits: Array.from({ length: n }, (_, i) => ({ ds: ((i * 37) % 101) / 101 * 9 - 4.5, x: -11 + ((i * 53) % 97) / 97 * 4 - 1.5, y: 5 + ((i * 29) % 89) / 89 * 7, v: 1.1 + (i % 7) * 0.17 })) };
+    this.pod = { g, horses, confetti, s, angle, t: 0, bits: Array.from({ length: n }, () => ({ ds: Math.random() * 9 - 4.5, x: -12.5 + Math.random() * 4, y: Math.random() * 9, v: 1 + Math.random() * 1.3 })) };
     this.drawPodium(0);
   }
   drawPodium(t) { // t: seconds since the podium began. Returns where to write each name.

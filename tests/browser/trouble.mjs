@@ -80,7 +80,7 @@ try {
   // a page left open since version 1: the real version 1 page, built from the last version 1 commit, against this server
   execSync('rm -rf test-results/v1 && mkdir -p test-results/v1 && git archive 966feb0 src | tar -x -C test-results/v1');
   await build({ configFile: false, root: 'test-results/v1/src/client', logLevel: 'error', build: { outDir: '../../dist', emptyOutDir: true, assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 } });
-  const old = await phone(b, 'Old', small);
+  const old = await phone(b, 'Old', small); await old.context().grantPermissions(['local-network-access'], { origin: URL_ }); // Chromium treats a page served from the test's files as a public one
   await old.route(u => !u.pathname.startsWith('/ws/'), route => { const path = new URL(route.request().url()).pathname; route.fulfill({ path: `test-results/v1/dist${path === '/' ? '/index.html' : path}` }); });
   await old.reload(); await old.waitForSelector('#create'); await old.fill('#name', 'Old'); await old.click('#create');
   await old.waitForFunction(() => document.querySelector('#riders')?.textContent.includes('Reload the page'), null, { timeout: 20000 });

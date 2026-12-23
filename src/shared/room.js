@@ -14,7 +14,7 @@ export const SILENT_RACE = 1.6, SILENT_LOBBY = 45; // seconds without a message 
 export const EMPTY_GRACE = 10;                    // if every phone drops (rather than leaves), how long a single race is kept
 export const CUP_GRACE = 60;                      // and how long a cup is kept
 export const RATE = 30, BURST = 60;               // messages a second allowed from one phone
-export const PICK_TIME = 30, OPENING_TIME = 8;    // the first pick also has the opening screen in front of it
+export const PICK_TIME = 30, OPENING_TIME = 12;    // the first pick also has the opening screen in front of it
 export const TABLE_TIME = 25, PHOTO_TIME = 6;     // 20 s on the table, after about 5 s reading the result
 export const FIELDS = ['s', 'x', 'v', 'vx', 'steer', 'effort', 'stamina', 'heart', 'whips', 'burst', 'ph', 'done', 'bump', 'kick'];
 const r3 = n => Math.round(n * 1000) / 1000;

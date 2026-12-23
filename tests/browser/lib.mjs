@@ -68,3 +68,5 @@ export async function pick(p, style, gate) {
   await p.click('#ride');
 }
 export const fast = (p, k) => p.evaluate(k => { window.__fast = k; }, k);
+// The opening moves on by itself after a while, so the button may already be gone.
+export const toPick = p => p.evaluate(() => document.querySelector('#topick')?.click());

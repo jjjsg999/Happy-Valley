@@ -1,6 +1,6 @@
 // The first visit asks for a language and a name. English and Chinese phones share one race, each in its own language.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, choose, pick, errors } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, choose, pick, toPick, errors } from './lib.mjs';
 
 const text = p => p.evaluate(() => [...document.querySelectorAll('#panel, #pad, #place, #bubble, #banner, #friends .x')].filter(e => e.offsetParent).map(e => e.innerText).join('\n'));
 // English left on a Chinese screen, apart from names, race codes, "QR Code" and the language buttons
@@ -58,7 +58,7 @@ try {
   await check('cup-lobby');
   await (await readyAll(two)).click('#start');
   await Promise.all(two.map(p => onScreen(p, 'opening'))); await check('opening');
-  for (const p of two) await p.click('#topick');
+  for (const p of two) await toPick(p);
   for (let race = 0; race < 3; race++) {
     await Promise.all(two.map(p => onScreen(p, 'pick', 60000)));
     if (race < 2) await check(`pick-${race + 1}`);
