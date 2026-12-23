@@ -56,7 +56,7 @@ try {
   const podiums = await Promise.all(all.map(p => p.locator('#podiumtags .ptag').evaluateAll(l => l.map(e => e.querySelector('b').textContent).join('|'))));
   assert.equal(new Set(podiums).size, 1, `all four podiums are the same: ${podiums}`); assert.equal(podiums[0].split('|').length, 3);
   const info = (await state(a)).info; assert.ok(info.calls <= 160 && info.triangles <= 1.2e6, `podium budget ${JSON.stringify(info)}`);
-  assert.deepEqual(await a.evaluate(() => window.__hv.arch()), { course: 'valley1650', final: true }, 'the ceremony is on the final’s course, under the Cup final arch');
+  assert.deepEqual(await a.evaluate(() => window.__hv.arch()), { course: 'valley1650', time: 'night', final: true }, 'the ceremony is on the final’s course, under the Cup final arch');
   console.log('  podium on all four:', podiums[0], `(${info.calls} draw calls)`);
   await Promise.all(all.map(p => fast(p, 1)));
   await Promise.all(all.map(p => onScreen(p, 'final', 30000))); await shot(a, 'cup-final');
