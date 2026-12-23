@@ -15,13 +15,14 @@
 
 `npm run verify` runs the 15 checks listed in `docs/PLAN-2.md`. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
-MEASURED
+Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.40 m at 60 to 90 ms one-way delay; own horse within 0.67 m at 150 to 210 ms; about 10.8 KB/s to each phone; at most 133 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
 
 ## Faults found in screenshots and fixed (version 2)
 - Pressing right moved the horse left.
 - A hill stood on the Sha Tin 1600 m course at the start; horizon hills now keep clear of every course.
 - The photo's margin covered the horses in landscape, and the crest covered the board.
 - The podium stood behind a hedge, and the big screen behind it was a black rectangle.
+- The champion walked up to the block through the runner-up’s horse.
 - A phone on its side hid the course pictures in the lobby and Normal or Expert on the list of runners.
 - A slow phone opening a shared link could say the server was unreachable while it was still building the 3D picture.
 

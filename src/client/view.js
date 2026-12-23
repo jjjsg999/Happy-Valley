@@ -167,8 +167,9 @@ export class View {
     at(p.s, PX + dist, tall ? 5 : 4.2, cam.position); cam.lookAt(at(p.s, PX, tall ? 0.4 : 1.3)); cam.updateProjectionMatrix();
     const spots = p.horses.map((h, k) => {
       const u = Math.max(0, Math.min(1, (t - RISE[k]) / 1.8)), walking = u > 0 && u < 1, y = BLOCK[k] * Math.min(1, u * 1.6);
+      // Each comes up from behind its own block, through nobody else.
       h.pose({ s: p.s, x: 0, ph: walking ? t * 1.6 : 0.3, v: walking ? 6 : 0.6, vx: 0, effort: 0, done: 0, burst: 0 }, dt || 0.016);
-      at(p.s + PLACE_S[k] - 9 * (1 - u), PX, y, h.root.position); h.root.rotation.set(0, p.angle + 0.5, 0); h.root.visible = u > 0;
+      at(p.s + PLACE_S[k], PX - 3.5 * (1 - u), y, h.root.position); h.root.rotation.set(0, p.angle + 0.5, 0); h.root.visible = u > 0;
       const q = this.project(at(p.s + PLACE_S[k], PX, BLOCK[k] + 2.75)); return { ...q, up: u };
     });
     p.confetti.visible = t > RISE[0] + 1.8;
