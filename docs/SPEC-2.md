@@ -11,6 +11,8 @@ Adds to `docs/SPEC.md`. Where the two differ, this file wins. Everything not men
 | Three courses that suit different styles, with hills that change when to push | The version 1 course stays as a fourth, neutral one |
 | Cups of three and five races, decided by total points | |
 | A podium celebration for 1st, 2nd and 3rd | |
+| Normal mode and Expert mode | Normal must not punish new players: a badly ridden horse still finishes 4th or 5th or better most of the time |
+| People decide a multiplayer race, not AI horses | In Normal |
 | The big PC screen waits | Do not build it |
 
 ## Race rules
@@ -42,6 +44,12 @@ Adds to `docs/SPEC.md`. Where the two differ, this file wins. Everything not men
 - Every picture of a course (lobby, cup, countdown) is a small map with its length, its hills and the style it suits.
 
 ## 3. What to ride
+The host also chooses **Normal** or **Expert**. Normal at first, everywhere.
+- Shown with one line each. Normal: *For everyone. Kind to mistakes.* Expert: *Every mistake costs.*
+- Everyone in the lobby sees the choice, and it is shown again on the entry list. It holds for a whole cup, and the phone remembers it for next time.
+- Every difference is in `MODES` in `race.js`. Add no others to the rules.
+- In Normal, the line under the result starts with something the rider did well, then gives one tip.
+
 In the lobby the host chooses *Single race* (and a course; The Classic at first), *Cup of 3* or *Cup of 5*. Everyone sees the choice. *Ride alone* offers the same. In a cup nobody chooses a style in the lobby.
 
 ## 4. The cup

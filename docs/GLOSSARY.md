@@ -23,6 +23,9 @@ Version 2 (suggested; keep them unless they do not fit the screen):
 | English | Chinese | Note |
 |---|---|---|
 | The Classic / The Dash / The Hill / The Long Run | 經典賽 / 短途賽 / 山路賽 / 長途賽 | Courses |
+| Normal / Expert | 普通 / 專家 | Modes |
+| For everyone. Kind to mistakes. | 適合所有人，失誤影響較小 | |
+| Every mistake costs. | 每次失誤都要付出代價 | |
 | Single race / Cup of 3 / Cup of 5 | 單場賽事 / 三場盃賽 / 五場盃賽 | |
 | Happy Valley Cup | 跑馬地盃 | |
 | Race 2 of 3 | 第二場，共三場 | |

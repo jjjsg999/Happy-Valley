@@ -1,4 +1,5 @@
 // The cup: who rides which horse, in which gate, and who is winning. Pure functions on plain data, so the room can store and send a cup as it is.
+import { abilities } from './race.js';
 export const STYLE_KEYS = ['leader', 'stalker', 'closer'];
 export const POINTS = [12, 9, 7, 5, 4, 3, 2, 1, 0, 0];
 export const PROGRAMMES = { 3: ['dash', 'hill', 'long'], 5: ['classic', 'dash', 'hill', 'long', 'classic'] };
@@ -8,10 +9,11 @@ const ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]
 const shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // people: [{ id, ...}]. Ten riders in all. The AI riders share out every possible order of horses, so each race gets an even mix from them.
-export function makeCup(people, races = 3, rnd = Math.random) {
+// An AI rider's ability lasts the whole cup, so the same rivals come back in every race.
+export function makeCup(people, races = 3, rnd = Math.random, mode = 'normal') {
   const bots = 10 - people.length, orders = shuffle(ORDERS.map(o => o.slice()), rnd), rest = [[0, 1, 2], [1, 2, 0], [2, 0, 1]].map(o => o.map(k => STYLE_KEYS[k]));
-  const ability = shuffle(Array.from({ length: bots }, (_, k) => k / Math.max(1, bots - 1)), rnd), blank = () => ({ ran: [], places: [], points: 0, wins: 0 });
-  return { races, courses: PROGRAMMES[races], next: 0, riders: [
+  const ability = abilities(bots, mode, rnd), blank = () => ({ ran: [], places: [], points: 0, wins: 0 });
+  return { mode, races, courses: PROGRAMMES[races], next: 0, riders: [
     ...people.map(p => ({ ...p, person: true, ...blank() })),
     ...ability.map((a, k) => { const o = orders[k] || rest[k % 3]; return { id: `ai${k}`, person: false, ability: a, plan: races === 5 ? [...o, o[0], o[1]] : o, ...blank() }; }),
   ] };

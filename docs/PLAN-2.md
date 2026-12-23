@@ -4,8 +4,8 @@ Work in order. A milestone is done when its proof has been run and shown, `docs/
 
 | | Build | Proof |
 |---|---|---|
-| **N1** | `next/` rules copied into `src/shared/`. Room, messages and prediction carry course, ability, tired and `kick`. Any course can be raced, alone or together | `acceptance/rules2.test.mjs`. Network test on Classic and Hill. A person whose phone drops and returns keeps the same horse and bonus |
-| **N2** | The four courses in 3D, the course strip and maps, the lobby choice | Screenshots of each course at the start, mid-race, bend and finish beside `docs/reference/`. No floating trees, gaps or flicker |
+| **N1** | `next/` rules copied into `src/shared/`. Room, messages and prediction carry course, mode, ability, tired and `kick`. Any course can be raced, alone or together | `acceptance/rules2.test.mjs`. Network test on Classic and Hill. A person whose phone drops and returns keeps the same horse and bonus |
+| **N2** | The four courses in 3D, the course strip and maps, the lobby choices (course, cup, Normal or Expert) | Screenshots of each course at the start, mid-race, bend and finish beside `docs/reference/`. No floating trees, gaps or flicker |
 | **N3** | Heart you can see, sound, the no-3D message | Screenshots with a full and an empty Heart. Each sound rendered offline: not silent, not clipped |
 | **N4** | Photo finish | A forced close finish on two phones: same order as the result, and skipping works |
 | **N5** | The cup in the room and in *Ride alone* | Unit tests for every rule in the spec's cup section, including that a pick never reaches another phone before the reveal |
@@ -21,7 +21,7 @@ Work in order. A milestone is done when its proof has been run and shown, `docs/
 3. Unit tests, including the cup in the room
 4. Production build, and `wrangler deploy --dry-run`
 5. **Network:** the version 1 limits, on Classic and on Hill
-6. **Browser, four phones:** a single race on a course the host chose, then race again
+6. **Browser, four phones:** a single race on a course the host chose, in Normal, then race again in Expert. Every phone and the room use the mode the host chose
 7. **Browser, trouble:** as in version 1, plus an old page and no 3D
 8. **Browser, controls:** as in version 1
 9. **Browser, languages:** as in version 1, plus the pick, table and podium screens in both
@@ -35,4 +35,4 @@ Work in order. A milestone is done when its proof has been run and shown, `docs/
 A test-only way to run races faster is fine for 12 to 14 if the published game cannot reach it. Check 11 runs in real time.
 
 ## Only real phones can prove
-How it sounds, whether Heart now feels strong, whether the cup is fun and fair, smoothness on the hill and the podium, and battery. The iPhone's silent switch also mutes a web page's sound. List these in `docs/PLAYTEST.md`, never as done.
+How it sounds, whether Heart now feels strong, whether a first-time player enjoys Normal, whether Expert is a fair challenge, whether the cup is fun and fair, smoothness on the hill and the podium, and battery. The iPhone's silent switch also mutes a web page's sound. List these in `docs/PLAYTEST.md`, never as done.
