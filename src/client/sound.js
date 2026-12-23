@@ -66,6 +66,7 @@ export function makeSound() {
         beats.set(h.i, q);
       }
       const left = course.len - me.s; hear(me.done ? 0.75 : 0.05 + 0.3 * Math.max(0, Math.min(1, (400 - left) / 400)));
+      if (me.kick > 0 && me.effort === 3 && me.heart > 0 && left <= course.sprint && !me.done) { const q = Math.floor(me.ph * 4 + 0.5); if (beats.get('kick') !== q && q % 4 === 1) play('hoof', 0.6 * me.kick); beats.set('kick', q); } // a stronger gallop
     },
   };
 }

@@ -121,23 +121,32 @@ body:not([data-screen=race]) #snd{display:none}
 /* picking a horse */
 #secs{font:400 24px var(--big);color:var(--coral)}
 .horses button{display:grid;align-content:start;gap:2px}.horses em{font-style:normal;font-weight:800;font-size:11px;border-radius:6px;padding:1px 4px;text-align:center}
-.horses em.suits{background:var(--sun);color:var(--ink)}.horses em.tired{background:var(--coral);color:#fff}.horses em.ran{background:#fff;color:var(--ink)}
-.horses button[disabled]{opacity:.55}
+.horses em.suits{background:var(--sun);color:var(--ink)}
 .gates{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
 /* tables */
 ol.list .pts{min-width:52px;text-align:right}ol.list .gained{min-width:28px;text-align:right}
 #panel ol.standings{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}
 ol.standings li{position:relative;min-height:26px}
 #order .heart{font-size:12px}
-/* the photo finish */
-#wire,#photocard{display:none}
-body[data-screen=photo] #panel,body[data-screen=photo] #pad{display:none}
-body[data-screen=photo] #wire{display:block;position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(43,31,63,.5);pointer-events:none}
-body[data-screen=photo] #photocard{display:grid;justify-items:center;gap:4px;position:absolute;left:0;right:0;top:calc(12px + var(--safe-t));color:#fff;text-align:center;text-shadow:0 2px 4px var(--ink);padding:0 10px;pointer-events:none}
-#photoword{font-size:clamp(30px,8vw,56px);text-shadow:0 4px 0 var(--coral)}
+/* after a close finish: the replay, then the photo with its line and words */
+#wire,#photocard,#phototag{display:none}
+body[data-screen=replay] #panel,body[data-screen=replay] #pad,body[data-screen=photo] #panel,body[data-screen=photo] #pad{display:none}
+body[data-screen=photo] #wire{display:block;position:absolute;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(43,31,63,.35);pointer-events:none}
+#wire.in{animation:line .8s cubic-bezier(.2,.7,.3,1) both}
+@keyframes line{from{transform:translateX(min(60vw,500px));opacity:0}to{transform:none;opacity:1}}
+body[data-screen=photo] #phototag{display:grid;justify-items:center;gap:2px;position:absolute;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000a;font-weight:800}
+#phototag canvas{width:48px;height:48px}#phototag b{font:400 clamp(14px,4vw,22px) var(--big);background:var(--ink);border-radius:8px;padding:1px 8px}
+body[data-screen=replay] #photocard,body[data-screen=photo] #photocard{display:grid;justify-items:center;gap:4px;position:absolute;left:0;right:0;top:calc(12px + var(--safe-t));color:#fff;text-align:center;text-shadow:0 2px 4px var(--ink);padding:0 10px;pointer-events:none}
+body[data-screen=photo] #photocard{top:auto;bottom:calc(20px + var(--safe-b,0px))}
+#photoword{font-size:clamp(24px,6vw,44px);text-shadow:0 4px 0 var(--coral)}
 #photomargin{font:400 clamp(20px,6vw,34px) var(--big)}#photomargin:not(:empty){background:var(--ink);border-radius:12px;padding:2px 14px}
 #photoskip{font-size:14px}
-body[data-screen=photo] #cv,body[data-screen=podium] #cv{cursor:pointer}
+body[data-screen=replay] #cv,body[data-screen=photo] #cv,body[data-screen=podium] #cv{cursor:pointer}
+/* the coach's words */
+#bubble:empty{display:none}
+#job{margin:0}
+.report{margin:0;padding:8px 12px;list-style:none;background:#fff;border-radius:12px;display:grid;gap:4px;font-weight:800}
+.credit{font-size:11px;color:#5b4d70;margin:0;text-align:center}
 /* the podium */
 #podiumtags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ptag{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;color:#fff;border:2px solid #fff;border-radius:12px;padding:2px 8px;text-shadow:0 1px 2px #0009;line-height:1.2;width:max-content;max-width:31vw}
@@ -149,10 +158,10 @@ body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:cent
 /* short screens */
 @media (min-aspect-ratio:1/1){#snd{bottom:auto;top:calc(152px + var(--safe-t))}}
 @media (max-height:480px){#radar{top:calc(100px + var(--safe-t));height:80px}#place b{font-size:34px}
-  #panel.countdown .course,#panel.countdown #modeline{display:none}ol.standings li{min-height:0}}
+  #panel.countdown .course,#panel.countdown #modeline{display:none}#panel.countdown #job{font-size:14px}ol.standings li{min-height:0}}
 @media (max-height:480px) and (min-width:640px){
   #panel.pick{max-width:900px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;column-gap:14px;align-content:start}
-  #panel.pick>.top,#panel.pick>p:not(.hint),#panel.pick>.course,#panel.pick>.hint,#panel.pick>b,#panel.pick>#friendsleft,#panel.pick>#back{grid-column:1}
+  #panel.pick>.top,#panel.pick>p:not(.hint),#panel.pick>.course,#panel.pick>.hint,#panel.pick>#job,#panel.pick>b,#panel.pick>#friendsleft,#panel.pick>#back{grid-column:1}
   #panel.pick>.horses,#panel.pick>.gates,#panel.pick>#ride{grid-column:2}
   #panel.pick>.horses{grid-row:1/span 3}
   #panel.opening{max-width:900px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:14px}#panel.opening>h2,#panel.opening>.courses{grid-column:1}#panel.opening>.lines,#panel.opening>p,#panel.opening>#topick{grid-column:2}#panel.opening>.courses{grid-row:span 3}
@@ -162,5 +171,4 @@ body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:cent
 #panel.lobby #actions>.row,#panel.lobby #actions>#start,#panel.pick>#ride{position:sticky;bottom:-10px;z-index:2;box-shadow:0 0 0 6px var(--paper);border-radius:14px;background-clip:padding-box}
 #panel.lobby #actions>.row{background:var(--paper)}
 #panel.final>.row{position:sticky;bottom:-10px;background:var(--paper);box-shadow:0 0 0 6px var(--paper)}
-.horses button[disabled]{background:#e4d8c2!important;color:#6d5f80!important;opacity:1}
 @media (max-height:480px) and (min-width:640px){#panel.pick>.horses{align-self:start}#panel.pick>#back{grid-column:2;align-self:start}}

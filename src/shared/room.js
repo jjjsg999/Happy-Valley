@@ -3,10 +3,9 @@
 // The caller passes the clock in (seconds). While `running` is true it calls tick() TICK times a second.
 // Between races no fast timer runs: the caller calls tick() once at `wakeAt`.
 import { makeRace, step, whip, finishers, timeLimit, COURSES } from './race.js';
-import { makeCup, cupEntries, scoreRace, canRide, autoPick, standings, isOver } from './cup.js';
+import { makeCup, cupEntries, scoreRace, autoPick, standings, isOver } from './cup.js';
 import { makeField, RIDERS_MAX, START_EFFORT } from './field.js';
 import { parse, VERSION } from './protocol.js';
-import { isPhoto } from './photo.js';
 
 export const TICK = 1 / 30, SNAP_EVERY = 2;       // simulate at 30 Hz, send at 15 Hz
 export const COUNTDOWN = 7;                       // 4 s to read the entry list, then 3, 2, 1
@@ -15,7 +14,7 @@ export const EMPTY_GRACE = 10;                    // if every phone drops (rathe
 export const CUP_GRACE = 60;                      // and how long a cup is kept
 export const RATE = 30, BURST = 60;               // messages a second allowed from one phone
 export const PICK_TIME = 30, OPENING_TIME = 12;    // the first pick also has the opening screen in front of it
-export const TABLE_TIME = 25, PHOTO_TIME = 6;     // 20 s on the table, after about 5 s reading the result
+export const TABLE_TIME = 35;                     // seconds after the result, which leaves time for a photo
 export const FIELDS = ['s', 'x', 'v', 'vx', 'steer', 'effort', 'stamina', 'heart', 'whips', 'burst', 'ph', 'done', 'bump', 'kick'];
 const r3 = n => Math.round(n * 1000) / 1000;
 
@@ -25,12 +24,12 @@ export class Room {
     Object.assign(this, { send, rnd, code, local, testing });
     this.members = []; // in join order: {id, token, name, style, ready, cid, away, seen}
     this.conns = new Map(); // cid -> {tokens, at}
-    this.settings = { game: 'single', course: 'classic', mode: 'normal' };
+    this.settings = { game: 'single', course: 'valley1200', mode: 'normal', random: false };
     this.nextId = 1; this.now = 0; this.reset();
   }
   reset() {
     this.race = null; this.cup = null; this.phase = 'lobby'; this.hostId = null; this.n = 0; this.wait = 0; this.phaseEnd = null; this.emptyAt = null;
-    this.picks = {}; this.nexts = new Set(); this.prev = null; this.gained = null; this.test = { speed: 1, close: false };
+    this.picks = {}; this.nexts = new Set(); this.prev = null; this.gained = null; this.test = { speed: 1, close: 0 };
   }
   get running() { return !!this.race; }
   get wakeAt() { const t = [this.phaseEnd, this.emptyAt].filter(v => v !== null); return this.race || !t.length ? null : Math.min(...t); }
@@ -66,7 +65,7 @@ export class Room {
     if (m.k === 'ready') { p.ready = m.ready; this.lobby(); }
     else if (m.k === 'name') { p.name = m.name; this.lobby(); }
     else if (m.k === 'style') { p.style = m.style; this.lobby(); }
-    else if (m.k === 'setup') { if (p.id === this.hostId) { this.settings = { game: m.game, course: m.course, mode: m.mode }; this.lobby(); } }
+    else if (m.k === 'setup') { if (p.id === this.hostId) { this.settings = { game: m.game, course: m.course, mode: m.mode, random: m.random }; this.lobby(); } }
     else if (m.k === 'start') this.start(p, now);
   }
 
@@ -173,7 +172,7 @@ export class Room {
   // ---- the cup ----
   newCup(now) {
     for (const q of this.members.slice()) if (!q.cid) this.members.splice(this.members.indexOf(q), 1);
-    this.cup = makeCup(this.members.map(q => ({ id: q.id, name: q.name, colour: q.colour })), this.settings.game, this.rnd, this.settings.mode);
+    this.cup = makeCup(this.members.map(q => ({ id: q.id, name: q.name, colour: q.colour })), this.settings.game, this.rnd, this.settings.mode, this.settings.random);
     this.prev = null; this.gained = null; this.openPick(now);
   }
   openPick(now) {
@@ -181,7 +180,7 @@ export class Room {
     this.passHost(); this.lobby(); this.cupState();
   }
   pick(p, m, now) {
-    const r = this.phase === 'pick' && this.riderOf(p); if (!r || !canRide(this.cup, r, m.style)) return;
+    const r = this.phase === 'pick' && this.riderOf(p); if (!r) return;
     this.picks[p.id] = { style: m.style, gate: m.gate };
     if (!this.maybeRace(now)) this.cupState();
   }
@@ -193,7 +192,7 @@ export class Room {
   }
   raceCup(now) {
     const cup = this.cup, course = COURSES[cup.courses[cup.next]];
-    for (const r of cup.riders) if (r.person && !this.picks[r.id]) this.picks[r.id] = { style: autoPick(cup, r, course.best) };
+    for (const r of cup.riders) if (r.person && !this.picks[r.id]) this.picks[r.id] = { style: autoPick(cup, r) };
     this.entries = cupEntries(cup, this.picks, this.rnd);
     const field = this.entries.map(e => { const r = cup.riders.find(q => q.id === e.id); return { ...e, name: r.name ?? '', colour: r.colour ?? null, human: e.person && this.here(this.members.find(q => q.id === e.id)) }; });
     this.beginRace(makeRace(field, this.rnd, course, cup.mode), now);
@@ -238,7 +237,8 @@ export class Room {
   startMessage(p) {
     const R = this.race, cup = this.cup;
     return { k: 'start', you: p.id, wait: r3(this.wait * TICK), t: r3(R.t), course: R.course.key, mode: R.mode, speed: this.test.speed,
-      roster: R.horses.map(h => ({ id: h.id, name: h.name, style: h.style, human: h.person, colour: h.colour, ability: h.ability, tired: h.tired, form: h.form, effort: h.effort })),
+      final: !!cup && cup.next === cup.races - 1,
+      roster: R.horses.map(h => ({ id: h.id, name: h.name, style: h.style, human: h.person, colour: h.colour, ability: h.ability, form: h.form, effort: h.effort })),
       cup: cup ? { race: cup.next, of: cup.races, points: Object.fromEntries(cup.riders.map(r => [r.id, r.points])) } : null };
   }
   input(p, m) { // only ever intentions, never positions
@@ -257,6 +257,7 @@ export class Room {
     const R = this.race, speed = this.test.speed; // speed is 1 except on a test server
     for (let k = 0; k < speed; k++) {
       if (this.wait > 0) { this.wait--; continue; }
+      if (this.test.close) closeFinish(R, this.test.close);
       step(R, TICK); this.n++;
       for (const h of R.horses) if (this.sprintHeart[h.i] === null && R.course.len - h.s <= R.course.sprint) this.sprintHeart[h.i] = Math.round(h.heart);
       const over = R.finished === 10 || R.t > timeLimit(R.course);
@@ -275,7 +276,6 @@ export class Room {
   snapshot() { return { k: 's', t: r3(this.race.t), h: this.race.horses.map(h => FIELDS.map(f => r3(h[f]))) }; }
   finish(now) {
     const order = finishers(this.race).map(h => ({ i: h.i, id: h.id, time: r3(h.done), heart: this.sprintHeart[h.i] }));
-    if (this.test.close) closeFinish(order, this.race);
     if (this.cup) {
       const cup = this.cup, before = Object.fromEntries(cup.riders.map(r => [r.id, r.points]));
       this.prev = standings(cup).map(r => r.id);
@@ -284,10 +284,9 @@ export class Room {
       for (const o of order) { o.points = this.gained[o.id]; o.total = before[o.id] + o.points; }
     }
     this.broadcast({ k: 'result', order });
-    const people = this.race.horses.filter(h => h.person).map(h => h.i);
     this.race = null;
     if (this.cup) {
-      this.phase = 'table'; this.nexts = new Set(); this.phaseEnd = now + TABLE_TIME + (isPhoto(order, people) ? PHOTO_TIME : 0);
+      this.phase = 'table'; this.nexts = new Set(); this.phaseEnd = now + TABLE_TIME;
       this.lobby(); this.watchEmpty(); this.cupState(); return;
     }
     this.phase = 'lobby';
@@ -297,10 +296,17 @@ export class Room {
   forget() { this.members = []; this.conns.clear(); this.reset(); }
 }
 
-// Test server only: bring the second person (or the second horse) right up to the first, so that there is a photo to look at.
-function closeFinish(order, race) {
-  const people = order.filter(o => race.horses[o.i].person), pair = people.length > 1 ? people : order, [a, b] = pair;
-  if (!a.time) return;
-  order.splice(order.indexOf(b), 1); b.time = r3(a.time + 0.015); order.splice(order.indexOf(a) + 1, 0, b);
-  order.forEach((o, k) => { if (k > order.indexOf(b) && o.time && o.time < b.time) o.time = r3(b.time + 0.001 * k); });
+// Test server only: over the last 30 m, hold the field so that there is a photo for this place (1, 2 or 3). The horses
+// ahead of the pair are spread out, the pair (people first) runs a few centimetres apart, and the rest are well behind.
+function closeFinish(R, place) {
+  const len = R.course.len;
+  if (!R.held) {
+    if (!R.horses.some(h => h.s >= len - 30)) return;
+    const byPlace = R.horses.slice().sort((a, b) => b.s - a.s), pair = [...byPlace.filter(h => h.person), ...byPlace.filter(h => !h.person)].slice(0, 2);
+    const ahead = byPlace.filter(h => !pair.includes(h)).slice(0, place - 1);
+    R.held = [...ahead, ...pair, ...byPlace.filter(h => !pair.includes(h) && !ahead.includes(h))];
+  }
+  const behind = k => k < place - 1 ? k : place - 1 + (k === place - 1 ? 0 : k === place ? 0.2 : 4 + (k - place)); // metres behind the first of them
+  const [ref] = R.held; ref.x = 1.2;
+  R.held.forEach((h, k) => { if (h.done || !k) return; h.s = ref.s - behind(k); h.v = ref.v; h.x = 1.2 + (k % 8) * 1.5; h.vx = 0; h.steer = 0; });
 }

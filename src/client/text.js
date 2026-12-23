@@ -1,9 +1,7 @@
 // Every word the player reads is here, in each language. Add a key to one language and the unit tests ask for the others.
 // After changing the Chinese, run scripts/font-zh.sh so that the display font has every character. Terms: docs/GLOSSARY.md
-import { gradeAt } from '../shared/race.js';
-
 const en = {
-  welcome: 'Welcome', next: 'Continue', comma: ', ', signSprint: 'SPRINT', signFinish: 'FINISH',
+  welcome: 'Welcome', next: 'Continue', comma: ', ', signSprint: 'SPRINT',
   title: 'Happy Valley', tagline: 'Set your effort and leave it there. Watch the pack, find your spot, pick your moment.',
   nameLabel: 'Your name', namePlaceholder: 'Up to 12 letters', defaultName: 'Rider',
   create: 'Create a race', join: 'Join a race', alone: 'Ride alone', codeLabel: 'Race code', joinGo: 'Join', home: 'Home', connecting: 'Connecting…',
@@ -20,25 +18,33 @@ const en = {
   ord: n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'),
   canvas: '3D horse race seen from behind your horse',
   result: 'Result', won: 'You won!', placed: p => `You finished ${p}`, again: 'Race again', noTime: 'no time', seconds: t => `${t.toFixed(2)} s`,
-  tip: (pct, stamina, rank) => `Your horse was happy for ${pct}% of the run-up. ` + (pct < 45 ? 'Spend longer in its favourite spot to fill Heart.' : stamina > 14 ? `You had ${stamina} stamina unused: go to Drive sooner.` : stamina < 1 && rank > 3 ? 'It ran out of stamina: settle earlier, or wait a little longer to Drive.' : 'Well judged. Try another style.'),
-  mood: { won: 'We won!', done: 'Good run', letGo: 'Let me go!', flying: 'Flying!', holdOn: 'Hold on…', boxed: 'Boxed in!', happy: 'Happy here', forward: 'Too far forward for me', shelter: 'I want shelter', back: 'Too far back for me', ease: 'Ease off a little', ready: 'Ready' },
-  shouts: { 'Too soon!': 'Too soon!', 'Go!': 'Go!', 'I\u2019m finished\u2026': 'I’m finished…', 'Too fast!': 'Too fast!', 'Ouch!': 'Ouch!' }, // keys are what the race rules say
+  mood: { letGo: 'Let me go!', flying: 'Flying!', holdOn: 'Hold on…', boxed: 'Boxed in!', happy: 'Happy here' },
   // version 2
-  metres: n => `${n} m`, flat: 'Flat', upDown: 'Up then down', fullLap: 'A full lap',
-  courses: { classic: ['The Classic', 'Suits anyone'], dash: ['The Dash', 'Suits a Leader'], hill: ['The Hill', 'Suits a Stalker'], long: ['The Long Run', 'Suits a Closer'] },
-  modes: { normal: ['Normal', 'For everyone. Kind to mistakes.'], expert: ['Expert', 'Every mistake costs.'] },
-  games: { single: 'Single race', 3: 'Cup of 3', 5: 'Cup of 5' }, gameLabel: 'Race or cup', courseLabel: 'Course', modeLabel: 'Mode',
-  bigHeart: 'Big Heart!', someHeart: 'Some Heart', littleHeart: 'Little Heart', heartWas: n => `Heart ${n}`,
-  pushNow: 'Push now!', letRoll: 'Let me roll',
-  photo: 'Photo finish', margins: { nose: 'Nose', shortHead: 'Short head', head: 'Head', neck: 'Neck' }, by: (who, m) => `${who} by a ${m.toLowerCase()}`, skip: 'Tap to skip',
-  praise: { happy: n => `Well ridden: your horse was happy for ${n}% of the run-up.`, heart: n => `Lovely: you reached the sprint point with ${n} Heart.`, top: () => 'A top-three finish, well done.', whip: () => 'Good: you saved your whip for the finish.', home: () => 'You brought your horse safely home.' },
-  advice: { happy: 'Next time, spend longer in your horse’s favourite spot to fill Heart.', soon: 'Keep the whip until after the sprint point.', early: 'You had stamina left: go to Drive a little sooner.', spent: 'Settle a little earlier to save stamina for the finish.', hills: 'On hills, push on the way up and ease off on the way down.', other: 'Try another style or another course.' },
+  metres: n => `${n} m`, dip: 'A dip', flatTrack: 'Flat', straight: 'Straight',
+  courses: { valley1200: ['Happy Valley 1200 m', 'Suits a Leader'], valley1650: ['Happy Valley 1650 m', 'Suits a Stalker'], shatin1600: ['Sha Tin 1600 m', 'Suits a Closer'], shatin1000: ['Sha Tin 1000 m straight', 'Suits anyone'] },
+  places2: { valley: 'Happy Valley', shatin: 'Sha Tin' }, credit: 'Course shapes © OpenStreetMap contributors',
+  modes: { normal: ['Normal', 'For everyone. Your horse helps you.'], expert: ['Expert', 'Real gate odds. Every mistake costs.'] },
+  games: { single: 'Single race', 3: 'Cup of 3', 5: 'Cup of 5' }, gameLabel: 'Race or cup', courseLabel: 'Course', modeLabel: 'Mode', orders: { fixed: 'Fixed order', random: 'Random order' }, orderLabel: 'Order of courses',
+  bigHeart: 'Big Heart!', heartReady: 'Heart ready!', letsGo: 'Let’s go!', heartWas: n => `Heart ${n}`,
+  photo: 'Photo!', photoFor: ['Photo for 1st', 'Photo for 2nd', 'Photo for 3rd'], margins: { nose: 'Nose', shortHead: 'Short head', head: 'Head' }, by: (who, m) => `${who} by a ${m.toLowerCase()}`, skip: 'Tap to skip', replay: 'Replay', boardTitle: 'ORDER',
+  coach: {
+    'job.leader': 'Get me to the front early, then settle.', 'job.stalker': 'Keep me 3rd to 5th, just behind the leaders.', 'job.closer': 'Tuck me in behind the others, and wait.',
+    valley1200: 'Short home straight: be close by the last bend.', valley1650: 'There’s a dip in the back straight: roll down, push up.', shatin1600: 'Long home straight: there’s time, so wait.', shatin1000: 'Straight all the way: find a clear path.',
+    save: 'Let’s save some for the sprint', breathe: 'Settle for a bit', steady: 'That’s it. Settle here', 'moveUp.leader': 'Let’s get to the front', moveUp: 'Move up a little', dropBack: 'Let one or two go by',
+    tuck: side => side < 0 ? 'Tuck in behind, to the right' : 'Tuck in behind, to the left', up: 'Uphill: give me a push!', down: 'Downhill: let me roll', good: 'Lovely, right here!', drive: 'Now! Drive!', hold: 'Press, and wait a moment',
+    round: side => side < 0 ? 'There’s room on the right!' : 'There’s room on the left!', whip: 'Now the whip!', keepWhip: 'Keep the whip for the orange sign', home: 'Nearly home. Stay with me!',
+  },
+  report: {
+    passed: n => `You passed ${n} ${n === 1 ? 'horse' : 'horses'} in the home straight!`, spot: n => `Your horse was in its favourite spot for ${n}% of the run-up.`, bigHeart: 'You reached the sprint with a big Heart.', led: 'You led the field!', hills: 'You rode the hill just right.', clean: 'A clean ride from start to finish.', together: 'You and your horse got home together.',
+    heart: n => `Heart at the sprint: ${n}`,
+    'sit.leader': 'Next time, try staying in the first two.', 'sit.stalker': 'Next time, try sitting 3rd to 5th.', 'sit.closer': 'Next time, try tucking in behind other horses.', later: 'Next time, try Drive a little later.', sooner: 'Next time, try Drive a little sooner.', useWhip: 'Next time, try the whip after the orange sign.', tryHills: 'Next time, push uphill and ease down.', tryStyle: 'Next time, try another style.',
+  },
   soundOn: 'Sound on', soundOff: 'Sound off', reload: 'The game has been updated. Please reload the page.',
   no3d: 'This browser can’t show 3D', no3dHelp: 'Please open the game in Safari or Chrome, up to date.',
-  cupTitle: 'Happy Valley Cup', raceOf: (n, of) => `Race ${n} of ${of}`, finalDouble: 'Final counts double',
-  opening: ['You have three horses: a Leader, a Stalker and a Closer.', 'Pick one in secret for each race. A horse that runs twice in a row is tired.', 'Points by place add up, and the last race counts double.'],
-  toPick: 'Pick your horse', suits: 'Suits this course', tired: 'Tired', ran: 'Already run', fresh: 'Ready to run', gateLabel: 'Gate',
-  gates: { any: 'Any', inside: 'Inside', middle: 'Middle', outside: 'Outside' }, ride: 'Ride this horse', rideOn: '✓ Picked', secret: 'Picks stay secret until the start.', others: 'Horses your friends have left', hasPicked: 'picked', choosingNow: 'choosing', none: 'none',
+  cupTitle: 'Happy Valley Cup', cupFinal: 'Cup final', raceOf: (n, of) => `Race ${n} of ${of}`, pointsWord: 'Points', finalDouble: 'The final counts double',
+  opening: ['Pick any horse, in secret, before every race.', 'Each course suits a different style.', 'Points by place add up, and the final counts double.'],
+  toPick: 'Pick your horse', suits: 'Suits this course', gateLabel: 'Gate', gateIs: g => `Gate: ${g.toLowerCase()}`,
+  gates: { any: 'Any', inside: 'Inside', middle: 'Middle', outside: 'Outside' }, ride: 'Ride this horse', rideOn: '✓ Picked', secret: 'Picks stay secret until the start.', others: 'Your friends', hasPicked: 'picked', choosingNow: 'choosing',
   secs: n => `${n} s`, points: n => `${n} pts`, gained: n => `+${n}`, standings: 'Standings', nextRace: 'Next race', toPodium: 'To the podium', waiting: 'Waiting for the others…', seeStandings: 'See the standings',
   podium: 'Podium', places: ['Champion', 'Second', 'Third'], yourPlace: o => `You finished the cup ${o}`, tapOn: 'Tap to go on', finalTable: 'Final standings', anotherCup: 'Another cup', toLobby: 'Back to lobby',
   cupRunning: (n, of) => `A cup is running: race ${n} of ${of}. You are in the next one.`, gone: 'left',
@@ -46,7 +52,7 @@ const en = {
 };
 
 const zh = {
-  welcome: '歡迎', next: '繼續', comma: '、', signSprint: '衝刺', signFinish: '終點',
+  welcome: '歡迎', next: '繼續', comma: '、', signSprint: '衝刺',
   title: '跑馬地', tagline: '定好力度就放手，不用連按。看清馬群，搶好位置，把握時機。',
   nameLabel: '你的名字', namePlaceholder: '最多 12 個字', defaultName: '騎師',
   create: '開新賽事', join: '加入賽事', alone: '單人比賽', codeLabel: '賽事代碼', joinGo: '加入', home: '主頁', connecting: '連接中……',
@@ -63,25 +69,33 @@ const zh = {
   ord: n => `第 ${n} 名`,
   canvas: '從馬匹後方觀看的 3D 賽馬',
   result: '賽果', won: '你贏了！', placed: p => `你獲得${p}`, again: '再賽一場', noTime: '沒有時間', seconds: t => `${t.toFixed(2)} 秒`,
-  tip: (pct, stamina, rank) => `衝刺前，你的馬有 ${pct}% 的時間跑得舒服。` + (pct < 45 ? '讓牠多留在喜歡的位置，鬥心才會儲滿。' : stamina > 14 ? `還剩 ${stamina} 點體力：下次早一點出全力。` : stamina < 1 && rank > 3 ? '體力耗盡了：早段多留力，或遲一點才出全力。' : '時機掌握得好。試試另一種跑法吧。'),
-  mood: { won: '我們贏了！', done: '跑得不錯', letGo: '讓我衝！', flying: '飛起來了！', holdOn: '撐住……', boxed: '被困住了！', happy: '這位置真舒服', forward: '跑得太前了', shelter: '想躲在馬群後', back: '落得太後了', ease: '放鬆一點', ready: '準備好了' },
-  shouts: { 'Too soon!': '太早了！', 'Go!': '衝啊！', 'I\u2019m finished\u2026': '沒力了……', 'Too fast!': '太快了！', 'Ouch!': '哎喲！' },
+  mood: { letGo: '讓我衝！', flying: '飛起來了！', holdOn: '撐住……', boxed: '被困住了！', happy: '這位置真舒服' },
   // version 2
-  metres: n => `${n} 米`, flat: '平路', upDown: '先上坡後下坡', fullLap: '跑足一圈',
-  courses: { classic: ['經典賽', '任何跑法皆宜'], dash: ['短途賽', '適合領放'], hill: ['山路賽', '適合跟前'], long: ['長途賽', '適合後上'] },
-  modes: { normal: ['普通', '適合所有人，失誤影響較小'], expert: ['專家', '每次失誤都要付出代價'] },
-  games: { single: '單場賽事', 3: '三場盃賽', 5: '五場盃賽' }, gameLabel: '單場或盃賽', courseLabel: '賽道', modeLabel: '模式',
-  bigHeart: '鬥心旺盛！', someHeart: '鬥心尚可', littleHeart: '鬥心不足', heartWas: n => `鬥心 ${n}`,
-  pushNow: '加把勁！', letRoll: '讓我順勢跑',
-  photo: '影相定勝負', margins: { nose: '鼻位', shortHead: '短馬頭位', head: '馬頭位', neck: '馬頸位' }, by: (who, m) => `${who}以${m}勝出`, skip: '點按略過',
-  praise: { happy: n => `騎得好：衝刺前，你的馬有 ${n}% 的時間跑得舒服。`, heart: n => `漂亮：到達衝刺點時，鬥心有 ${n}。`, top: () => '跑入三甲，做得好。', whip: () => '很好：你把鞭子留到最後衝刺。', home: () => '你把馬平安帶過終點。' },
-  advice: { happy: '下次讓牠多留在喜歡的位置，儲滿鬥心。', soon: '過了衝刺點才揮鞭。', early: '體力還有剩：可以早一點出全力。', spent: '早段多留力，把體力留到最後。', hills: '上坡時加勁，下坡時放鬆。', other: '試試另一種跑法或另一條賽道。' },
+  metres: n => `${n} 米`, dip: '有落坡', flatTrack: '平路', straight: '直路',
+  courses: { valley1200: ['跑馬地 1200 米', '適合領放'], valley1650: ['跑馬地 1650 米', '適合跟前'], shatin1600: ['沙田 1600 米', '適合後上'], shatin1000: ['沙田 1000 米直路', '任何跑法皆宜'] },
+  places2: { valley: '跑馬地', shatin: '沙田' }, credit: '賽道形狀 © OpenStreetMap 貢獻者',
+  modes: { normal: ['普通', '適合所有人，馬匹會給你提示'], expert: ['專家', '檔位優劣如真實賽事，失誤代價更大'] },
+  games: { single: '單場賽事', 3: '三場盃賽', 5: '五場盃賽' }, gameLabel: '單場或盃賽', courseLabel: '賽道', modeLabel: '模式', orders: { fixed: '固定賽程', random: '隨機賽程' }, orderLabel: '賽道次序',
+  bigHeart: '鬥心旺盛！', heartReady: '鬥心就緒！', letsGo: '出發！', heartWas: n => `鬥心 ${n}`,
+  photo: '影相！', photoFor: ['影相定第一', '影相定第二', '影相定第三'], margins: { nose: '鼻位', shortHead: '短馬頭位', head: '馬頭位' }, by: (who, m) => `${who}以${m}勝出`, skip: '點按略過', replay: '重播', boardTitle: '走位',
+  coach: {
+    'job.leader': '早段帶我搶到前面，然後留力。', 'job.stalker': '讓我排第三至第五，緊跟領放馬。', 'job.closer': '讓我躲在馬群後面，等待時機。',
+    valley1200: '終點直路較短：最後一彎前就要靠近。', valley1650: '對面直路先落後上：落坡順勢，上坡加把勁。', shatin1600: '終點直路很長：時間充裕，沉住氣。', shatin1000: '全程直路：找一條暢通的路。',
+    save: '留點力給衝刺吧', breathe: '先留力，喘口氣', steady: '就這樣，在這裏留力', 'moveUp.leader': '上前領放吧', moveUp: '跟上一點', dropBack: '讓一兩匹馬先過',
+    tuck: side => side < 0 ? '向右靠，躲到馬後面' : '向左靠，躲到馬後面', up: '上坡了，加把勁！', down: '落坡了，讓我順勢跑', good: '這位置真舒服！', drive: '就是現在，全力衝！', hold: '先加速，再等一等',
+    round: side => side < 0 ? '右邊有空位！' : '左邊有空位！', whip: '揮鞭！', keepWhip: '過了橙色牌才揮鞭', home: '快到終點了，撐住！',
+  },
+  report: {
+    passed: n => `你在終點直路追過了 ${n} 匹馬！`, spot: n => `衝刺前，你的馬有 ${n}% 的時間跑在最喜歡的位置。`, bigHeart: '你帶着旺盛的鬥心進入衝刺。', led: '你曾經帶領全場！', hills: '上落坡處理得恰到好處。', clean: '全程走位乾淨利落。', together: '你和愛駒一起跑完全程。',
+    heart: n => `衝刺時的鬥心：${n}`,
+    'sit.leader': '下次試試保持在頭兩位。', 'sit.stalker': '下次試試排在第三至第五。', 'sit.closer': '下次試試躲在馬群後面。', later: '下次試試遲一點才出全力。', sooner: '下次試試早一點出全力。', useWhip: '下次過了橙色牌，試試揮鞭。', tryHills: '下次試試上坡加把勁，落坡留力。', tryStyle: '下次試試另一種跑法。',
+  },
   soundOn: '音效：開', soundOff: '音效：關', reload: '遊戲已更新，請重新整理頁面。',
   no3d: '此瀏覽器無法顯示 3D 畫面', no3dHelp: '請使用最新版本的 Safari 或 Chrome 打開遊戲。',
-  cupTitle: '跑馬地盃', raceOf: (n, of) => `第 ${n} 場，共 ${of} 場`, finalDouble: '尾場雙倍計分',
-  opening: ['你有三匹馬：領放、跟前和後上各一。', '每場秘密選一匹；連續出賽的馬會疲累。', '按名次累積分數，尾場雙倍計分。'],
-  toPick: '選擇馬匹', suits: '適合此賽道', tired: '疲累', ran: '已出賽', fresh: '狀態良好', gateLabel: '檔位',
-  gates: { any: '不拘', inside: '內檔', middle: '中檔', outside: '外檔' }, ride: '策騎這匹', rideOn: '✓ 已選', secret: '開賽前，各人的選擇保密。', others: '朋友剩下的馬匹', hasPicked: '已選', choosingNow: '選馬中', none: '沒有',
+  cupTitle: '跑馬地盃', cupFinal: '跑馬地盃決賽', raceOf: (n, of) => `第${'零一二三四五'[n]}場，共${'零一二三四五'[of]}場`, pointsWord: '分數', finalDouble: '決賽雙倍計分',
+  opening: ['每場比賽前，秘密選任何一匹馬。', '每條賽道適合不同的跑法。', '按名次累積分數，決賽雙倍計分。'],
+  toPick: '選擇馬匹', suits: '適合此賽道', gateLabel: '檔位', gateIs: g => `檔位：${g}`,
+  gates: { any: '不拘', inside: '內檔', middle: '中檔', outside: '外檔' }, ride: '策騎這匹', rideOn: '✓ 已選', secret: '開賽前，各人的選擇保密。', others: '你的朋友', hasPicked: '已選', choosingNow: '選馬中',
   secs: n => `${n} 秒`, points: n => `${n} 分`, gained: n => `+${n}`, standings: '積分榜', nextRace: '下一場', toPodium: '前往頒獎台', waiting: '等待其他騎師……', seeStandings: '查看積分榜',
   podium: '頒獎台', places: ['冠軍', '亞軍', '季軍'], yourPlace: o => `你在盃賽獲得${o}`, tapOn: '點按繼續', finalTable: '總成績', anotherCup: '再賽一盃', toLobby: '返回大堂',
   cupRunning: (n, of) => `盃賽進行中：第 ${n} 場，共 ${of} 場。你會參加下一盃。`, gone: '已離開',
@@ -94,15 +108,15 @@ export function useLanguage(k) { language = TEXT[k] ? k : 'en'; T = TEXT[languag
 // What to offer first: any Chinese phone gets Chinese, everyone else English.
 export const guessLanguage = list => /^zh\b/i.test((list && list[0]) || '') ? 'zh' : 'en';
 
-export function mood(h, course) { // what the horse is saying
-  const m = T.mood, left = course.len - h.s, [a, b] = h.st.zone, grade = gradeAt(course, h.s);
-  if (h.done) return h.rank === 1 ? m.won : m.done;
-  if (h.sayT > 0) return T.shouts[h.say] || h.say;
-  if (grade > 0 && h.effort < 2) return T.pushNow;
-  if (grade < 0 && h.effort > 1) return T.letRoll;
-  if (left <= course.sprint) return h.effort < 3 ? m.letGo : h.heart > 0 && h.stamina > 0 ? m.flying : m.holdOn;
-  if (h.blocked) return m.boxed;
-  if (h.happy) return m.happy;
-  if (a >= 5) return h.cover ? m.forward : m.shelter;
-  return h.rank < a ? m.forward : h.rank > b ? m.back : m.ease;
+// The five things the horse says when the coach has nothing to say, or in Expert. An empty string means no bubble.
+export function mood(h, course) {
+  const m = T.mood;
+  if (h.done) return '';
+  if (course.len - h.s <= course.sprint) return h.effort < 3 ? m.letGo : h.heart > 0 && h.stamina > 0 ? m.flying : m.holdOn;
+  return h.blocked ? m.boxed : h.happy ? m.happy : '';
+}
+// A line from the coach, by the key that shared/coach.js gives.
+export function coachLine(key, side, style) {
+  const line = T.coach[key === 'moveUp' && style === 'leader' ? 'moveUp.leader' : key];
+  return typeof line === 'function' ? line(side) : line;
 }

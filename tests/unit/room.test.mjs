@@ -5,6 +5,7 @@ import { Room, TICK, COUNTDOWN, EMPTY_GRACE, BURST } from '../../src/shared/room
 import { makeField } from '../../src/shared/field.js';
 import { parse, cleanName, makeCode, CODE_RE, MAX_BYTES, VERSION } from '../../src/shared/protocol.js';
 import { Predictor } from '../../src/shared/predict.js';
+import { contested } from '../../src/shared/photo.js';
 
 const seeded = seed => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 function setup(seed = 5) {
@@ -72,7 +73,7 @@ test('countdown, then the race, then one result for everyone, then race again wi
   t.tell('a', { k: 'in', whip: 1 }); assert.equal(t.horse('a').whips, 3, 'no whip before the off');
   t.run(100, ['a', 'b']);
   const a = t.last('a', 'result'), b = t.last('b', 'result');
-  assert.equal(a.order.length, 10); assert.deepEqual(a, b); assert.ok(a.order.every(o => o.time > 50 && o.time < 90));
+  assert.equal(a.order.length, 10); assert.deepEqual(a, b); assert.ok(a.order.every(o => o.time > 60 && o.time < 100));
   assert.equal(t.room.running, false, 'the timer can stop');
   assert.equal(t.last('a', 'lobby').racing, false); assert.ok(t.last('a', 'lobby').riders.every(r => !r.ready));
   t.tell('b', { k: 'again' }); assert.ok(t.last('a', 'again')); assert.equal(t.last('a', 'lobby').code, 'ABCD');
@@ -165,12 +166,12 @@ test('a phone predicts its own horse from the snapshots', () => {
 
 test('the host chooses the course and mode, everyone sees it, and the race uses it', () => {
   const t = setup(); t.join('a'); t.join('b');
-  assert.deepEqual([t.last('b', 'lobby').course, t.last('b', 'lobby').mode, t.last('b', 'lobby').game], ['classic', 'normal', 'single']);
-  t.tell('b', { k: 'setup', game: 'single', course: 'hill', mode: 'expert' }); assert.equal(t.last('a', 'lobby').course, 'classic', 'only the host chooses');
-  t.tell('a', { k: 'setup', game: 'single', course: 'hill', mode: 'expert' }); assert.deepEqual([t.last('b', 'lobby').course, t.last('b', 'lobby').mode], ['hill', 'expert']);
+  assert.deepEqual([t.last('b', 'lobby').course, t.last('b', 'lobby').mode, t.last('b', 'lobby').game], ['valley1200', 'normal', 'single']);
+  t.tell('b', { k: 'setup', game: 'single', course: 'shatin1000', mode: 'expert' }); assert.equal(t.last('a', 'lobby').course, 'valley1200', 'only the host chooses');
+  t.tell('a', { k: 'setup', game: 'single', course: 'shatin1000', mode: 'expert' }); assert.deepEqual([t.last('b', 'lobby').course, t.last('b', 'lobby').mode], ['shatin1000', 'expert']);
   for (const c of ['a', 'b']) t.tell(c, { k: 'ready', ready: true }); t.tell('a', { k: 'start' });
-  assert.equal(t.room.race.course.key, 'hill'); assert.equal(t.room.race.mode, 'expert');
-  const s = t.last('b', 'start'); assert.equal(s.course, 'hill'); assert.equal(s.mode, 'expert'); assert.ok(s.roster.every(q => typeof q.ability === 'number' && q.tired === false));
+  assert.equal(t.room.race.course.key, 'shatin1000'); assert.equal(t.room.race.mode, 'expert');
+  const s = t.last('b', 'start'); assert.equal(s.course, 'shatin1000'); assert.equal(s.mode, 'expert'); assert.ok(s.roster.every(q => typeof q.ability === 'number'));
 });
 
 test('a person who drops and returns keeps the same horse and its bonus, and the phone predicts it', () => {
@@ -189,5 +190,20 @@ test('a page older than the server is told to reload', () => {
 });
 
 test('only a test server listens to the test message', () => {
-  const t = setup(); t.join('a'); t.tell('a', { k: 'test', speed: 8, close: true }); assert.deepEqual(t.room.test, { speed: 1, close: false });
+  const t = setup(); t.join('a'); t.tell('a', { k: 'test', speed: 8, close: 1 }); assert.deepEqual(t.room.test, { speed: 1, close: 0 });
+});
+
+test('a test server can set up a photo for first, second or third, on any course', () => {
+  for (const [k, course] of ['valley1200', 'valley1650', 'shatin1600', 'shatin1000'].entries()) for (const place of [1, 2, 3]) {
+    const out = [], room = new Room({ send: (cid, m) => out.push([cid, structuredClone(m)]), rnd: seeded(17 + k + place), testing: true });
+    let now = 100; const tell = (cid, m) => room.message(cid, JSON.stringify(m), now);
+    for (const c of ['a', 'b']) tell(c, { k: 'join', v: VERSION, name: c, style: 'stalker', token: `token-${c}-0000`, create: c === 'a' });
+    tell('a', { k: 'setup', game: 'single', course, mode: 'normal' }); tell('a', { k: 'test', speed: 1, close: place });
+    for (const c of ['a', 'b']) tell(c, { k: 'ready', ready: true }); tell('a', { k: 'start' });
+    for (let i = 0; room.running && i < 30 * 300; i++) { now += TICK; if (i % 15 === 0) for (const c of ['a', 'b']) tell(c, { k: 'ping', c: 1 }); room.tick(now); }
+    const order = out.findLast(([c, m]) => c === 'a' && m.k === 'result')[1].order, roster = out.find(([c, m]) => c === 'a' && m.k === 'start')[1].roster;
+    const photo = contested(order.map(o => ({ ...o, person: roster[o.i].human })));
+    assert.equal(photo?.place, place, `${course} ${place}: ${order.slice(0, 5).map(o => o.time)}`);
+    assert.equal([photo.first, photo.second].filter(i => roster[i].human).length, 2);
+  }
 });
