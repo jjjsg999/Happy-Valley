@@ -54,7 +54,7 @@ try {
   await ben.click('#again');
   const back = await Promise.all(all.map(p => onScreen(p, 'lobby')));
   assert.ok(back.every(s => s.code === code)); assert.equal(back[0].riders.length, 4);
-  await readyAll(all); await a.click('#start');
+  await (await readyAll(all)).click('#start');
   await Promise.all(all.map(p => onScreen(p, 'countdown'))); await onScreen(a, 'race', 30000);
   console.log('second race started with the same code', code);
   assert.deepEqual(errors, []);

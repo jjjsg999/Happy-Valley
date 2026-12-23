@@ -46,9 +46,10 @@ export const shot = (p, name) => p.screenshot({ path: `test-results/shots/${name
 
 export async function createRace(p, name) { await p.fill('#name', name); await p.click('#create'); const s = await onScreen(p, 'lobby'); return s.code; }
 export async function joinByCode(p, name, code) { await p.fill('#name', name); await p.click('#join'); await p.fill('#code', code); await p.click('#joingo'); await onScreen(p, 'lobby'); }
+// Returns the phone that can start the race. That is not always the first one: the host role moves on when a phone goes quiet in mid-race.
 export async function readyAll(pages) {
   for (const p of pages) await p.click('#ready');
-  await pages[0].waitForFunction(() => { const b = document.querySelector('#start'); return b && !b.disabled; }, null, { timeout: 30000 });
+  return Promise.any(pages.map(p => p.waitForFunction(() => { const b = document.querySelector('#start'); return b && !b.disabled; }, null, { timeout: 30000 }).then(() => p)));
 }
 // Makes a rider do something sensible for the whole race, through the on-screen controls' keys.
 export async function drive(p, effort) { for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowDown'); for (let i = 0; i < effort; i++) await p.keyboard.press('ArrowUp'); }

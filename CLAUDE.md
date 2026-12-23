@@ -28,5 +28,6 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 - A running `setInterval` keeps a Durable Object awake and uses the free allowance. Run it only during a race.
 - Keep every horse object the same shape. Mixed fields made the rules five times slower.
 - A hill at its true height cannot be seen from behind the horse. `next/track.js` draws it steeper; see `next/README.md` for the camera.
+- This machine can freeze a test phone for over 1.6 s in mid-race. The room then treats it as dropped and moves the host role. Tests must press Start on whichever phone is host.
 - A test that finds a server already running reuses it. Stop your own `wrangler dev` before running the browser or network tests.
 - Do not run the horses' AI on phones. Phones replay the rules with each rival's last known steering and effort.

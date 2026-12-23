@@ -66,7 +66,7 @@ Rules in `next/cup.js`:
 **When things go wrong**
 - A phone that drops: the AI rides, and picks if need be. The rider keeps their points and gets their horses back on return, at any stage, on the right screen.
 - A rider who leaves: their place in the cup is ridden on by the AI, under the same name.
-- The host leaving never stops a cup.
+- The host leaving never stops a cup. A host whose phone only drops for a moment keeps the role; it passes on when they leave, or are still gone when the lobby or the next pick opens.
 - A late arrival waits and sees which race of how many is running.
 - Between races no 30-a-second timer runs. One deadline timer is enough. If every phone is gone for 60 seconds, forget the cup.
 - A page older than the server (left open since version 1) is told to reload, or reloads itself once.
