@@ -32,6 +32,12 @@ try {
   await shot(cat, 'count-321');
   await Promise.all(all.map((p, i) => drive(p, [3, 1, 2, 2][i])));
   await until(a, s => s.me.s > 250, 'the bend', 90000);
+  // no name tag may hide another or sit under the speech bubble
+  for (const p of all) {
+    const clash = await p.evaluate(() => { const r = [...document.querySelectorAll('#tags b, #bubble')].filter(e => e.offsetParent && e.style.display !== 'none').map(e => [e.textContent, e.getBoundingClientRect()]), out = [];
+      r.forEach(([n, a], i) => r.slice(i + 1).forEach(([m, b]) => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(n + ' / ' + m); })); return out; });
+    assert.deepEqual(clash, [], `${p.label}: overlapping labels`);
+  }
   await shot(cat, 'race-portrait'); await shot(dee, 'race-landscape');
   assert.equal(await a.locator('#friends li').count(), 3); assert.equal(await a.locator('#tags b').count(), 3); assert.equal(await a.locator('#radar i.me').count(), 1); assert.equal(await a.locator('#radar i.friend').count(), 3);
   for (const p of all) await p.keyboard.press('ArrowUp');

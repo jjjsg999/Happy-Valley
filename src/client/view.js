@@ -54,13 +54,22 @@ export class View {
     race.horses.forEach((h, i) => { this.dots[i].style.transform = `translate(${6 + h.x * 2.1}px,${66 - Math.max(-24, Math.min(24, h.s - me.s)) * 2.5}px)`; });
     this.riders.forEach((f, k) => { const h = race.horses[f.index]; this.rows[k].place.textContent = T.ord(h.rank); this.rows[k].bar.style.width = 100 * h.stamina / h.max + '%'; });
   }
-  nameTags(race) {
-    const v = this.v ||= new THREE.Vector3();
+  nameTags(race) { // above each friend's horse, moved up so that no tag hides another or sits under the speech bubble
+    const v = this.v ||= new THREE.Vector3(), b = $('bubble'), shown = [];
+    const taken = [{ x: this.w / 2, w: b.offsetWidth, top: b.offsetTop, h: b.offsetHeight }];
     this.riders.forEach((f, k) => {
       const h = race.horses[f.index], tag = this.tags[k]; at(h.s, h.x, 2.9, v); const near = v.distanceTo(this.cam.position); v.project(this.cam);
       const show = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && near > 4.3 && near < 140;
       tag.style.display = show ? '' : 'none';
-      if (show) { tag.style.left = (v.x + 1) / 2 * this.w + 'px'; tag.style.top = Math.max(22, (1 - v.y) / 2 * this.h) + 'px'; }
+      if (show) shown.push({ tag, x: (v.x + 1) / 2 * this.w, y: Math.max(24, (1 - v.y) / 2 * this.h) });
     });
+    for (const t of shown.sort((p, q) => q.y - p.y)) { // lowest first
+      const w = t.tag.offsetWidth, ht = t.tag.offsetHeight; let bottom = t.y, hit;
+      const over = () => taken.find(r => Math.abs(r.x - t.x) < (r.w + w) / 2 + 2 && bottom > r.top - 1 && bottom - ht < r.top + r.h + 1);
+      while ((hit = over())) bottom = hit.top - 2;
+      if (bottom - ht < 0) { bottom = t.y; while ((hit = over())) bottom = hit.top + hit.h + ht + 2; } // no room above
+      taken.push({ x: t.x, w, top: bottom - ht, h: ht });
+      t.tag.style.left = t.x + 'px'; t.tag.style.top = bottom + 'px';
+    }
   }
 }
