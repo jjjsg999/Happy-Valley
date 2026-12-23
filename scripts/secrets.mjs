@@ -1,4 +1,4 @@
-// Check 10: no page errors in any browser test, and nothing that looks like a secret or private data in the repository.
+// Check 15: no page errors in any browser test, and nothing that looks like a secret or private data in the repository.
 import { execSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 

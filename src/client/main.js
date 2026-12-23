@@ -28,7 +28,7 @@ let name = cleanName(stored(localStorage, 'hv-name')), style = STYLE_KEYS.includ
 let token = stored(sessionStorage, 'hv-token'); if (!token) { token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); store(sessionStorage, 'hv-token', token); }
 // net is the line to the room: a Net to the server, or a Local room for Ride alone.
 let screen = 'home', net = null, lobby = null, cup = null, session = null, run = null, photo = null, podium = null, wake = null, last = 0;
-let choice = {}, opened = false, sendPrefs = false, deadline = 0, tableFrom = '';
+let choice = {}, openingEnds = 0, opened = false, sendPrefs = false, deadline = 0, tableFrom = '';
 const solo = () => !!net?.local;
 // what the host chose last time
 const prefs = () => ({ game: GAMES.find(g => String(g) === stored(localStorage, 'hv-game')) ?? 'single', course: Object.hasOwn(COURSES, stored(localStorage, 'hv-course')) ? stored(localStorage, 'hv-course') : 'classic', mode: Object.hasOwn(MODES, stored(localStorage, 'hv-mode')) ? stored(localStorage, 'hv-mode') : 'normal' });
@@ -130,7 +130,7 @@ function lobbyNews(m) {
 }
 const viewingRace = () => session && ['countdown', 'race', 'photo', 'result'].includes(screen);
 function cupNews(m) {
-  cup = m; deadline = m.left === null ? 0 : now() + m.left / (session?.speed || 1); store(localStorage, 'hv-mode', m.mode);
+  cup = m; deadline = m.left === null ? 0 : now() + m.left; store(localStorage, 'hv-mode', m.mode);
   if (m.phase === 'pick') {
     if (session) { session = null; letSleep(); sound.quiet(); }
     if (tableFrom !== `${m.race}`) { tableFrom = `${m.race}`; choice = {}; }
@@ -209,7 +209,8 @@ const riderColour = r => r.person ? RIDER_COLOURS[r.colour] : BOT_COLOURS[r.bot]
 
 // ---- the cup: opening and pick ----
 function showOpening() {
-  deadline = now() + Math.max(0, cup.left - 30) / 1; // the opening takes the time in front of the first pick
+  openingEnds = now() + Math.max(0, cup.left - 30); // the opening takes the time in front of the first pick
+  deadline = now() + cup.left;
   show('opening', h('h2', { textContent: T.cupTitle }), h('div', { className: 'courses', id: 'programme' }, ...cup.courses.map(k => courseCard(k, 'mini'))),
     h('ul', { className: 'lines' }, ...T.opening.map(text => h('li', { textContent: text }))), h('p', { className: 'hint' }, h('b', { textContent: `${T.modes[cup.mode][0]} · ${T.finalDouble}` })),
     button(T.toPick, 'main', () => { opened = true; showPick(); }, { id: 'topick' }));
@@ -218,7 +219,6 @@ function showOpening() {
 function showPick() {
   opened = true;
   if (!cup || cup.phase !== 'pick') return;
-  if (screen === 'opening' || screen !== 'pick') deadline = deadline && now() > deadline - 30 ? deadline : deadline;
   const me = cup.riders.find(r => r.id === cup.you), key = cup.courses[cup.race], course = COURSES[key], final = cup.race === cup.of - 1;
   const left = runsLeft({ races: cup.of }, me);
   if (choice.style && !canRide({ races: cup.of }, me, choice.style)) delete choice.style;
@@ -242,7 +242,7 @@ function showPick() {
   tick();
 }
 function tick() { // the pick's clock
-  if (screen === 'pick' && $('secs')) $('secs').textContent = T.secs(Math.max(0, Math.ceil((deadline - now()) * (session?.speed || 1))));
+  if (screen === 'pick' && $('secs')) $('secs').textContent = T.secs(Math.max(0, Math.ceil(deadline - now())));
 }
 
 // ---- countdown and race ----
@@ -403,9 +403,9 @@ function loop(ms) {
   if (solo()) net.frame(dt);
   if (screen === 'countdown' || screen === 'race') { if (session) raceFrame(t, dt); }
   else if (screen === 'photo') photoFrame(t);
-  else if (screen === 'result') { if (session?.cup && cup && t - session.shown > 6 / (session.speed || 1)) showTable(); }
+  else if (screen === 'result') { if (session?.cup && cup && t - session.shown > 6 / (session.speed || 1) ) showTable(); }
   else if (screen === 'podium') podiumFrame(t);
-  else if (screen === 'opening') { if (t >= deadline) { deadline = t + 30; showPick(); } }
+  else if (screen === 'opening') { if (t >= openingEnds) showPick(); }
   else if (screen === 'pick') tick();
 }
 

@@ -1,6 +1,6 @@
 // The first visit asks for a language and a name. English and Chinese phones share one race, each in its own language.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, errors } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, choose, pick, errors } from './lib.mjs';
 
 const text = p => p.evaluate(() => [...document.querySelectorAll('#panel, #pad, #place, #bubble, #banner, #friends .x')].filter(e => e.offsetParent).map(e => e.innerText).join('\n'));
 // English left on a Chinese screen, apart from names, race codes, "QR Code" and the language buttons
@@ -46,5 +46,34 @@ try {
   const r = await Promise.all([ming, ann, kit].map(p => onScreen(p, 'result', 150000))); assert.equal(new Set(r.map(s => s.result.join())).size, 1, 'same result');
   assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false); await fits(ming, 'result'); await shot(ming, 'zh-result');
   console.log('  Chinese and English phones: one race, same result, each in its own language');
+
+  // a cup in both languages, at the real speed: opening, pick, table and podium
+  await ming.click('#again'); const two = [ming, ann];
+  await kit.click('#back'); await Promise.all(two.map(p => onScreen(p, 'lobby'))); await until(ming, s => s.riders.length === 2, 'two riders');
+  const host = await ming.locator('#games').count() ? ming : ann; await choose(host, { game: 3 });
+  const check = async (name, extra = []) => {
+    await fits(ming, `${name} (Chinese)`); await fits(ann, `${name} (English)`); assert.deepEqual(await english(ming, 'Ann', ...extra), [], name); assert.equal(await chinese(ann), false, name);
+    await shot(ming, `zh-${name}`); await shot(ann, `en-${name}-landscape`);
+  };
+  await check('cup-lobby');
+  await (await readyAll(two)).click('#start');
+  await Promise.all(two.map(p => onScreen(p, 'opening'))); await check('opening');
+  for (const p of two) await p.click('#topick');
+  for (let race = 0; race < 3; race++) {
+    await Promise.all(two.map(p => onScreen(p, 'pick', 60000)));
+    if (race < 2) await check(`pick-${race + 1}`);
+    await pick(ming); await pick(ann);
+    await Promise.all(two.map(p => onScreen(p, 'countdown'))); assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false);
+    if (!race) await check('cup-countdown');
+    await Promise.all(two.map(p => onScreen(p, 'race', 40000))); await drive(ming, 2); await drive(ann, 2);
+    await Promise.all(two.map(p => onScreen(p, 'result', 200000))); await check(`cup-result-${race + 1}`);
+    await Promise.all(two.map(p => onScreen(p, 'table', 30000))); await ming.waitForTimeout(2000); await check(`table-${race + 1}`);
+    for (const p of two) await p.click('#nextrace');
+  }
+  await Promise.all(two.map(p => onScreen(p, 'podium', 30000))); await ming.waitForTimeout(9000);
+  const labels = p => p.locator('#podiumtags').innerText();
+  assert.ok(!/[A-Za-z]{2,}/.test((await labels(ming)).replace(/Ann/g, '')), 'podium in Chinese'); assert.ok(!/[\u4e00-\u9fff]/.test((await labels(ann)).replace(/阿明/g, '')), 'podium in English'); await check('podium');
+  await Promise.all(two.map(p => onScreen(p, 'final', 30000))); await check('final');
+  console.log('  a cup in both languages: opening, pick, table, podium and final table');
   assert.deepEqual(errors, []);
 } finally { await b.close(); stop(); }

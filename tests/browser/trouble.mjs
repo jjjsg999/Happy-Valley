@@ -1,5 +1,7 @@
 // Things going wrong: one test for each.
 import assert from 'node:assert/strict';
+import { execSync } from 'node:child_process';
+import { build } from 'vite';
 import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, errors, sleep, URL_ } from './lib.mjs';
 
 const small = { width: 360, height: 640 }, pass = t => console.log('  ok:', t);
@@ -75,6 +77,33 @@ try {
   await off.context().setOffline(true);
   await off.click('#alone'); await off.click('#start'); await onScreen(off, 'race', 40000); await drive(off, 2);
   await until(off, s => s.me.s > 40, 'the solo race with no connection', 60000); pass('server unreachable: says so plainly, and Ride alone works with no connection');
+  // a page left open since version 1: the real version 1 page, built from the last version 1 commit, against this server
+  execSync('rm -rf test-results/v1 && mkdir -p test-results/v1 && git archive 966feb0 src | tar -x -C test-results/v1');
+  await build({ configFile: false, root: 'test-results/v1/src/client', logLevel: 'error', build: { outDir: '../../dist', emptyOutDir: true, assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 } });
+  const old = await phone(b, 'Old', small);
+  await old.route(u => !u.pathname.startsWith('/ws/'), route => { const path = new URL(route.request().url()).pathname; route.fulfill({ path: `test-results/v1/dist${path === '/' ? '/index.html' : path}` }); });
+  await old.reload(); await old.waitForSelector('#create'); await old.fill('#name', 'Old'); await old.click('#create');
+  await old.waitForFunction(() => document.querySelector('#riders')?.textContent.includes('Reload the page'), null, { timeout: 20000 });
+  assert.equal(await old.locator('#start, #ready').count(), 0); await shot(old, 'trouble-old-page'); pass('a version 1 page left open is told to reload');
+  // and from now on a page that the server calls old reloads itself, once
+  const stale = await phone(b, 'Stale', small); let loads = 0; stale.on('load', () => loads++);
+  await stale.routeWebSocket(/\/ws\//, ws => ws.onMessage(() => ws.send('{"k":"old"}'))); await stale.reload(); await stale.waitForSelector('#create'); loads = 0;
+  await stale.click('#create'); await stale.waitForFunction(() => sessionStorage.getItem('hv-reloaded') === '1'); await stale.waitForSelector('#create'); await sleep(1000); assert.equal(loads, 1, 'reloaded once');
+  await stale.click('#create'); await stale.waitForFunction(() => document.querySelector('#note').textContent.includes('reload'), null, { timeout: 20000 }); assert.equal(loads, 1, 'not again'); pass('an old page reloads itself once, then says so');
+
+  // no 3D at all, and 3D lost and not coming back
+  for (const [lang, words] of [['en', 'Safari or Chrome'], ['zh', 'Safari 或 Chrome']]) {
+    const context = await b.newContext({ viewport: small, hasTouch: true, isMobile: true });
+    await context.addInitScript(k => { localStorage.setItem('hv-lang', k); const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...a) { return /webgl/.test(type) ? null : get.call(this, type, ...a); }; }, lang);
+    const p = await context.newPage(); p.on('pageerror', e => errors.push(`no 3D: ${e}`)); await p.goto(URL_ + '/?test=1');
+    await p.waitForSelector('#no3d', { state: 'visible', timeout: 30000 }); assert.ok((await p.locator('#no3d').textContent()).includes(words), lang);
+    await shot(p, `trouble-no3d-${lang}`); await context.close();
+  }
+  pass('a browser that cannot start 3D is told so, in its language');
+  const lost = await phone(b, 'Jo', { ...small, expect: [/WebGL|THREE\./] });
+  await lost.evaluate(() => { window.__lose = document.querySelector('#cv').getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lose.loseContext(); });
+  await lost.waitForSelector('#no3d', { state: 'visible', timeout: 20000 }); await shot(lost, 'trouble-3d-lost');
+  await lost.evaluate(() => window.__lose.restoreContext()); await lost.waitForSelector('#no3d', { state: 'hidden', timeout: 20000 }); pass('3D lost: says so, and recovers if it comes back');
   assert.deepEqual(errors, []);
 } finally { await b.close(); stop(); }
 

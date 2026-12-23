@@ -54,3 +54,17 @@ export async function readyAll(pages) {
 }
 // Makes a rider do something sensible for the whole race, through the on-screen controls' keys.
 export async function drive(p, effort) { for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowDown'); for (let i = 0; i < effort; i++) await p.keyboard.press('ArrowUp'); }
+
+// The host's choices in the lobby: { game: 'single' | 3 | 5, course, mode }.
+export async function choose(p, { game, course, mode }) {
+  if (game) await p.click(`#games [data-v="${game}"]`);
+  if (course) await p.click(`#courses [data-v="${course}"]`);
+  if (mode) await p.click(`#modes [data-v="${mode}"]`);
+  await until(p, s => (!game || String(s.game) === String(game)) && (!course || s.lobbyCourse === course) && (!mode || s.lobbyMode === mode), 'the choice to be taken');
+}
+export async function pick(p, style, gate) {
+  await p.click(style ? `.horses [data-k="${style}"]` : '.horses button:not([disabled]) >> nth=0');
+  if (gate) await p.click(`#gates [data-v="${gate}"]`);
+  await p.click('#ride');
+}
+export const fast = (p, k) => p.evaluate(k => { window.__fast = k; }, k);

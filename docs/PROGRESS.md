@@ -11,7 +11,7 @@
 | M5 finish | Done | `npm run verify` passes all 10 checks (`VERIFY: ALL PASSED`); home, lobby, countdown, race (portrait and landscape) and result with four phones in one room compared with `docs/reference/`; screen sizes 320x568, 430x932, 667x375 and 932x430 reviewed; `docs/PLAYTEST.md` |
 | Traditional Chinese | Done | `tests/browser/language.mjs`: first visit, home switch, Chinese and English phones in one race. Unit tests catch missing or untranslated text and missing letters |
 | Version 2 rules, with Normal and Expert | Proven, not in the game yet | `RULES=../next node --test acceptance/rules2.test.mjs` passes; balance and network figures in `next/README.md` |
-| Version 2 N1 to N8 | Not started | See `docs/PLAN-2.md` |
+| Version 2 N1 rules, room, prediction | Done | `acceptance/rules2.test.mjs` 6/6 on `src/shared/`; network on Classic and Hill within limits (own horse 0.26 m at 60 to 90 ms, 0.72 m at 150 to 210 ms); unit test that a dropped person keeps horse and bonus |
 
 `npm run verify` runs every check. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 

@@ -177,7 +177,7 @@ export class Room {
     this.prev = null; this.gained = null; this.openPick(now);
   }
   openPick(now) {
-    this.phase = 'pick'; this.picks = {}; this.phaseEnd = now + (PICK_TIME + (this.cup.next ? 0 : OPENING_TIME)) / this.test.speed;
+    this.phase = 'pick'; this.picks = {}; this.phaseEnd = now + PICK_TIME + (this.cup.next ? 0 : OPENING_TIME);
     this.passHost(); this.lobby(); this.cupState();
   }
   pick(p, m, now) {
@@ -221,7 +221,7 @@ export class Room {
     const cup = this.cup;
     const riders = cup.riders.map(r => { const q = r.person && this.members.find(m => m.id === r.id);
       return { id: r.id, bot: r.person ? null : +r.id.slice(2), name: r.name ?? '', colour: r.colour ?? null, person: r.person, gone: !!r.gone, away: r.person && !this.here(q), points: r.points, wins: r.wins, ran: r.ran, places: r.places }; });
-    const shared = { k: 'cup', phase: this.phase, race: cup.next, of: cup.races, mode: cup.mode, courses: cup.courses, left: this.phaseEnd === null ? null : r3(Math.max(0, this.phaseEnd - this.now) * this.test.speed),
+    const shared = { k: 'cup', phase: this.phase, race: cup.next, of: cup.races, mode: cup.mode, courses: cup.courses, left: this.phaseEnd === null ? null : r3(Math.max(0, this.phaseEnd - this.now)),
       riders, picked: this.phase === 'pick' ? Object.keys(this.picks).map(Number) : [], order: standings(cup).map(r => r.id), prev: this.prev, gained: this.gained, tapped: [...this.nexts] };
     for (const q of this.members) if (q.cid && this.riderOf(q)) this.send(q.cid, { ...shared, you: q.id, mine: this.phase === 'pick' ? this.picks[q.id] ?? null : null });
   }
@@ -287,7 +287,7 @@ export class Room {
     const people = this.race.horses.filter(h => h.person).map(h => h.i);
     this.race = null;
     if (this.cup) {
-      this.phase = 'table'; this.nexts = new Set(); this.phaseEnd = now + (TABLE_TIME + (isPhoto(order, people) ? PHOTO_TIME : 0)) / this.test.speed;
+      this.phase = 'table'; this.nexts = new Set(); this.phaseEnd = now + TABLE_TIME + (isPhoto(order, people) ? PHOTO_TIME : 0);
       this.lobby(); this.watchEmpty(); this.cupState(); return;
     }
     this.phase = 'lobby';
