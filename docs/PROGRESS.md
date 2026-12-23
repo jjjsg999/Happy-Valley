@@ -15,7 +15,7 @@
 
 `npm run verify` runs the 15 checks listed in `docs/PLAN-2.md`. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
-Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.40 m at 60 to 90 ms one-way delay; own horse within 0.67 m at 150 to 210 ms; about 10.8 KB/s to each phone; at most 133 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
+Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
 
 ## Faults found in screenshots and fixed (version 2)
 - Pressing right moved the horse left.
@@ -63,7 +63,7 @@ Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse
 - No real network. Delay was simulated in Node; packet loss and Wi-Fi to mobile hand-over were not.
 - Published on Cloudflare since 23 December 2026, but no automated test runs against the live site. Free-plan usage is not measured.
 - Scanning the QR code with a camera, and the *Copy link* button against a real clipboard.
-- At 150 to 210 ms, rivals were about 1.2 m out at the 99th percentile. The plan sets no limit for that.
+- At 150 to 210 ms in version 1, rivals were about 1.2 m out at the 99th percentile. The plan sets no limit for that.
 
 ## Version 1: choices made
 - The first visit asks for a language and a name before anything else, also when arriving by a shared link. People who played before Chinese was added are asked once, with their name filled in.
