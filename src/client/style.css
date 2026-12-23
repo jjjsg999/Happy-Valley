@@ -138,6 +138,7 @@ body[data-screen=photo] #phototag{display:grid;justify-items:center;gap:2px;posi
 #phototag canvas{width:48px;height:48px}#phototag b{font:400 clamp(14px,4vw,22px) var(--big);background:var(--ink);border-radius:8px;padding:1px 8px}
 body[data-screen=replay] #photocard,body[data-screen=photo] #photocard{display:grid;justify-items:center;gap:4px;position:absolute;left:0;right:0;top:calc(12px + var(--safe-t));color:#fff;text-align:center;text-shadow:0 2px 4px var(--ink);padding:0 10px;pointer-events:none}
 body[data-screen=photo] #photocard{top:auto;bottom:calc(20px + var(--safe-b,0px))}
+@media (min-aspect-ratio:1/1){body[data-screen=photo] #photocard{grid-auto-flow:column;justify-content:center;align-items:center;gap:14px;bottom:calc(10px + var(--safe-b,0px))}#photomargin{font-size:24px}}
 #photoword{font-size:clamp(24px,6vw,44px);text-shadow:0 4px 0 var(--coral)}
 #photomargin{font:400 clamp(20px,6vw,34px) var(--big)}#photomargin:not(:empty){background:var(--ink);border-radius:12px;padding:2px 14px}
 #photoskip{font-size:14px}

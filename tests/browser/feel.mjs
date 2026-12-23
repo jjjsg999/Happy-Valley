@@ -46,30 +46,38 @@ try {
   await p.context().close();
 
   // close finishes for 1st, 2nd and 3rd, forced by a test server, seen on two phones
-  const a = await phone(b, 'Ann', { fast: 1 }), ben = await phone(b, 'Ben', { width: 844, height: 390 }), two = [a, ben];
+  const a = await phone(b, 'Ann', { fast: 1 }), ben = await phone(b, 'Ben', { width: 844, height: 390, fast: 1 }), two = [a, ben];
+  // every snapshot Ben's phone is sent, with when it arrived: the race clock against the wall clock
+  const snapshots = []; ben.on('websocket', ws => ws.on('framereceived', f => { if (String(f.payload).startsWith('{"k":"s"')) snapshots.push([Date.now(), JSON.parse(f.payload).t]); }));
   const code = await createRace(a, 'Ann'); await joinByCode(ben, 'Ben', code);
   const noWire = async (q, where) => assert.equal(await q.locator('#wire').evaluate(e => getComputedStyle(e).display), 'none', `a white line on ${where}`);
   for (const place of [1, 2, 3]) {
     if (place > 1) { await a.click('#again'); await Promise.all(two.map(q => onScreen(q, 'lobby'))); }
     await a.evaluate(c => window.__hv.send({ k: 'test', speed: 1, close: c }), place);
     await (await readyAll(two)).click('#start'); await Promise.all(two.map(q => onScreen(q, 'race', 40000))); await drive(a, 3); await drive(ben, 2); await noWire(a, 'the race');
-    // the race is never slowed: its clock keeps up with the wall clock over the finish
-    await until(a, s => s.me.s > 1100, 'the last 100 m', 150000); const from = { t: (await state(ben)).raceT, at: Date.now() };
-    await sleep(3000); const to = await state(ben); if (to.screen === 'race') assert.ok((to.raceT - from.t) / ((Date.now() - from.at) / 1000) > 0.85, `the race clock ran at ${((to.raceT - from.t) / ((Date.now() - from.at) / 1000)).toFixed(2)} of real time`);
-    const seen = await Promise.all(two.map(q => until(q, s => s.screen === 'replay' || s.screen === 'photo', 'the replay', 90000)));
-    assert.ok(seen.every(s => s.photo.place === place), `a photo for place ${place}: ${seen.map(s => s.photo.place)}`);
+    snapshots.length = 0;
+    // a picture takes seconds to take here, so each page's clock is stopped on the screen that is being looked at
+    const stopAt = (q, screens) => q.waitForFunction(k => { if (!k.includes(window.__hv.state().screen)) return false; window.__fast = 0; return true; }, screens, { polling: 50, timeout: 90000 });
+    const tap = q => q.evaluate(() => document.querySelector('#stage').click());
+    await Promise.all(two.map(q => stopAt(q, ['replay', 'photo'])));
+    const seen = await Promise.all(two.map(state));
+    assert.ok(seen.every(s => s.screen === 'replay' && s.photo.place === place), `a replay for place ${place}: ${seen.map(s => `${s.screen} ${s.photo?.place}`)}`);
     assert.deepEqual(seen[0].photo.pair, seen[1].photo.pair);
-    if (seen[0].screen === 'replay') { await noWire(a, 'the replay'); assert.equal(await a.locator('#photoword').textContent(), 'Replay'); await sleep(1500); if (place === 1) await shot(a, 'replay-portrait'); await a.locator('#stage').click({ position: { x: 30, y: 200 } }).catch(() => {}); }
-    await onScreen(a, 'photo', 30000); await a.waitForTimeout(1200);
+    await noWire(a, 'the replay'); assert.equal(await a.locator('#photoword').textContent(), 'Replay');
+    await fast(a, 1); await sleep(1200); await fast(a, 0); if (place === 1) await shot(a, 'replay-portrait');
+    await tap(a); await onScreen(a, 'photo'); await fast(a, 1); await sleep(900); await stopAt(a, ['photo']); // a tap skips the replay
     assert.equal(await a.locator('#tagword').textContent(), `Photo for ${['1st', '2nd', '3rd'][place - 1]}`); assert.match(await a.locator('#photomargin').textContent(), /by a (nose|short head|head)$/);
     assert.equal(await a.locator('#wire').evaluate(e => getComputedStyle(e).display), 'block', 'the white line is in the photo');
-    await fast(a, 0); await shot(a, `photo-${place}-portrait`); await fast(a, 1);
-    await a.locator('#stage').click({ position: { x: 30, y: 200 } }).catch(() => {}); await onScreen(a, 'result', 10000); await noWire(a, 'the result'); // a tap skips on
-    await onScreen(ben, 'photo', 40000); await ben.waitForTimeout(900); await shot(ben, `photo-${place}-landscape`);
+    await shot(a, `photo-${place}-portrait`); await fast(a, 1);
+    await fast(a, 1); await tap(a); await onScreen(a, 'result', 10000); await noWire(a, 'the result'); // another tap skips to the result
+    await fast(ben, 1); await stopAt(ben, ['photo']); await fast(ben, 1); await sleep(900); await fast(ben, 0); await shot(ben, `photo-${place}-landscape`); await fast(ben, 1);
     const ends = await Promise.all(two.map(q => onScreen(q, 'result', 40000)));
+    // the race is never slowed: over the last thirty seconds of the race, finish included, its clock kept up with the wall clock
+    const last = snapshots.at(-1), from = snapshots.find(q => q[1] >= last[1] - 30), rate = (last[1] - from[1]) / ((last[0] - from[0]) / 1000);
+    assert.ok(rate > 0.9 && rate < 1.1, `the race clock ran at ${rate.toFixed(2)} of real time over the finish`);
     assert.equal(ends[0].result.join(), ends[1].result.join(), 'same order on both'); const [first, second] = seen[0].photo.pair;
     assert.deepEqual([ends[0].result.indexOf(first), ends[0].result.indexOf(second)], [place - 1, place], 'the photo agrees with the result');
-    console.log(`  photo for place ${place}: replay, line, margin, same order on two phones, a tap skips`);
+    console.log(`  photo for place ${place}: replay, line, margin, same order on two phones, a tap skips, clock at ${rate.toFixed(2)} of real time`);
   }
   assert.deepEqual(errors, []);
 } finally { await b.close(); stop(); }

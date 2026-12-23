@@ -354,7 +354,7 @@ function drawPhoto() {
   $('tagword').textContent = T.photoFor[p.shot.place - 1]; view.crest($('crest'));
   // the crest and the words stay clear of the horses: beside the line, at the top, or lower down if a horse ahead is up there
   const low = out.list.some(o => o.d < -0.5);
-  tag.style.left = `${box.x + 8}px`; tag.style.top = low ? `${box.y + box.h - tag.offsetHeight - 8}px` : `${box.y + 8}px`;
+  tag.style.left = `${box.x + 8}px`; tag.style.top = low ? `${box.y + box.h - tag.offsetHeight - 8}px` : `${box.y + box.h * 0.16}px`; // under the board
   $('photoword').textContent = ''; $('photomargin').textContent = T.by(horseName(session.roster[winner], winner), T.margins[p.shot.margin]); $('photoskip').textContent = T.skip;
 }
 function endPhoto() { if (screen === 'photo') showResult(); }

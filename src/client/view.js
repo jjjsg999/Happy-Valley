@@ -128,7 +128,7 @@ export class View {
   photo(shot) {
     if (this.dead) return null;
     this.shot = shot; const r = this.r, w = this.w, h = this.h, fr = 14, tall = h > w;
-    const box = tall ? { x: fr, y: Math.max(fr, Math.round((h - w * 0.86) / 2)), w: w - 2 * fr, h: Math.round(Math.min(h - 2 * fr, w * 0.86)) } : { x: fr, y: fr, w: w - 2 * fr, h: h - 2 * fr };
+    const box = tall ? { x: fr, y: Math.max(fr, Math.round((h - w * 0.86) / 2)), w: w - 2 * fr, h: Math.round(Math.min(h - 2 * fr, w * 0.86)) } : { x: fr, y: fr, w: w - 2 * fr, h: h - 2 * fr - 52 }; // the words go underneath, clear of the horses
     r.info.reset(); r.setClearColor('#3a5f9c'); r.setScissorTest(false); r.setViewport(0, 0, w, h); r.clear();
     r.setViewport(box.x, h - box.y - box.h, box.w, box.h); r.setScissor(box.x, h - box.y - box.h, box.w, box.h); r.setScissorTest(true);
     const out = this.world.photo(box, { ...shot, metres: tall ? 6.6 : 9.4 });
