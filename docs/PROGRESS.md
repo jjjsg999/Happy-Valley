@@ -8,11 +8,19 @@
 | M2 room and messages | Done | 16 unit tests for the lobby and "When things go wrong" rules |
 | M3 shared race | Done | `tests/browser/four.mjs`: four phones, same finishing order, race again with the same code. `tests/network.mjs`: within limits |
 | M4 trouble | Done | `tests/browser/trouble.mjs`: one test each for drop and return, reload, app switch, host change, late arrival, fifth person, unreachable server, bad input, leaving |
-| M5 finish | In progress | Full `npm run verify` still to be recorded; every screen reviewed at 320x568, 430x932, 667x375 and 932x430; `docs/PLAYTEST.md` |
+| M5 finish | Done | `npm run verify` passes all 10 checks (`VERIFY: ALL PASSED`); home, lobby, countdown, race (portrait and landscape) and result with four phones in one room compared with `docs/reference/`; screen sizes 320x568, 430x932, 667x375 and 932x430 reviewed; `docs/PLAYTEST.md` |
 
 `npm run verify` runs every check. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
-Measured in the last run: own horse 99% within 0.25 m and rivals within 0.40 m at 60 to 90 ms one-way delay; own horse within 0.68 m at 150 to 210 ms; at most 106 draw calls and 0.83 million triangles on the home straight.
+Measured in the last run: own horse 99% within 0.26 m and rivals within 0.45 m at 60 to 90 ms one-way delay; own horse within 0.65 m at 150 to 210 ms; at most 106 draw calls and 0.83 million triangles on the home straight.
+
+## Faults found in screenshots and fixed
+- The *Join* code row showed before *Join a race* was tapped.
+- Friends' name tags were deleted on the countdown screen.
+- A stray "false" printed in the lobby, and riders who came by link could not give a name.
+- *Start* was below the fold in the lobby of a phone on its side.
+- Two button labels wrapped at 320 px.
+- Name tags hid each other or sat under the speech bubble.
 
 ## Not tested
 - **No real phone, no iPhone Safari, no Android Chrome.** All browser tests used headless desktop Chromium with phone-sized windows and emulated touch.
@@ -20,7 +28,7 @@ Measured in the last run: own horse 99% within 0.25 m and rivals within 0.40 m a
 - No real network. Delay was simulated in Node; packet loss and Wi-Fi to mobile hand-over were not.
 - Not deployed to Cloudflare: only `wrangler dev` and `wrangler deploy --dry-run`. Free-plan usage is not measured.
 - Scanning the QR code with a camera, and the *Copy link* button against a real clipboard.
-- At 150 to 210 ms, rivals were about 1.25 m out at the 99th percentile. The plan sets no limit for that.
+- At 150 to 210 ms, rivals were about 1.2 m out at the 99th percentile. The plan sets no limit for that.
 
 ## Choices made while building
 - The server drops a racing phone after 1.6 s of silence; a hidden or closed page is handed to the AI at once. A waiting or lobby phone is removed after 45 s, so a host can switch apps to send the link.
