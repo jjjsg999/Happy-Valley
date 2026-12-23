@@ -29,11 +29,13 @@ export class View {
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.info.autoReset = false;
     this.cam = new THREE.PerspectiveCamera(52, 1, 0.1, 2200);
     this.dots = Array.from({ length: 10 }, () => $('radar').appendChild(el('i'))); this.tags = []; this.rows = []; this.riders = [];
-    // lettering is drawn into the scene's textures, so draw it again once the fonts have arrived
-    Promise.all(['40px "Titan One"', '800 40px Nunito'].map(f => document.fonts.load(f)).concat(document.fonts.load('40px "Happy Valley TC"', '跑馬地沙田盃決賽衝刺'))).then(() => this.rebuild(), () => {});
+    // lettering is drawn into the scene's textures, so the first course is built once the letters are here, or after two seconds without them. The menu itself does not wait.
+    const letters = Promise.all(['40px "Titan One"', '800 40px Nunito'].map(f => document.fonts.load(f)).concat(document.fonts.load('40px "Happy Valley TC"', '跑馬地沙田盃決賽衝刺')));
+    const ready = () => { if (this.lettered) return; this.lettered = true; if (this.wanted) this.hero(...this.wanted); }; setTimeout(ready, 2000); letters.then(() => { const late = this.lettered; ready(); if (late) this.rebuild(); }, ready);
     new ResizeObserver(() => this.size()).observe($('stage')); new ResizeObserver(() => { this.redraw(); }).observe($('panel')); this.size();
   }
   setCourse(key, { time = usualTime(key), final = false } = {}) { // one world at a time
+    this.wanted = null;
     if (this.dead || (this.key === key && this.time === time && this.final === final)) return;
     this.endPodium(); this.past?.dispose(); this.past = this.world; this.still = null; // the old picture's course is gone: a resize must not bring it back
     this.key = key; this.time = time; this.final = final; this.course = COURSES[key]; this.world = new World(this.r, this.course, { time, final, words: { sprint: T.signSprint } }); // the old world is let go once the new one is ready: they share most of their shaders
@@ -100,6 +102,7 @@ export class View {
   }
   // ---- behind the menus: the field in slow motion, framed in the part of the screen that the panel leaves free. order: horse numbers, the leader first. ----
   hero(course, order, { time, final = false } = {}) {
+    this.wanted = [course, order, { time, final }]; if (!this.lettered) return;
     this.setCourse(course, { time, final }); if (this.dead) return; this.endPodium(); this.shot = null; this.lighten();
     this.still = { course, time, order: [...order, ...[4, 3, 2, 7, 0, 1, 8, 5, 6, 9].filter(i => !order.includes(i))], final }; this.heroFor = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : LINGER; this.heroSlow = 0; this.drawHero(0); this.prepare();
   }

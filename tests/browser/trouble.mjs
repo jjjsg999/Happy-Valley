@@ -36,12 +36,13 @@ try {
   assert.equal((await state(ben)).riders.length, 1); pass('malformed, oversized and too frequent messages are ignored');
 
   // drop and return in mid-race, and a late arrival
+  const late = await phone(b, 'Hal', small); // opened before the race: on a slow machine a race can be over before a page has loaded
   const gus = await phone(b, 'Gus', small); await joinByCode(gus, 'Gus', code);
   await readyAll([ben, gus]); await ben.click('#start');
   await Promise.all([ben, gus].map(p => onScreen(p, 'race', 40000))); await drive(ben, 2); await drive(gus, 2);
   const before = await until(gus, s => s.me.s > 60, 'the race under way', 60000);
 
-  const late = await phone(b, 'Hal', small); await joinByCode(late, 'Hal', code);
+  await joinByCode(late, 'Hal', code);
   assert.equal(await late.locator('#running').count(), 1); assert.equal((await state(late)).screen, 'lobby'); assert.equal(await late.locator('#start, #ready').count(), 0);
   await shot(late, 'trouble-late'); pass('a late arrival waits and sees that a race is running');
 
