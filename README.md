@@ -2,7 +2,7 @@
 
 A horse racing game for 1 to 4 phones. Everyone opens the same link, picks a horse, and rides in one shared race of ten horses, each seen from right behind their own horse on their own phone.
 
-**Status:** version 1 is built . It has not yet been tried on a real phone or put online. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
+**Status:** version 1 is built and passes its automated checks. It has not yet been tried on a real phone or put online. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
 
 ## Run it
 
