@@ -13,7 +13,9 @@ export class Net {
     clearTimeout(this.retry); let ws;
     try { ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/${this.code}`); } catch { return this.failed(); }
     this.ws = ws; this.since ||= secs();
-    clearTimeout(this.watch); this.watch = setTimeout(() => this.failed(), 5000); // no answer at all
+    clearTimeout(this.watch);
+    // No answer at all. A slow phone can be busy building the 3D picture for seconds, so a first join is given longer. (A refused line closes by itself, at once.)
+    this.watch = setTimeout(() => { this.watch = setTimeout(() => this.failed(), this.joined ? 0 : 15000); }, 5000);
     ws.onopen = () => { if (ws !== this.ws) return; this.join(this.create && !this.joined); this.pace(this.every); };
     ws.onmessage = e => {
       if (ws !== this.ws) return; let m; try { m = JSON.parse(e.data); } catch { return; }

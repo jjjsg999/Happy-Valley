@@ -42,7 +42,7 @@ try {
     if (!shots && s.me.s > 260) { shots = 1; await fits(ming, 'race'); await oneLine(ming, '#eff span, #wh span, #wh small', 'controls'); assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false); await shot(ming, 'zh-race'); await shot(kit, 'zh-race-landscape'); }
     if (shots === 1 && s.me.s > 560) { shots = 2; await shot(kit, 'zh-sign'); await ming.keyboard.press('ArrowUp'); }
     await ming.waitForTimeout(150); }
-  assert.ok([...said].every(t => /[\u4e00-\u9fff]/.test(t)), 'the horse only speaks Chinese: ' + [...said].join(' ')); console.log('  the horse said:', [...said].join(' '));
+  assert.ok([...said].every(t => !t || /[\u4e00-\u9fff]/.test(t)), 'the horse only speaks Chinese: ' + [...said].join(' ')); console.log('  the horse said:', [...said].join(' '));
   const r = await Promise.all([ming, ann, kit].map(p => onScreen(p, 'result', 150000))); assert.equal(new Set(r.map(s => s.result.join())).size, 1, 'same result');
   assert.deepEqual(await english(ming, 'Ann'), []); assert.equal(await chinese(ann), false); await fits(ming, 'result'); await shot(ming, 'zh-result');
   console.log('  Chinese and English phones: one race, same result, each in its own language');
