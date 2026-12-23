@@ -8,7 +8,7 @@ import { T } from './text.js';
 
 export const RIDER_COLOURS = ['#e2483d', '#2f7fe0', '#1f9e78', '#c2458a'];
 export const BOT_COLOURS = ['#6a4bd1', '#d9822b', '#5c6b73', '#8a5a3c', '#b9a21a', '#2b1f3f', '#0f8b9d', '#7a8f2a', '#9a3b6a'];
-const BLOCK = [1.8, 1.2, 0.8], PLACE_S = [0, -2.4, 2.4]; // podium: heights of 1st, 2nd, 3rd, and where each stands
+const BLOCK = [1.8, 1.2, 0.8], PLACE_S = [0, -2.4, 2.4], PX = 5; // on the course, in front of the hedge. PX: metres out from the rail // podium: heights of 1st, 2nd, 3rd, and where each stands
 export const RISE = [5.2, 2.8, 0.4], PODIUM_TIME = 12;
 const SCREEN_FROM = 400, SCREEN_EVERY = 0.125; // the big screen is drawn over the last 400 m, about 8 times a second
 const $ = id => document.getElementById(id), el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
@@ -23,7 +23,7 @@ export class View {
     } catch { this.dead = true; onBroken(true); return; }
     let lost = 0;
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.dead = true; lost = setTimeout(() => onBroken(true), 4000); });
-    cv.addEventListener('webglcontextrestored', () => { clearTimeout(lost); this.dead = false; const key = this.key; this.world?.dispose(); this.world = null; this.key = null; this.setCourse(key || 'valley1200', this.final); this.size(); onBroken(false); });
+    cv.addEventListener('webglcontextrestored', () => { clearTimeout(lost); this.dead = false; const { key, still } = this; this.world?.dispose(); this.world = null; this.key = null; this.setCourse(key || 'valley1200', this.final); this.still = still; this.size(); onBroken(false); });
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.info.autoReset = false;
     this.cam = new THREE.PerspectiveCamera(52, 1, 0.1, 2200);
     this.dots = Array.from({ length: 10 }, () => $('radar').appendChild(el('i'))); this.tags = []; this.rows = []; this.riders = [];
@@ -34,10 +34,10 @@ export class View {
   }
   setCourse(key, final = false) { // one world at a time
     if (this.dead || (this.key === key && this.final === final)) return;
-    this.endPodium(); this.world?.dispose();
+    this.endPodium(); this.world?.dispose(); this.still = null; // the old picture's course is gone: a resize must not bring it back
     this.key = key; this.final = final; this.course = COURSES[key]; this.world = new World(this.r, this.course, { final, words: { sprint: T.signSprint } });
   }
-  rebuild() { if (this.dead || this.pod) return; const { key, final } = this; this.key = null; this.setCourse(key, final); if (this.still) this.drawStill(this.still.course, this.still.race, this.still.me, this.still.final); }
+  rebuild() { if (this.dead || this.pod) return; const { key, final, still } = this; this.key = null; this.setCourse(key, final); if (still) this.drawStill(still.course, still.race, still.me, still.final); }
   relabel() { $('cv').setAttribute('aria-label', T.canvas); this.world?.setWords({ sprint: T.signSprint }); }
   size() {
     if (this.dead) return;
@@ -144,19 +144,19 @@ export class View {
     if (this.dead) return;
     this.endPodium(); this.still = null; this.shot = null;
     const w = this.world, c = this.course, s = c.len - 14, g = new THREE.Group(), angle = Math.atan2(at(s, 1).x - at(s, 0).x, at(s, 1).z - at(s, 0).z);
-    w.horses.forEach(h => { h.root.visible = false; });
+    w.horses.forEach(h => { h.root.visible = false; }); w.screen.visible = false; // nothing is drawn on the big screen here
     const mat = (colour, extra = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: 0.6, ...extra });
     const hm = mat('#ffffff', { vertexColors: true, roughness: 0.5 });
     const numeral = n => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); x.fillStyle = '#fff8ec'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#2b1f3f'; x.font = '400 96px "Titan One", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 64, 70); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return mat('#ffffff', { map: t }); };
     const horses = riders.map((r, k) => {
-      const block = new THREE.Mesh(new THREE.BoxGeometry(2.2, BLOCK[k], 3.4), mat(['#ffc93c', '#d5dbe3', '#d39a6a'][k])); block.position.copy(at(s + PLACE_S[k], -11, BLOCK[k] / 2)); block.rotation.y = angle; block.castShadow = block.receiveShadow = true; g.add(block);
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), numeral(k + 1)); face.position.copy(at(s + PLACE_S[k], -11 + 1.72, BLOCK[k] / 2)); face.rotation.y = angle; g.add(face);
+      const block = new THREE.Mesh(new THREE.BoxGeometry(2.2, BLOCK[k], 3.4), mat(['#ffc93c', '#d5dbe3', '#d39a6a'][k])); block.position.copy(at(s + PLACE_S[k], PX, BLOCK[k] / 2)); block.rotation.y = angle; block.castShadow = block.receiveShadow = true; g.add(block);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), numeral(k + 1)); face.position.copy(at(s + PLACE_S[k], PX + 1.72, BLOCK[k] / 2)); face.rotation.y = angle; g.add(face);
       const horse = new Horse('arcade', [1, 8, 4][k], hm, [r.colour, '#ffffff']); g.add(horse.root); return horse;
     });
     const n = 220, confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.16, 0.24), mat('#ffffff', { side: THREE.DoubleSide }), n), tints = ['#e2483d', '#2f7fe0', '#ffd23f', '#1f9e78', '#ef6fae', '#ff8a2a'];
     for (let i = 0; i < n; i++) confetti.setColorAt(i, new THREE.Color(tints[i % 6]));
     confetti.frustumCulled = false; confetti.visible = false; g.add(confetti); w.scene.add(g);
-    this.pod = { g, horses, confetti, s, angle, t: 0, bits: Array.from({ length: n }, () => ({ ds: Math.random() * 9 - 4.5, x: -12.5 + Math.random() * 4, y: Math.random() * 9, v: 1 + Math.random() * 1.3 })) };
+    this.pod = { g, horses, confetti, s, angle, t: 0, bits: Array.from({ length: n }, () => ({ ds: Math.random() * 9 - 4.5, x: PX - 1.5 + Math.random() * 4, y: Math.random() * 9, v: 1 + Math.random() * 1.3 })) };
     this.drawPodium(0);
   }
   drawPodium(t) { // t: seconds since the podium began. Returns where to write each name.
@@ -164,20 +164,20 @@ export class View {
     const c = this.course, cam = this.cam, o = this.o ||= new THREE.Object3D(), dt = Math.max(0, t - p.t); p.t = t;
     this.r.info.reset(); cam.aspect = this.w / this.h; const tall = cam.aspect < 1; cam.fov = tall ? 62 : 42;
     const dist = Math.max(12.5, 4.6 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect));
-    at(p.s, -11 + dist, tall ? 5 : 4.2, cam.position); cam.lookAt(at(p.s, -11, tall ? 0.4 : 1.3)); cam.updateProjectionMatrix();
+    at(p.s, PX + dist, tall ? 5 : 4.2, cam.position); cam.lookAt(at(p.s, PX, tall ? 0.4 : 1.3)); cam.updateProjectionMatrix();
     const spots = p.horses.map((h, k) => {
       const u = Math.max(0, Math.min(1, (t - RISE[k]) / 1.8)), walking = u > 0 && u < 1, y = BLOCK[k] * Math.min(1, u * 1.6);
       h.pose({ s: p.s, x: 0, ph: walking ? t * 1.6 : 0.3, v: walking ? 6 : 0.6, vx: 0, effort: 0, done: 0, burst: 0 }, dt || 0.016);
-      at(p.s + PLACE_S[k], -11 - 7 * (1 - u), y, h.root.position); h.root.rotation.set(0, p.angle + 0.5, 0); h.root.visible = u > 0;
-      const q = this.project(at(p.s + PLACE_S[k], -11, BLOCK[k] + 2.75)); return { ...q, up: u };
+      at(p.s + PLACE_S[k] - 9 * (1 - u), PX, y, h.root.position); h.root.rotation.set(0, p.angle + 0.5, 0); h.root.visible = u > 0;
+      const q = this.project(at(p.s + PLACE_S[k], PX, BLOCK[k] + 2.75)); return { ...q, up: u };
     });
     p.confetti.visible = t > RISE[0] + 1.8;
     if (p.confetti.visible) { p.bits.forEach((b, i) => { const fall = (t - RISE[0] - 1.8) * b.v, y = ((b.y - fall) % 9 + 9) % 9; o.position.copy(at(p.s + b.ds + Math.sin(t * 2 + i) * 0.2, b.x, y)); o.rotation.set(t * 3 + i, t * 2 + i * 0.7, i); o.scale.setScalar(1); o.updateMatrix(); p.confetti.setMatrixAt(i, o.matrix); }); p.confetti.instanceMatrix.needsUpdate = true; }
-    this.world.focus(at(p.s, -10, 0), 14); this.world.cheer(t, t > RISE[0] + 1.8 ? 1 : 0.3); this.paint();
+    this.world.focus(at(p.s, PX + 1, 0), 14); this.world.cheer(t, t > RISE[0] + 1.8 ? 1 : 0.3); this.paint();
     return spots;
   }
   endPodium() {
-    const p = this.pod; if (!p) return; this.pod = null; this.world.scene.remove(p.g);
+    const p = this.pod; if (!p) return; this.pod = null; this.world.scene.remove(p.g); this.world.screen.visible = true;
     p.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { m.map?.dispose(); m.dispose(); }); }); p.confetti.dispose();
   }
 }

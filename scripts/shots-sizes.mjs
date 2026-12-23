@@ -1,7 +1,7 @@
 // Screenshots of every screen on small and large phones, for review by eye: node scripts/shots-sizes.mjs
 import { server, browser, phone, onScreen, shot, until, drive, createRace, fast, pick, toPick, errors } from '../tests/browser/lib.mjs';
 const stop = await server(), b = await browser();
-await Promise.all([['small', 320, 568], ['large', 430, 932], ['small-side', 667, 375], ['large-side', 932, 430]].map(async ([tag, width, height]) => {
+await Promise.all([['small', 320, 568], ['large', 390, 844], ['small-side', 844, 390], ['large-side', 932, 430]].map(async ([tag, width, height]) => {
   const p = await phone(b, tag, { width, height });
   await shot(p, `${tag}-1home`);
   await createRace(p, 'Wilhelmina W'); await shot(p, `${tag}-2lobby`); await p.click('#back'); await onScreen(p, 'home');

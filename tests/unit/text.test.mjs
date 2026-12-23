@@ -16,7 +16,7 @@ test('no simplified or Cantonese-only characters', () => { for (const c of '马�
 // Everything a language can say, with the numbers the glossary uses in its examples.
 function said(t) {
   const out = [], walk = v => { if (typeof v === 'string') out.push(v); else if (typeof v === 'function') { for (const args of [[2, 3], [3], [62], [1], [-1]]) { try { walk(v(...args)); } catch {} } for (const g of Object.values(t.gates)) { try { walk(v(g)); } catch {} } } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-  walk(t); return out.join('\n').replaceAll('’', "'");
+  walk(t); return out.join('\n').replaceAll('’', "'").replaceAll('\u00a0', ' ');
 }
 test('every line in docs/GLOSSARY.md is in the game, in both languages', () => {
   const md = readFileSync(new URL('../../docs/GLOSSARY.md', import.meta.url), 'utf8').split('Version 2 (suggested')[1], all = { en: said(TEXT.en), zh: said(TEXT.zh) };

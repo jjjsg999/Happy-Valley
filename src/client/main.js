@@ -493,6 +493,7 @@ if (testing) window.__hv = { // read-only game state for the browser tests, plus
   restore: () => { if (net) { net.held = false; net.since = 0; session?.resync?.(); net.open(); } },
   send: m => net?.send(m), // only a test server listens to {k: 'test'}
   renderPeak,
+  arch: () => ({ course: view.world?.course?.key ?? view.key, final: !!view.world?.final }), // what the 3D world is built as
   peak: () => { const p = view.peak; view.peak = { calls: 0, triangles: 0 }; return p; }, // the dearest frame since last asked
   // Draws the podium on its own, to count what it costs.
   podium: (course, t = PODIUM_TIME) => { show('budget'); view.setCourse(course, true); view.size(); view.startPodium(BOT_COLOURS.slice(0, 3).map(colour => ({ colour }))); view.drawPodium(t * 0.5); view.drawPodium(t); return view.info; },

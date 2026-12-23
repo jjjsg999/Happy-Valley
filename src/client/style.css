@@ -76,9 +76,11 @@ body.menu #pad,body.menu #bubble,body.menu #place,body.menu #radar,body.menu #fr
   #panel.lobby{max-width:860px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-auto-flow:row dense;align-content:start;column-gap:14px}
   #panel.lobby>.share,#panel.lobby>#namebox,#panel.lobby>h2,#panel.lobby>b,#panel.lobby>#back{grid-column:1}
   #panel.lobby>#riders,#panel.lobby>#actions{grid-column:2}
-  #panel.lobby #choices .course{display:none}
+  #panel.lobby #choices .course{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:2px 6px}#panel.lobby #choices .course b{font-size:14px}#panel.lobby #choices .course span{font-size:11px;line-height:1.2}
   #panel.lobby>.share{grid-row:span 2;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px}
   #panel.lobby .styles button{padding:6px}
+  /* riding alone there is nothing for a second column */
+  #panel.lobby:not(:has(>.share)){max-width:600px;grid-template-columns:minmax(0,1fr)}#panel.lobby:not(:has(>.share))>#actions,#panel.lobby:not(:has(>.share))>*{grid-column:1}
 }
 /* the narrowest phones: keep button labels on one line */
 @media (max-width:380px){.row>.btn,.row>.main{white-space:nowrap;padding-inline:6px}.row>.btn{font-size:14px}.row>.main{font-size:18px}}
@@ -159,7 +161,7 @@ body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:cent
 /* short screens */
 @media (min-aspect-ratio:1/1){#snd{bottom:auto;top:calc(152px + var(--safe-t))}}
 @media (max-height:480px){#radar{top:calc(100px + var(--safe-t));height:80px}#place b{font-size:34px}
-  #panel.countdown .course,#panel.countdown #modeline{display:none}#panel.countdown #job{font-size:14px}ol.standings li{min-height:0}}
+  #panel.countdown{gap:5px}#panel.countdown>h2{font-size:20px}#panel.countdown .course{grid-template-columns:40px minmax(0,1fr);padding:0 6px;gap:6px}#panel.countdown .course div{display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline}#panel.countdown #modeline{font-size:12px}#panel.countdown #job{font-size:14px}ol.standings li{min-height:0}}
 @media (max-height:480px) and (min-width:640px){
   #panel.pick{max-width:900px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;column-gap:14px;align-content:start}
   #panel.pick>.top,#panel.pick>p:not(.hint),#panel.pick>.course,#panel.pick>.hint,#panel.pick>#job,#panel.pick>b,#panel.pick>#friendsleft,#panel.pick>#back{grid-column:1}

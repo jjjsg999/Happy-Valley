@@ -21,7 +21,7 @@ const en = {
   mood: { letGo: 'Let me go!', flying: 'Flying!', holdOn: 'Hold on…', boxed: 'Boxed in!', happy: 'Happy here' },
   // version 2
   metres: n => `${n} m`, dip: 'A dip', flatTrack: 'Flat', straight: 'Straight',
-  courses: { valley1200: ['Happy Valley 1200 m', 'Suits a Leader'], valley1650: ['Happy Valley 1650 m', 'Suits a Stalker'], shatin1600: ['Sha Tin 1600 m', 'Suits a Closer'], shatin1000: ['Sha Tin 1000 m straight', 'Suits anyone'] },
+  courses: { valley1200: ['Happy Valley 1200\u00a0m', 'Suits a Leader'], valley1650: ['Happy Valley 1650\u00a0m', 'Suits a Stalker'], shatin1600: ['Sha Tin 1600\u00a0m', 'Suits a Closer'], shatin1000: ['Sha Tin 1000\u00a0m straight', 'Suits anyone'] },
   places2: { valley: 'Happy Valley', shatin: 'Sha Tin' }, credit: 'Course shapes © OpenStreetMap contributors',
   modes: { normal: ['Normal', 'For everyone. Your horse helps you.'], expert: ['Expert', 'Real gate odds. Every mistake costs.'] },
   games: { single: 'Single race', 3: 'Cup of 3', 5: 'Cup of 5' }, gameLabel: 'Race or cup', courseLabel: 'Course', modeLabel: 'Mode', orders: { fixed: 'Fixed order', random: 'Random order' }, orderLabel: 'Order of courses',
@@ -72,7 +72,7 @@ const zh = {
   mood: { letGo: '讓我衝！', flying: '飛起來了！', holdOn: '撐住……', boxed: '被困住了！', happy: '這位置真舒服' },
   // version 2
   metres: n => `${n} 米`, dip: '有落坡', flatTrack: '平路', straight: '直路',
-  courses: { valley1200: ['跑馬地 1200 米', '適合領放'], valley1650: ['跑馬地 1650 米', '適合跟前'], shatin1600: ['沙田 1600 米', '適合後上'], shatin1000: ['沙田 1000 米直路', '任何跑法皆宜'] },
+  courses: { valley1200: ['跑馬地 1200\u00a0米', '適合領放'], valley1650: ['跑馬地 1650\u00a0米', '適合跟前'], shatin1600: ['沙田 1600\u00a0米', '適合後上'], shatin1000: ['沙田 1000\u00a0米直路', '任何跑法皆宜'] },
   places2: { valley: '跑馬地', shatin: '沙田' }, credit: '賽道形狀 © OpenStreetMap 貢獻者',
   modes: { normal: ['普通', '適合所有人，馬匹會給你提示'], expert: ['專家', '檔位優劣如真實賽事，失誤代價更大'] },
   games: { single: '單場賽事', 3: '三場盃賽', 5: '五場盃賽' }, gameLabel: '單場或盃賽', courseLabel: '賽道', modeLabel: '模式', orders: { fixed: '固定賽程', random: '隨機賽程' }, orderLabel: '賽道次序',
