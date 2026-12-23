@@ -32,9 +32,12 @@ export function race(course, mode, people, seed, tweak) {
   const o = run(R, R => { tweak?.(R, mine); rides.forEach(f => f(R)); });
   return { order: o, mine, place: mine.map(h => o.indexOf(h) + 1) };
 }
-export function allAI(course, N, mode = 'expert') { // Expert's even field is the fair test of gates and styles
+// The same course with Normal's gates, raced by Expert's even field: shows whether Normal really evens the gates out.
+export const evened = c => ({ ...c, gate: { normal: c.gate.normal, expert: c.gate.normal } });
+export const sides = g => [(g[0] + g[1] + g[2]) / 3, (g[3] + g[4] + g[5] + g[6]) / 4, (g[7] + g[8] + g[9]) / 3]; // inside, middle, outside
+export function allAI(course, N, mode = 'expert', from = 0) { // Expert's even field is the fair test of gates and styles
   const gate = Array(10).fill(0), place = Array(10).fill(0), style = { leader: 0, stalker: 0, closer: 0 }; let time = 0, spread = 0, photo = 0;
-  for (let k = 1; k <= N; k++) { const { order: o } = race(course, mode, [], k * 9973); gate[o[0].i]++; style[o[0].style]++; o.forEach((h, q) => { place[h.i] += q + 1; }); time += o[0].done; spread += o[9].done - o[0].done; photo += o[1].done - o[0].done < 0.05; }
+  for (let k = 1; k <= N; k++) { const { order: o } = race(course, mode, [], (k + from) * 9973); gate[o[0].i]++; style[o[0].style]++; o.forEach((h, q) => { place[h.i] += q + 1; }); time += o[0].done; spread += o[9].done - o[0].done; photo += o[1].done - o[0].done < 0.05; }
   return { gate: gate.map(w => 100 * w / N), place: place.map(p => p / N), style: Object.fromEntries(KEYS.map(k => [k, 100 * style[k] / N / MIX[k]])), time: time / N, spread: spread / N, photo: 100 * photo / N };
 }
 export function onePerson(course, style, plan, N, mode, heart) { // heart: force this much Heart at the sprint point
@@ -54,8 +57,8 @@ const row = (o, d = 0) => KEYS.map(k => `${k} ${o[k].toFixed(d)}`).join(', ');
 if (process.argv[1]?.endsWith('tune.mjs')) {
   const N = +process.argv[2] || 200, modes = process.argv[3] && process.argv[3] !== 'both' ? [process.argv[3]] : ['normal', 'expert'];
   for (const key of (process.argv[4] || Object.keys(COURSES).join()).split(',')) {
-    const c = COURSES[key], a = allAI(c, N * 3);
-    console.log(`\n${key} ${c.len} m, ten AI horses: winner ${a.time.toFixed(1)} s, last ${a.spread.toFixed(1)} s later, first two within 0.05 s ${a.photo.toFixed(0)}%\n  wins by gate %  ${a.gate.map(x => x.toFixed(0)).join(' ')}\n  wins per horse %  ${row(a.style)}`);
+    const c = COURSES[key], a = allAI(c, N * 3), e = allAI(evened(c), N * 3);
+    console.log(`\n${key} ${c.len} m, ten AI horses: winner ${a.time.toFixed(1)} s, last ${a.spread.toFixed(1)} s later, first two within 0.05 s ${a.photo.toFixed(0)}%\n  wins by gate %, inside / middle / outside  Expert ${sides(a.gate).map(x => x.toFixed(0)).join(' / ')}, Normal's gates ${sides(e.gate).map(x => x.toFixed(0)).join(' / ')}\n  wins per horse %  ${row(a.style)}`);
     for (const mode of modes) {
       console.log(`  ${mode.toUpperCase()}`);
       for (const s of KEYS) { const f = p => { const r = onePerson(c, s, p, N, mode); return `${p} ${r.place.toFixed(1)} (${r.five.toFixed(0)}%)`; }, good = onePerson(c, s, 'careful', N, mode), full = onePerson(c, s, 'careful', N, mode, 100), none = onePerson(c, s, 'careful', N, mode, 0);

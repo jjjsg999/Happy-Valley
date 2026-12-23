@@ -17,9 +17,10 @@ npm run verify   # every check; needs Chromium for Playwright
 | [docs/SPEC.md](docs/SPEC.md) | What version 1 is, and what it is not |
 | [docs/PLAN.md](docs/PLAN.md) | Milestones and what must be proven |
 | [docs/GOAL.md](docs/GOAL.md) | The prompt that built version 1 |
-| [docs/SPEC-2.md](docs/SPEC-2.md), [docs/PLAN-2.md](docs/PLAN-2.md) | Version 2: feel, courses and the cup. Not built yet |
+| [docs/SPEC-2.md](docs/SPEC-2.md), [docs/PLAN-2.md](docs/PLAN-2.md) | Version 2: Hong Kong's courses, the cup, coaching and the photo finish. Not built yet |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What is done, next and later |
 | [docs/GOAL-2.md](docs/GOAL-2.md) | The prompt that builds version 2 |
-| [next/](next/) | Version 2's race and cup rules, tuned and tested |
+| [next/](next/) | Version 2's rules, coach, photo finish and scene, tuned and tested |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Chinese terms |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Where the design came from |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Putting it online so phones can open it |
@@ -27,3 +28,5 @@ npm run verify   # every check; needs Chromium for Playwright
 | [spike/](spike/) | Working proof that four phones can share one race |
 
 Try the prototype: `npx serve prototype` and open the address it prints.
+
+The shapes of the version 2 courses were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, available under the Open Database Licence. This is a personal project with no connection to any racing club.

@@ -10,36 +10,12 @@
 | M4 trouble | Done | `tests/browser/trouble.mjs`: one test each for drop and return, reload, app switch, host change, late arrival, fifth person, unreachable server, bad input, leaving |
 | M5 finish | Done | `npm run verify` passes all 10 checks (`VERIFY: ALL PASSED`); home, lobby, countdown, race (portrait and landscape) and result with four phones in one room compared with `docs/reference/`; screen sizes 320x568, 430x932, 667x375 and 932x430 reviewed; `docs/PLAYTEST.md` |
 | Traditional Chinese | Done | `tests/browser/language.mjs`: first visit, home switch, Chinese and English phones in one race. Unit tests catch missing or untranslated text and missing letters |
-| Version 2 rules, with Normal and Expert | Proven, not in the game yet | `RULES=../next node --test acceptance/rules2.test.mjs` passes; balance and network figures in `next/README.md` |
-| Version 2 N1 rules, room, prediction | Done | `acceptance/rules2.test.mjs` on `src/shared/`; network on Classic and Hill within limits; unit test that a dropped person keeps horse and bonus |
-| Version 2 N2 four courses in 3D, maps, lobby choices | Done | Screenshots of each course at start, bend and straight, and the hill up and down, looked at beside `docs/reference/` |
-| Version 2 N3 Heart, sound, no-3D message | Done | `tests/browser/feel.mjs`: full, burning and empty Heart; each sound rendered offline, neither silent nor clipped. `trouble.mjs`: no 3D and lost 3D, in both languages |
-| Version 2 N4 photo finish | Done | `feel.mjs`: forced close finish on two phones, same order as the result, a tap skips it |
-| Version 2 N5 cup in the room and in *Ride alone* | Done | `tests/unit/cup.test.mjs`, including that a pick reaches no other phone before the reveal |
-| Version 2 N6 cup screens | Done | `tests/browser/cup.mjs`: four phones, a whole cup of three at real speed |
-| Version 2 N7 podium, cup of five with tired horses | Done | `tests/browser/alone.mjs` (offline); podium screenshots with people and AI riders in portrait and landscape |
-| Version 2 N8 trouble in a cup, screen sizes, checklist | Done | `tests/browser/cup-trouble.mjs`; screens reviewed at 320x568, 390x844, 844x390 and 932x430; `docs/PLAYTEST.md` |
+| Version 2, newer plan: rules, courses, cup, coach, photo finish and scene | Proven in `next/` | See `docs/PLAN-2.md` |
+| Version 2, newer plan: N1 to N8 | In progress | |
 
 `npm run verify` runs every check. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
 Measured in the last version 2 run (`VERIFY: ALL PASSED`, 15 checks): own horse 99% within 0.26 m and rivals within 0.41 m at 60 to 90 ms one-way delay; own horse within 0.73 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 121 draw calls and 0.86 million triangles on any home straight (the hill), 64 and 0.71 million on the podium.
-
-## Read this first: this branch is not merged
-- This branch builds the Version 2 plan as it stood when the work started. All 15 checks of **that** plan pass here.
-- While it was being built, commit `f34180d` put a newer Version 2 plan on `main` (new spec, rules, acceptance tests, checksums and reference pictures).
-- So it was **not** merged or published: it does not meet the newer plan. The newer acceptance test cannot even load here, as `src/shared/coach.js` does not exist.
-- Left to do, for the newer plan (`docs/SPEC-2.md` and `docs/PLAN-2.md` on `main`). Start from this branch and merge `main` into it first; only `docs/PROGRESS.md` conflicts. None of the items below is done. Where this branch has the older form of something, it is named.
-
-| Milestone | Left to do | This branch has |
-|---|---|---|
-| N1 | Copy the new `race.js`, `cup.js`, `track.js`, `coach.js`, `photo.js`; room, messages and prediction carry course, mode, ability, person, `kick`; network test on Happy Valley 1200 m and 1650 m; pass the new `acceptance/rules2.test.mjs` | The older rules and four made-up courses; no `coach.js` |
-| N2 | Happy Valley (night, apartment towers, dip) and Sha Tin (day) from `next/scene.js`; every bend turns right, with `STEER` for keys and buttons; mirrored radar and name tags; finish arch, winning post, sprint post, big screen, crest, course strip and maps; OpenStreetMap credit; test that right moves right | Left-hand courses and their maps |
-| N3 | New Heart states (`h.near`) and banner words; recheck the sounds and no-3D message against the new scene | Heart bar, banner, sounds, sound switch, no-3D message |
-| N4 | `contested()` for 1st, 2nd and 3rd; *Photo!* in the places; `Recorder` replay; striped photo with the white line; tap twice to skip; test for each place | A simpler photo finish for first place or a pair of people |
-| N5 | All coaching: pre-race job, lines in the race, report after it, fading, Normal only; remove the lines the spec rules out; test of player text | A one-line tip in Normal |
-| N6 | Free pick every race (no tiredness); fixed or random order; new course list; table waits 35 s after the result; six to nine lasting AI riders as the new `cup.js` sets them | Cup screens and room with one run per style and tired horses |
-| N7 | *CUP FINAL* arch; podium by the new finish line; cup of five; random order | Podium and cup of five |
-| N8 | Trouble tests and size review for every new screen; budget counted with shadow and big-screen passes; `docs/PLAYTEST.md` and `docs/ROADMAP.md`; the 15 checks as now worded; merge to `main` | The same for the older plan |
 
 ## Faults found in screenshots and fixed
 - The *Join* code row showed before *Join a race* was tapped.
