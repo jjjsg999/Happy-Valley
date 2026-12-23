@@ -32,8 +32,8 @@ const showBackdrop = () => view.drawStill(backdrop, backdrop.horses[3]);
 const note = text => { $('note').textContent = text || ''; };
 function show(name_, ...kids) {
   screen = name_; document.body.dataset.screen = name_;
-  document.body.classList.toggle('menu', name_ !== 'race'); panel.replaceChildren(...kids); panel.scrollTop = 0;
-  if (name_ !== 'race') { $('banner').style.opacity = 0; $('tags').replaceChildren(); }
+  document.body.classList.toggle('menu', name_ !== 'race'); panel.replaceChildren(...kids.filter(Boolean)); panel.scrollTop = 0; panel.className = name_;
+  if (name_ !== 'race') $('banner').style.opacity = 0;
 }
 const button = (label, cls, onclick, props = {}) => h('button', { type: 'button', className: cls, textContent: label, onclick, ...props });
 
@@ -92,6 +92,7 @@ function showLobby() {
     button(T.start, 'main', () => { session = new Alone(name || T.defaultName, style, now()); beginRace(); }, { id: 'start' }), button(T.home, 'btn', () => home(), { id: 'back' }));
   if (!lobby) return;
   const me = lobby.riders.find(r => r.id === lobby.you); if (!me) return;
+  const top = panel.scrollTop, again = screen === 'lobby' && panel.dataset.code === lobby.code && $('riders');
   const url = `${location.origin}${location.pathname}?room=${lobby.code}`;
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   const qrBox = h('div', { className: 'qr', role: 'img', 'aria-label': url }); qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); // our own address only
@@ -108,13 +109,19 @@ function showLobby() {
   const all = lobby.riders.every(r => r.ready);
   const actions = lobby.racing ? [h('p', { id: 'running' }, h('b', { textContent: T.running }))] : [
     stylePicker(k => net.send({ k: 'style', style: k })),
-    h('div', { className: 'row' }, button(me.ready ? `✓ ${T.isReady}` : T.ready, me.ready ? 'btn dark' : 'btn', () => net.send({ k: 'ready', ready: !me.ready }), { id: 'ready', 'aria-pressed': String(me.ready) }),
+    h('div', { className: 'row' }, button(me.ready ? T.readyOn : T.ready, me.ready ? 'btn dark' : 'btn', () => net.send({ k: 'ready', ready: !me.ready }), { id: 'ready', 'aria-pressed': String(me.ready) }),
       me.host && button(T.start, 'main', () => net.send({ k: 'start' }), { id: 'start', disabled: !all })),
     (!me.host || !all) && h('p', { textContent: all ? T.waitHost : T.waitReady }),
   ];
-  const top = panel.scrollTop;
-  show('lobby', h('div', { className: 'share' }, h('div', {}, h('div', { className: 'code', id: 'roomcode', textContent: lobby.code }), h('p', { className: 'hint', textContent: T.shareHint }), h('div', { className: 'row' }, copy, button(T.home, 'btn', () => home(), { id: 'back' }))), qrBox), riders, ...actions);
-  panel.scrollTop = top; showBackdrop();
+  if (again) { // only the parts that change are redrawn, so a name being typed is not interrupted
+    $('riders').replaceWith(riders); $('actions').replaceChildren(...actions.filter(Boolean)); return;
+  }
+  // someone who came straight in by link has not been asked for a name yet
+  const nameBox = !name && h('label', { id: 'namebox' }, h('b', { textContent: T.nameLabel }), h('input', { id: 'name', maxLength: 12, placeholder: T.namePlaceholder, autocomplete: 'nickname', enterKeyHint: 'done',
+    oninput: e => { name = cleanName(e.target.value); store(localStorage, 'hv-name', name); net.send({ k: 'name', name: name || T.defaultName }); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }));
+  show('lobby', h('div', { className: 'share' }, h('div', {}, h('div', { className: 'code', id: 'roomcode', textContent: lobby.code }), h('p', { className: 'hint', textContent: T.shareHint }), h('div', { className: 'row' }, copy, button(T.home, 'btn', () => home(), { id: 'back' }))), qrBox),
+    nameBox, riders, h('div', { id: 'actions' }, ...actions.filter(Boolean)));
+  panel.dataset.code = lobby.code; panel.scrollTop = top; showBackdrop();
 }
 function rideAlone() { net?.leave(); net = null; solo = true; note(''); showLobby(); showBackdrop(); }
 

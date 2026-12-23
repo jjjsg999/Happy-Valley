@@ -31,7 +31,7 @@ export async function phone(b, label, { width = 390, height = 844, query = '?tes
   page.on('pageerror', e => bad(String(e)));
   page.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && /WebGL|THREE\./.test(m.text()) && !/GPU stall|software WebGL/i.test(m.text()))) bad(m.text()); });
   await page.goto(URL_ + '/' + query);
-  await page.waitForSelector('#panel h1, #panel h2', { timeout: 60000 });
+  await page.waitForSelector('#panel > *', { timeout: 60000 });
   page.label = label; return page;
 }
 export const state = p => p.evaluate(() => window.__hv.state());

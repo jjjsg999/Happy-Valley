@@ -19,6 +19,7 @@ export class Net {
       if (m.k === 'pong') { const r = secs() - m.c; this.rtt = this.rtt * 0.6 + r * 0.4; return this.on.message({ k: 'pong', rtt: r }); }
       clearTimeout(this.watch); this.since = 0;
       if (m.k === 'dropped') return this.join(false);
+      if (m.k === 'taken' && (this.joined || this.link)) return this.join(false); // someone else reopened it a moment before
       if (m.k === 'none' && (this.joined || this.link)) return this.join(true); // our own room, or a shared link: open it again
       if (m.k === 'lobby') this.joined = true;
       this.on.message(m);
