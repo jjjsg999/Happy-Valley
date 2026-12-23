@@ -7,16 +7,21 @@ const SPEED = [14.4, 16.0, 17.2, 18.4];
 const HILL = 0.045;                        // the one steepness used
 const UP = [1.5, 1.3, 0.55, 0.35];         // speed lost uphill at each effort: pushing uphill keeps your speed
 const DOWN = [1, 0.9, 0.35, 0.1];          // speed gained downhill at each effort: letting the horse run down is almost free
-export const TIRED = 12;                   // Stamina missing if the horse also ran the race before
 const RANGE = 14;                          // Stamina between one step of AI ability and the next
 
-// Every bend turns left. `gate` is a little extra Stamina for wide gates, `suits` for the style the course favours.
-const wide = most => Array.from({ length: 10 }, (_, i) => most * i / 9);
+// Hong Kong races clockwise, so every bend turns right and the rail is on the rider's right. The rules only know "distance from the rail"; track.js turns it into left and right.
+// The bends were traced from OpenStreetMap and closed to a lap of 1410 m at Happy Valley and 1899 m at Sha Tin. Only Happy Valley 1650 m is more than a lap.
+//   gate: a little extra Stamina by gate, for each mode. Normal evens the gates out. Expert follows real results: Happy Valley favours the inside, Sha Tin much less, the straight not at all.
+//   suits: extra Stamina by style. best: the style the course favours, null for none.
+const wide = most => Array.from({ length: 10 }, (_, i) => most < 0 ? -most * (9 - i) / 9 : most * i / 9);
+const deg = a => a * Math.PI / 180;
+// Happy Valley's back straight runs down, then up again.
+const DIP = from => [{ from, to: from + 120, grade: -HILL }, { from: from + 120, to: from + 240, grade: HILL }];
 export const COURSES = {
-  classic: { key: 'classic', len: 1000, width: 15, sprint: 350, bends: [{ from: 230, len: 300, angle: Math.PI }], hills: [], gate: wide(3.2), suits: { leader: -1.6, stalker: 1.8, closer: -0.1 }, best: null },
-  dash:    { key: 'dash', len: 800, width: 15, sprint: 300, bends: [{ from: 250, len: 200, angle: Math.PI / 2 }], hills: [], gate: wide(1.5), suits: { leader: -1.7, stalker: 2.4, closer: -0.7 }, best: 'leader' },
-  hill:    { key: 'hill', len: 1200, width: 15, sprint: 350, bends: [{ from: 420, len: 300, angle: Math.PI }], hills: [{ from: 180, to: 380, grade: HILL }, { from: 560, to: 760, grade: -HILL }], gate: wide(2.9), suits: { leader: -1.8, stalker: 2.3, closer: -0.5 }, best: 'stalker' },
-  long:    { key: 'long', len: 1800, width: 15, sprint: 400, bends: [{ from: 300, len: 300, angle: Math.PI }, { from: 1100, len: 300, angle: Math.PI }], lap: 1600, hills: [], gate: wide(5.9), suits: { leader: -1.9, stalker: -0.6, closer: 2.6 }, best: 'closer' },
+  valley1200: { key: 'valley1200', place: 'valley', len: 1200, width: 15, sprint: 312, bends: [{ from: 149, len: 130, angle: deg(60) }, { from: 558, len: 130, angle: deg(45) }, { from: 688, len: 200, angle: deg(122) }], hills: DIP(300), gate: { normal: wide(4.2), expert: wide(-0.8) }, suits: { leader: -1, stalker: 1, closer: 0 }, best: 'leader' },
+  valley1650: { key: 'valley1650', place: 'valley', len: 1650, width: 15, sprint: 312, bends: [{ from: 263, len: 310, angle: deg(133) }, { from: 599, len: 130, angle: deg(60) }, { from: 1008, len: 130, angle: deg(45) }, { from: 1138, len: 200, angle: deg(122) }], lap: 1410, hills: DIP(750), gate: { normal: wide(6.7), expert: wide(2.7) }, suits: { leader: -4.1, stalker: 3.3, closer: 0.9 }, best: 'stalker' },
+  shatin1600: { key: 'shatin1600', place: 'shatin', len: 1600, width: 15, sprint: 430, bends: [{ from: 668, len: 502, angle: Math.PI }], hills: [], gate: { normal: wide(3.1), expert: wide(0.1) }, suits: { leader: -1.2, stalker: 0.1, closer: 1.1 }, best: 'closer' },
+  shatin1000: { key: 'shatin1000', place: 'shatin', len: 1000, width: 15, sprint: 400, bends: [], hills: [], gate: { normal: wide(0), expert: wide(0) }, suits: { leader: -1.1, stalker: 2.1, closer: -1 }, best: null },
 };
 
 // Each style is happy in a different part of the race. Being happy fills Heart, the fuel for the final kick.
@@ -31,7 +36,7 @@ export const STYLES = {
 //   follow: extra speed for a person's tired horse that has fallen 5 to 25 m behind the leader, so that nobody is left stranded. A tired horse in front gets none, or holding Press all the way would win. knock: how much a bump costs a person. soon: how much a whip used too early costs a person.
 //   rivals (by the number of AI horses) and pack (best and worst): AI ability, see abilities(). To make a mode easier or harder, change these first.
 export const MODES = {
-  normal: { person: { leader: 3, stalker: 2, closer: 3 }, follow: 1.4, knock: 0.4, soon: 0, rivals: { 9: [-0.2, 0.3, 0.8], 8: [0.2, 0.8], 7: [1.2], 6: [1.5] }, pack: [2, 3] },
+  normal: { person: { leader: 2.5, stalker: 2, closer: 3 }, follow: 1.4, knock: 0.4, soon: 0, rivals: { 9: [-0.2, 0.3, 0.8], 8: [0.2, 0.8], 7: [1.2], 6: [1.5] }, pack: [2, 3] },
   expert: { person: { leader: 2, stalker: 3, closer: 2 }, follow: 0, knock: 1, soon: 1, rivals: {}, pack: [0, 1] },
 };
 // How good each of n AI horses is, shuffled. 0 is a strong horse, 1 a weak one, 3 hopeless. Expert: an even spread.
@@ -48,28 +53,29 @@ export const gradeAt = (c, s) => { const h = c.hills.find(q => s > q.from && s <
 export const heightAt = (c, s) => c.hills.reduce((y, h) => y + h.grade * Math.max(0, Math.min(s, h.to) - h.from), 0);
 export const timeLimit = c => c.len * 0.15; // seconds: end the race even if a horse has not finished
 
-// entries, in gate order: { style, human, person?, ability?, tired?, id?, name?, colour? }. Every horse gets the same fields: mixed shapes made the rules five times slower.
+// entries, in gate order: { style, human, person?, ability?, id?, name?, colour? }. Every horse gets the same fields: mixed shapes made the rules five times slower.
 //   human: a person is riding now, so the AI does not. person: the horse belongs to a person (defaults to human).
 //   ability: see abilities(). Left out, it is worked out here. In a cup, give each AI rider the same ability in every race.
-export function makeRace(entries, rnd = Math.random, course = COURSES.classic, mode = 'normal') {
+export function makeRace(entries, rnd = Math.random, course = COURSES.valley1200, mode = 'normal') {
   const M = MODES[mode], bots = entries.filter(e => !(e.person ?? e.human) && e.ability === undefined), able = abilities(bots.length, mode, rnd);
   const horses = entries.map((e, i) => {
     const st = STYLES[e.style], person = e.person ?? !!e.human, ability = person ? 0 : e.ability ?? able[bots.indexOf(e)];
-    const max = st.stamina + course.gate[i] + course.suits[e.style] + (person ? M.person[e.style] : -RANGE * ability);
-    return { id: e.id ?? null, name: e.name ?? '', colour: e.colour ?? null, style: e.style, human: !!e.human, tired: !!e.tired, i, st, person, ability, s: 0, x: 1.2 + i * 1.35, v: 0, vx: 0, effort: 2, steer: 0, stamina: max - (e.tired ? TIRED : 0), max,
+    const max = st.stamina + course.gate[mode][i] + course.suits[e.style] + (person ? M.person[e.style] : -RANGE * ability);
+    return { id: e.id ?? null, name: e.name ?? '', colour: e.colour ?? null, style: e.style, human: !!e.human, i, st, person, ability, s: 0, x: 1.2 + i * 1.35, v: 0, vx: 0, effort: 2, steer: 0, stamina: max, max,
       heart: 0, kick: 0, whips: 3, burst: 0, rank: i + 1, happy: false, near: false, cover: false, blocked: false, bump: 0, say: '', sayT: 0, done: 0, ph: rnd(),
       form: person ? 1.008 : 1.002 - 0.027 * ability, nerve: rnd(), go: course.sprint + (rnd() - 0.5) * 40, goalX: 1.2 + i * 1.35, think: rnd() * 0.3 };
   });
   return { t: 0, course, mode, pace: 650 / (course.len - course.sprint), horses, order: horses.slice(), finished: 0, rnd };
 }
 
+// What the horse says: 'early', 'go', 'tired', 'fast' or 'bump'. These are keys. The words, and whether to say them, belong to the client (see coach.js).
 const say = (h, m, t = 1.4) => { h.say = m; h.sayT = t; };
 
 export function whip(R, h) {
   if (h.whips < 1 || h.done) return;
   h.whips--;
-  if (R.course.len - h.s > R.course.sprint) { const k = h.person ? MODES[R.mode].soon : 1; h.stamina -= 7 * k; h.heart = Math.max(0, h.heart - 8 * k); say(h, 'Too soon!'); }
-  else { h.burst = 1.6; say(h, 'Go!'); }
+  if (R.course.len - h.s > R.course.sprint) { const k = h.person ? MODES[R.mode].soon : 1; h.stamina -= 7 * k; h.heart = Math.max(0, h.heart - 8 * k); say(h, 'early'); }
+  else { h.burst = 1.6; say(h, 'go'); }
 }
 
 function gapAt(R, h, x) { // clear distance ahead if h ran at lateral position x
@@ -128,13 +134,13 @@ export function step(R, dt) {
     if (!final) h.kick = 0.35 + 0.65 * h.heart / 100;
     else if (h.effort === 3 && h.heart > 0) { free = h.st.kick * 0.45 * h.kick; want += free; h.heart = Math.max(0, h.heart - 4.6 * late * dt); }
     if (h.burst > 0) { want += 0.8; h.burst -= dt; }
-    if (h.stamina <= 0) { want = Math.min(want, 14.6 + (final && h.heart > 0 ? 0.7 * h.kick : 0) + (h.person ? M.follow * Math.max(0, Math.min(1, (R.order[0].s - h.s - 5) / 20)) : 0)); if (h.sayT <= 0) say(h, 'I\u2019m finished\u2026'); }
+    if (h.stamina <= 0) { want = Math.min(want, 14.6 + (final && h.heart > 0 ? 0.7 * h.kick : 0) + (h.person ? M.follow * Math.max(0, Math.min(1, (R.order[0].s - h.s - 5) / 20)) : 0)); if (h.sayT <= 0) say(h, 'tired'); }
     h.v += Math.max(-3.2, Math.min(h.v < 13 ? 6 : 1.5, (want - h.v) * 1.6)) * dt;
     // cost of running: rises steeply with speed, less behind another horse, more uphill; a horse rests downhill only if you ease off
     const over = Math.max(0, h.v - free * 0.75 - 14.2 + (grade > 0 ? 0.91 * grade : grade < 0 && h.effort < 2 ? 0.72 * grade : 0));
     const cost = 0.22 + 0.27 * over * over, easy = Math.min(cost, 1.095);
     h.stamina = Math.max(0, h.stamina - ((easy * (final ? late : R.pace) + (cost - easy) * (final ? late : 1)) * (h.cover ? 0.76 : 1) + Math.abs(h.vx) * 0.12) * (settling ? 0.3 : 1) * dt);
-    if (h.human && h.sayT <= 0 && !final && h.effort === 3 && R.t > 6) say(h, 'Too fast!');
+    if (h.human && h.sayT <= 0 && !final && h.effort === 3 && R.t > 6) say(h, 'fast');
     // sideways
     h.vx += (h.steer * 2.5 - h.vx) * Math.min(1, dt * 6);
     h.x += h.vx * dt;
@@ -154,9 +160,9 @@ export function step(R, dt) {
     const ds = p.s - q.s, dx = p.x - q.x;
     if (ds > 2.7 || Math.abs(dx) > 0.95) continue;
     if (ds > 1.7 && Math.abs(dx) < 0.75) { // ran up behind
-      const rel = q.v - p.v; if (rel > 0) { if (rel > 0.7 && q.bump <= 0 && !settling) { q.stamina -= 4 * (q.person ? M.knock : 1); q.bump = 1; say(q, 'Ouch!'); } q.v = p.v - (settling ? 0.05 : 0.25); }
+      const rel = q.v - p.v; if (rel > 0) { if (rel > 0.7 && q.bump <= 0 && !settling) { q.stamina -= 4 * (q.person ? M.knock : 1); q.bump = 1; say(q, 'bump'); } q.v = p.v - (settling ? 0.05 : 0.25); }
     } else { const push = (0.95 - Math.abs(dx)) * (dx >= 0 ? 1 : -1) * 0.5; p.x += push * dt * 8; q.x -= push * dt * 8;
-      if (!settling) for (const h of [p, q]) if (h.bump <= 0 && Math.abs(h.vx) > 1) { const k = h.person ? M.knock : 1; h.stamina -= 3 * k; h.v -= 0.5 * k; h.bump = 1; say(h, 'Ouch!'); } }
+      if (!settling) for (const h of [p, q]) if (h.bump <= 0 && Math.abs(h.vx) > 1) { const k = h.person ? M.knock : 1; h.stamina -= 3 * k; h.v -= 0.5 * k; h.bump = 1; say(h, 'bump'); } }
     p.x = Math.max(0.7, p.x); q.x = Math.max(0.7, q.x);
   }
 }
