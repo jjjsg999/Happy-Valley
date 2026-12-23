@@ -11,21 +11,28 @@
 <body class="menu">
 <main id="stage">
   <canvas id="cv"></canvas>
+  <div id="streaks" aria-hidden="true"></div>
+  <div id="strip" aria-hidden="true"></div>
   <div id="tags" aria-hidden="true"></div>
   <div id="place"><b class="big" id="rank"></b><span id="left"></span></div>
   <div id="radar" aria-hidden="true"></div>
   <ul id="friends"></ul>
   <div id="bubble"></div>
   <h2 id="banner" aria-live="polite"></h2>
+  <div id="podiumtags"></div>
+  <div id="wire" aria-hidden="true"></div>
+  <div id="photocard" role="status"><b class="big" id="photoword"></b><span id="photomargin"></span><small id="photoskip"></small></div>
+  <button type="button" id="snd"></button>
   <p id="note" role="status"></p>
   <section id="panel"></section>
 </main>
 <section id="pad">
-  <div id="bars"><div><span id="sl"></span><div><i id="sb"></i></div></div><div><span id="hl"></span><div><i id="hb"></i></div></div></div>
+  <div id="bars"><div><span id="sl"></span><div><i id="sb"></i></div></div><div id="heartbar"><span id="hl"></span><div><i id="hb"></i></div></div></div>
   <button class="st" id="L">◀</button><button class="st" id="R">▶</button>
   <div id="eff" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1"></div>
   <button id="wh"><span></span><small></small></button>
 </section>
+<div id="no3d" role="alert" hidden><h2 class="big" id="no3dtitle"></h2><p id="no3dhelp"></p></div>
 <script type="module" src="./main.js"></script>
 </body>
 </html>

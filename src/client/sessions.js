@@ -1,33 +1,43 @@
-// A race as the screen sees it. Alone runs on the phone; Shared predicts the server's race.
-import { makeRace, step, whip } from '../shared/race.js';
-import { makeField, START_EFFORT } from '../shared/field.js';
-import { COUNTDOWN } from '../shared/room.js';
+// A race as the screen sees it, and Ride alone's room. Shared predicts the server's race; Alone reads the race on this phone.
+import { Room, TICK } from '../shared/room.js';
+import { VERSION } from '../shared/protocol.js';
 import { Predictor } from '../shared/predict.js';
-const DT = 1 / 60;
+const secs = () => performance.now() / 1000;
+
+// Ride alone runs the same room as a shared race, on the phone, with nobody else in it. It has the same face as Net.
+export class Local {
+  constructor(who, onMessage) {
+    this.who = who; this.on = onMessage; this.queue = []; this.acc = 0; this.rtt = 0; this.local = true;
+    this.room = new Room({ local: true, send: (cid, m) => { if (m.k !== 's') this.queue.push(structuredClone(m)); } });
+    this.send({ k: 'join', v: VERSION, ...who(), create: true });
+  }
+  send(m) { if (this.closed) return; this.room.message('me', JSON.stringify(m), secs()); if (this.queue.length) queueMicrotask(() => this.flush()); }
+  flush() { while (this.queue.length && !this.closed) this.on(this.queue.shift()); }
+  frame(dt) { // called every frame: the room's clock
+    const room = this.room;
+    if (room.running) { this.acc += Math.min(dt, 0.5); while (this.acc >= TICK && room.running) { room.tick(secs()); this.acc -= TICK; } }
+    else { this.acc = 0; const at = room.wakeAt; if (at !== null && secs() >= at) room.tick(secs()); }
+    this.flush();
+  }
+  pace() {} ping() {} open() {}
+  leave() { this.close(); }
+  close() { this.closed = true; this.queue.length = 0; }
+}
 
 export class Alone {
-  constructor(name, style, now) {
-    const roster = makeField([{ id: 1, colour: 0, name, style }]);
-    this.race = makeRace(roster); this.index = this.race.horses.findIndex(h => h.id === 1); this.me.effort = START_EFFORT[style];
-    this.roster = roster; this.goAt = now + COUNTDOWN; this.acc = 0; this.result = null;
+  constructor(start, race, now) {
+    this.race = race; this.roster = start.roster; this.index = race.horses.findIndex(h => h.id === start.you);
+    this.goAt = now + start.wait; this.result = null;
   }
   get me() { return this.race.horses[this.index]; }
-  input(now, m) { const h = this.me; if (h.done) return; if (m.steer !== undefined) h.steer = m.steer; if (m.effort !== undefined) h.effort = m.effort; if (m.whip && now >= this.goAt) whip(h); }
-  frame(now, dt) {
-    const R = this.race;
-    if (now >= this.goAt && !this.result) {
-      this.acc += Math.min(dt, 0.5);
-      while (this.acc >= DT) { step(R, DT); this.acc -= DT; }
-      if (R.finished === 10 || R.t > 150) this.result = R.horses.slice().sort((a, b) => (a.done || 999) - (b.done || 999) || b.s - a.s).map(h => ({ i: h.i, id: h.id || null, time: h.done }));
-    }
-    return { race: R, me: this.me };
-  }
+  input() {} // the room has it already
+  frame() { return { race: this.race, me: this.me }; }
 }
 
 export class Shared {
   constructor(start, rtt, now) {
-    this.p = new Predictor(start.roster, start.you); this.p.rtt = rtt; this.roster = start.roster; this.index = this.p.me;
-    this.goAt = now + start.wait; this.result = null;
+    this.speed = start.speed || 1; this.p = new Predictor(start, this.speed); this.p.rtt = rtt; this.roster = start.roster; this.index = this.p.me;
+    this.goAt = now + start.wait / this.speed; this.result = null;
   }
   get me() { return this.p.race.horses[this.index]; }
   input(now, m) { if (!this.me.done) this.p.input(now, m); }

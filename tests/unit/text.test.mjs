@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TEXT, useLanguage, guessLanguage, mood } from '../../src/client/text.js';
 import * as text from '../../src/client/text.js';
-import { makeRace } from '../../src/shared/race.js';
+import { makeRace, COURSES } from '../../src/shared/race.js';
 import { zhChars } from '../../scripts/zh-chars.mjs';
 
 const shape = (v, at = '') => v && typeof v === 'object' ? Object.keys(v).sort().flatMap(k => shape(v[k], `${at}.${k}`)) : [`${at}:${typeof v}${typeof v === 'function' ? v.length : ''}`];
@@ -23,7 +23,7 @@ test('the display font was cut with every character in use', () => {
 });
 test('switching language changes what the horse says', () => {
   const h = makeRace([{ style: 'leader' }]).horses[0]; h.say = 'Ouch!'; h.sayT = 1;
-  assert.equal(useLanguage('zh'), 'zh'); assert.equal(text.T.title, '跑馬地'); assert.equal(mood(h), '哎喲！');
-  assert.equal(useLanguage('nonsense'), 'en'); assert.equal(mood(h), 'Ouch!');
+  assert.equal(useLanguage('zh'), 'zh'); assert.equal(text.T.title, '跑馬地'); assert.equal(mood(h, COURSES.classic), '哎喲！');
+  assert.equal(useLanguage('nonsense'), 'en'); assert.equal(mood(h, COURSES.classic), 'Ouch!');
 });
 test('the first guess follows the phone', () => { assert.deepEqual([['zh-Hant-HK'], ['zh-TW'], ['zh'], ['en-SG', 'zh'], [], undefined].map(guessLanguage), ['zh', 'zh', 'zh', 'en', 'en', 'en']); });

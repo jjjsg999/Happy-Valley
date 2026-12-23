@@ -1,30 +1,48 @@
-// One room: lobby, host, countdown, race, dropping and returning. No Cloudflare or browser code, so Node can test it.
-// The caller passes the clock in (seconds) and calls tick() TICK times a second while `running` is true.
-import { makeRace, step, whip } from './race.js';
+// One room: lobby, host, races, the cup, dropping and returning. No Cloudflare or browser code, so Node can test it,
+// and Ride alone runs the same room on the phone.
+// The caller passes the clock in (seconds). While `running` is true it calls tick() TICK times a second.
+// Between races no fast timer runs: the caller calls tick() once at `wakeAt`.
+import { makeRace, step, whip, finishers, timeLimit, COURSES } from './race.js';
+import { makeCup, cupEntries, scoreRace, canRide, autoPick, standings, isOver } from './cup.js';
 import { makeField, RIDERS_MAX, START_EFFORT } from './field.js';
-import { parse } from './protocol.js';
+import { parse, VERSION } from './protocol.js';
+import { isPhoto } from './photo.js';
 
 export const TICK = 1 / 30, SNAP_EVERY = 2;       // simulate at 30 Hz, send at 15 Hz
 export const COUNTDOWN = 7;                       // 4 s to read the entry list, then 3, 2, 1
 export const SILENT_RACE = 1.6, SILENT_LOBBY = 45; // seconds without a message before a phone counts as gone
-export const EMPTY_GRACE = 10;                    // if every phone drops (rather than leaves), how long the race is kept
+export const EMPTY_GRACE = 10;                    // if every phone drops (rather than leaves), how long a single race is kept
+export const CUP_GRACE = 60;                      // and how long a cup is kept
 export const RATE = 30, BURST = 60;               // messages a second allowed from one phone
-export const FIELDS = ['s', 'x', 'v', 'vx', 'steer', 'effort', 'stamina', 'heart', 'whips', 'burst', 'ph', 'done', 'bump'];
+export const PICK_TIME = 30, OPENING_TIME = 8;    // the first pick also has the opening screen in front of it
+export const TABLE_TIME = 25, PHOTO_TIME = 6;     // 20 s on the table, after about 5 s reading the result
+export const FIELDS = ['s', 'x', 'v', 'vx', 'steer', 'effort', 'stamina', 'heart', 'whips', 'burst', 'ph', 'done', 'bump', 'kick'];
 const r3 = n => Math.round(n * 1000) / 1000;
 
 export class Room {
-  constructor({ send, rnd = Math.random, code = '' }) {
-    this.send = send; this.rnd = rnd; this.code = code;
+  // local: the room is on the rider's own phone (Ride alone). testing: a test server, which may run races faster.
+  constructor({ send, rnd = Math.random, code = '', local = false, testing = false }) {
+    Object.assign(this, { send, rnd, code, local, testing });
     this.members = []; // in join order: {id, token, name, style, ready, cid, away, seen}
     this.conns = new Map(); // cid -> {tokens, at}
-    this.race = null; this.nextId = 1; this.hostId = null; this.n = 0; this.wait = 0; this.emptyFor = 0; this.roster = null;
+    this.settings = { game: 'single', course: 'classic', mode: 'normal' };
+    this.nextId = 1; this.now = 0; this.reset();
+  }
+  reset() {
+    this.race = null; this.cup = null; this.phase = 'lobby'; this.hostId = null; this.n = 0; this.wait = 0; this.phaseEnd = null; this.emptyAt = null;
+    this.picks = {}; this.nexts = new Set(); this.prev = null; this.gained = null; this.test = { speed: 1, close: false };
   }
   get running() { return !!this.race; }
+  get wakeAt() { const t = [this.phaseEnd, this.emptyAt].filter(v => v !== null); return this.race || !t.length ? null : Math.min(...t); }
   byCid(cid) { return this.members.find(m => m.cid === cid); }
+  here(m) { return !!(m && m.cid && !m.away); }
   horseOf(member) { return this.race && this.race.horses.find(h => h.id === member.id); }
+  riderOf(member) { return this.cup && this.cup.riders.find(r => r.id === member.id); }
+  involved(member) { return !!(this.horseOf(member) || this.riderOf(member)); }
 
   // cid is the connection's id; raw is the text it sent.
   message(cid, raw, now) {
+    this.now = now;
     let c = this.conns.get(cid); if (!c) this.conns.set(cid, c = { tokens: BURST, at: now });
     c.tokens = Math.min(BURST, c.tokens + Math.max(0, now - c.at) * RATE); c.at = now;
     if (c.tokens < 1) return; c.tokens--;
@@ -39,21 +57,27 @@ export class Room {
     if (p.away) this.comeBack(p);
     if (m.k === 'leave') return this.leave(p);
     if (m.k === 'in') return this.input(p, m);
-    if (m.k === 'again') { if (!this.race) { for (const q of this.members) if (q.cid) this.send(q.cid, { k: 'again' }); this.lobby(); } return; }
-    if (this.race) return;
+    if (m.k === 'test') { if (this.testing) this.test = { speed: m.speed, close: m.close }; return; }
+    if (m.k === 'pick') return this.pick(p, m, now);
+    if (m.k === 'next') { if (this.phase === 'table' && this.riderOf(p)) { this.nexts.add(p.id); if (!this.maybeAdvance(now)) this.cupState(); } return; }
+    if (m.k === 'again') return this.again(now);
+    if (m.k === 'lobby') { if (this.phase === 'podium' && this.riderOf(p)) this.endCup(); return; }
+    if (this.phase !== 'lobby') return;
     if (m.k === 'ready') { p.ready = m.ready; this.lobby(); }
     else if (m.k === 'name') { p.name = m.name; this.lobby(); }
     else if (m.k === 'style') { p.style = m.style; this.lobby(); }
+    else if (m.k === 'setup') { if (p.id === this.hostId) { this.settings = { game: m.game, course: m.course, mode: m.mode }; this.lobby(); } }
     else if (m.k === 'start') this.start(p, now);
   }
 
   join(cid, m, now) {
     if (this.byCid(cid)) return;
+    if (m.v < VERSION) return this.tooOld(cid, m);
     let p = this.members.find(q => q.token === m.token);
     if (p) { // the same phone coming back
       const old = p.cid; p.cid = cid; p.seen = now; if (old && old !== cid) this.conns.delete(old);
-      if (!this.race) { p.name = m.name || p.name; p.away = false; }
-      else this.comeBack(p);
+      if (this.phase === 'lobby') { p.name = m.name || p.name; p.away = false; }
+      else this.comeBack(p, false);
     } else {
       if (!this.members.length && !m.create) return this.send(cid, { k: 'none' });
       if (this.members.length && m.create) return this.send(cid, { k: 'taken' });
@@ -62,98 +86,221 @@ export class Room {
       p = { id: this.nextId++, colour, token: m.token, name: m.name, style: m.style, ready: false, cid, away: false, seen: now };
       this.members.push(p);
     }
-    if (this.hostId === null) this.hostId = p.id;
+    this.emptyAt = null;
+    if (!this.members.some(q => q.id === this.hostId)) this.hostId = p.id;
     this.lobby();
-    if (this.race && this.horseOf(p)) this.send(cid, this.startMessage(p));
+    if (this.horseOf(p)) this.send(cid, this.startMessage(p)); else this.cupState();
+  }
+  // Version 1's page cannot be told to reload in so many words, but it shows names as text. So it is shown a lobby that says it.
+  tooOld(cid, m) {
+    if (m.v > 1) return this.send(cid, { k: 'old' });
+    const riders = ['Reload the page', '請重新整理頁面'].map((name, k) => ({ id: k + 1, colour: k, name, style: 'stalker', ready: false, host: false, away: false, racing: true }));
+    this.send(cid, { k: 'lobby', code: this.code, you: 1, racing: true, riders });
   }
 
   // The connection closed without the rider saying goodbye.
-  close(cid) {
-    this.conns.delete(cid);
+  close(cid, now = this.now) {
+    this.now = now; this.conns.delete(cid);
     const p = this.byCid(cid); if (!p) return;
     p.cid = null;
-    if (this.horseOf(p)) this.goAway(p); else this.remove(p);
+    if (this.involved(p)) this.goAway(p); else this.remove(p);
   }
   goAway(p) {
-    if (!this.race) return;
+    if (this.phase === 'lobby') return;
     p.away = true;
     const h = this.horseOf(p); if (h && !h.done) { h.human = false; h.think = 0; } // the AI rides until the phone returns
-    this.passHost(); this.lobby();
+    this.lobby(); this.watchEmpty();
+    if (!this.maybeRace(this.now) && !this.maybeAdvance(this.now)) this.cupState();
   }
-  comeBack(p) {
-    p.away = false;
+  comeBack(p, tell = true) {
+    p.away = false; this.emptyAt = null;
     const h = this.horseOf(p); if (h && !h.done) { h.human = true; h.steer = 0; }
-    this.passHost(); this.lobby();
+    if (tell) { this.lobby(); this.cupState(); }
   }
   leave(p) {
     const cid = p.cid, h = this.horseOf(p); if (h) { h.human = false; h.think = 0; }
+    const r = this.riderOf(p); if (r) r.gone = true; // the AI rides on for them, under the same name
     this.remove(p); if (cid) this.conns.delete(cid);
-    if (this.race && !this.members.some(q => q.cid)) this.forget();
+    if (this.phase !== 'lobby' && !this.members.some(q => q.cid) && (!this.cup || !this.members.some(q => this.riderOf(q)))) return this.forget();
+    this.watchEmpty();
+    if (!this.maybeRace(this.now) && !this.maybeAdvance(this.now)) this.cupState();
   }
   remove(p) {
     this.members.splice(this.members.indexOf(p), 1);
-    this.passHost(); this.lobby();
+    if (p.id === this.hostId) this.passHost();
+    this.lobby();
   }
-  passHost() { // the next rider in join order who is still here
-    const host = this.members.find(q => q.id === this.hostId);
-    if (host && host.cid && !host.away) return;
-    const next = this.members.find(q => q.cid && !q.away);
-    this.hostId = next ? next.id : host ? host.id : this.members[0]?.id ?? null;
+  // The host keeps the role while their phone is only away. It passes on when they leave, or are still gone when the lobby or a pick opens.
+  passHost() {
+    if (this.here(this.members.find(q => q.id === this.hostId))) return;
+    const next = this.members.find(q => this.here(q));
+    if (next) this.hostId = next.id; else if (!this.members.some(q => q.id === this.hostId)) this.hostId = this.members[0]?.id ?? null;
   }
   sweep(now) { // phones that have gone quiet without closing: locked, asleep or out of signal
+    if (this.local) return;
     for (const p of this.members.slice()) {
       const racing = !!this.horseOf(p);
       if (!p.cid || p.away || now - p.seen <= (racing ? SILENT_RACE : SILENT_LOBBY)) continue;
-      if (racing) this.goAway(p);
+      if (this.involved(p)) this.goAway(p);
       else { this.send(p.cid, { k: 'dropped' }); this.conns.delete(p.cid); this.remove(p); } // it may still be listening: tell it to join again
     }
   }
+  watchEmpty() { // a cup with nobody there is forgotten after a minute
+    if (!this.cup || this.members.some(q => q.cid)) this.emptyAt = null;
+    else this.emptyAt ??= this.now + CUP_GRACE;
+  }
 
   lobby() {
-    const riders = this.members.map(q => ({ id: q.id, colour: q.colour, name: q.name, style: q.style, ready: q.ready, host: q.id === this.hostId, away: q.away || !q.cid, racing: !!this.horseOf(q) }));
-    for (const q of this.members) if (q.cid) this.send(q.cid, { k: 'lobby', code: this.code, you: q.id, racing: !!this.race, riders });
+    const riders = this.members.map(q => ({ id: q.id, colour: q.colour, name: q.name, style: q.style, ready: q.ready, host: q.id === this.hostId, away: q.away || !q.cid, racing: this.involved(q) }));
+    const cup = this.cup ? { race: Math.min(this.cup.next + 1, this.cup.races), of: this.cup.races } : null;
+    for (const q of this.members) if (q.cid) this.send(q.cid, { k: 'lobby', code: this.code, you: q.id, racing: this.phase !== 'lobby', riders, ...this.settings, cup });
   }
 
   start(by, now) {
     if (by.id !== this.hostId || !this.members.every(q => q.ready && q.cid)) return;
-    this.roster = makeField(this.members.map(q => ({ id: q.id, colour: q.colour, name: q.name, style: q.style })), this.rnd);
-    this.race = makeRace(this.roster, this.rnd); this.n = 0; this.wait = Math.round(COUNTDOWN / TICK); this.emptyFor = 0;
-    for (const h of this.race.horses) if (h.human) h.effort = START_EFFORT[h.style];
     for (const q of this.members) { q.ready = false; q.seen = now; }
+    if (this.settings.game !== 'single') return this.newCup(now);
+    const field = makeField(this.members.map(q => ({ id: q.id, colour: q.colour, name: q.name, style: q.style })), this.rnd);
+    this.beginRace(makeRace(field, this.rnd, COURSES[this.settings.course], this.settings.mode), now);
+  }
+  again(now) {
+    if (this.phase === 'podium') return this.newCup(now); // another cup, with everyone who is here
+    if (this.phase !== 'lobby') return;
+    for (const q of this.members) if (q.cid) this.send(q.cid, { k: 'again' });
     this.lobby();
-    for (const q of this.members) this.send(q.cid, this.startMessage(q));
+  }
+
+  // ---- the cup ----
+  newCup(now) {
+    for (const q of this.members.slice()) if (!q.cid) this.members.splice(this.members.indexOf(q), 1);
+    this.cup = makeCup(this.members.map(q => ({ id: q.id, name: q.name, colour: q.colour })), this.settings.game, this.rnd, this.settings.mode);
+    this.prev = null; this.gained = null; this.openPick(now);
+  }
+  openPick(now) {
+    this.phase = 'pick'; this.picks = {}; this.phaseEnd = now + (PICK_TIME + (this.cup.next ? 0 : OPENING_TIME)) / this.test.speed;
+    this.passHost(); this.lobby(); this.cupState();
+  }
+  pick(p, m, now) {
+    const r = this.phase === 'pick' && this.riderOf(p); if (!r || !canRide(this.cup, r, m.style)) return;
+    this.picks[p.id] = { style: m.style, gate: m.gate };
+    if (!this.maybeRace(now)) this.cupState();
+  }
+  maybeRace(now) { // everyone who is here has picked
+    if (this.phase !== 'pick') return false;
+    const here = this.members.filter(q => this.here(q) && this.riderOf(q));
+    if (!here.length || !here.every(q => this.picks[q.id])) return false;
+    this.raceCup(now); return true;
+  }
+  raceCup(now) {
+    const cup = this.cup, course = COURSES[cup.courses[cup.next]];
+    for (const r of cup.riders) if (r.person && !this.picks[r.id]) this.picks[r.id] = { style: autoPick(cup, r, course.best) };
+    this.entries = cupEntries(cup, this.picks, this.rnd);
+    const field = this.entries.map(e => { const r = cup.riders.find(q => q.id === e.id); return { ...e, name: r.name ?? '', colour: r.colour ?? null, human: e.person && this.here(this.members.find(q => q.id === e.id)) }; });
+    this.beginRace(makeRace(field, this.rnd, course, cup.mode), now);
+  }
+  maybeAdvance(now) { // everyone who is here has tapped Next race
+    if (this.phase !== 'table') return false;
+    const here = this.members.filter(q => this.here(q) && this.riderOf(q));
+    if (!here.length || !here.every(q => this.nexts.has(q.id))) return false;
+    this.advance(now); return true;
+  }
+  advance(now) {
+    if (!isOver(this.cup)) return this.openPick(now);
+    this.phase = 'podium'; this.phaseEnd = null; this.lobby(); this.cupState();
+  }
+  endCup() {
+    this.cup = null; this.phase = 'lobby'; this.phaseEnd = null;
+    for (const q of this.members.slice()) if (!q.cid) this.members.splice(this.members.indexOf(q), 1); else q.ready = false;
+    this.passHost();
+    for (const q of this.members) this.send(q.cid, { k: 'again' });
+    this.lobby();
+  }
+  // What one phone may know about the cup. Other people's picks are never in it: only that they have picked.
+  cupState() {
+    if (!this.cup || this.phase === 'race') return;
+    const cup = this.cup;
+    const riders = cup.riders.map(r => { const q = r.person && this.members.find(m => m.id === r.id);
+      return { id: r.id, bot: r.person ? null : +r.id.slice(2), name: r.name ?? '', colour: r.colour ?? null, person: r.person, gone: !!r.gone, away: r.person && !this.here(q), points: r.points, wins: r.wins, ran: r.ran, places: r.places }; });
+    const shared = { k: 'cup', phase: this.phase, race: cup.next, of: cup.races, mode: cup.mode, courses: cup.courses, left: this.phaseEnd === null ? null : r3(Math.max(0, this.phaseEnd - this.now) * this.test.speed),
+      riders, picked: this.phase === 'pick' ? Object.keys(this.picks).map(Number) : [], order: standings(cup).map(r => r.id), prev: this.prev, gained: this.gained, tapped: [...this.nexts] };
+    for (const q of this.members) if (q.cid && this.riderOf(q)) this.send(q.cid, { ...shared, you: q.id, mine: this.phase === 'pick' ? this.picks[q.id] ?? null : null });
+  }
+
+  // ---- a race ----
+  beginRace(race, now) {
+    this.race = race; this.phase = 'race'; this.phaseEnd = null; this.emptyFor = 0; this.n = 0; this.wait = Math.round(COUNTDOWN / TICK);
+    this.sprintHeart = race.horses.map(() => null);
+    for (const h of race.horses) if (h.person) h.effort = START_EFFORT[h.style];
+    for (const q of this.members) q.seen = now;
+    this.lobby();
+    for (const q of this.members) if (q.cid && this.horseOf(q)) this.send(q.cid, this.startMessage(q));
   }
   startMessage(p) {
-    return { k: 'start', you: p.id, wait: r3(this.wait * TICK), t: r3(this.race.t),
-      roster: this.race.horses.map((h, i) => ({ id: h.id || null, name: h.name, style: h.style, human: !!this.roster[i].human, colour: this.roster[i].colour ?? null, form: h.form, effort: h.effort })) };
+    const R = this.race, cup = this.cup;
+    return { k: 'start', you: p.id, wait: r3(this.wait * TICK), t: r3(R.t), course: R.course.key, mode: R.mode, speed: this.test.speed,
+      roster: R.horses.map(h => ({ id: h.id, name: h.name, style: h.style, human: h.person, colour: h.colour, ability: h.ability, tired: h.tired, form: h.form, effort: h.effort })),
+      cup: cup ? { race: cup.next, of: cup.races, points: Object.fromEntries(cup.riders.map(r => [r.id, r.points])) } : null };
   }
   input(p, m) { // only ever intentions, never positions
     const h = this.horseOf(p); if (!h || h.done) return;
     if (m.steer !== undefined) h.steer = m.steer;
     if (m.effort !== undefined) h.effort = m.effort;
-    if (m.whip && !this.wait) whip(h);
+    if (m.whip && !this.wait) whip(this.race, h);
   }
 
   tick(now) {
-    if (!this.race) return false;
+    this.now = now;
+    if (!this.race) { this.idle(now); return false; }
     this.sweep(now);
-    if (!this.members.some(q => q.cid)) { this.emptyFor += TICK; if (this.emptyFor >= EMPTY_GRACE) { this.forget(); return false; } }
+    if (!this.members.some(q => q.cid)) { this.emptyFor += TICK; if (this.emptyFor >= (this.cup ? CUP_GRACE : EMPTY_GRACE)) { this.forget(); return false; } }
     else this.emptyFor = 0;
-    if (this.wait > 0) { this.wait--; return true; }
-    const R = this.race; step(R, TICK); this.n++;
-    const over = R.finished === 10 || R.t > 150;
-    if (this.n % SNAP_EVERY === 0 || over) this.broadcast(this.snapshot());
-    if (over) this.finish();
-    return !over;
+    const R = this.race, speed = this.test.speed; // speed is 1 except on a test server
+    for (let k = 0; k < speed; k++) {
+      if (this.wait > 0) { this.wait--; continue; }
+      step(R, TICK); this.n++;
+      for (const h of R.horses) if (this.sprintHeart[h.i] === null && R.course.len - h.s <= R.course.sprint) this.sprintHeart[h.i] = Math.round(h.heart);
+      const over = R.finished === 10 || R.t > timeLimit(R.course);
+      if (this.n % (SNAP_EVERY * speed) === 0 || over) this.broadcast(this.snapshot());
+      if (over) { this.finish(now); return false; }
+    }
+    return true;
+  }
+  idle(now) { // between races: one deadline
+    if (this.emptyAt !== null && now >= this.emptyAt) return this.forget();
+    if (this.phaseEnd === null || now < this.phaseEnd - 0.001) return;
+    this.sweep(now);
+    if (this.phase === 'pick') this.raceCup(now); else if (this.phase === 'table') this.advance(now);
   }
   broadcast(msg) { for (const q of this.members) if (q.cid && this.horseOf(q)) this.send(q.cid, msg); }
   snapshot() { return { k: 's', t: r3(this.race.t), h: this.race.horses.map(h => FIELDS.map(f => r3(h[f]))) }; }
-  finish() {
-    const order = this.race.horses.slice().sort((a, b) => (a.done || 999) - (b.done || 999) || b.s - a.s).map(h => ({ i: h.i, id: h.id || null, time: r3(h.done) }));
+  finish(now) {
+    const order = finishers(this.race).map(h => ({ i: h.i, id: h.id, time: r3(h.done), heart: this.sprintHeart[h.i] }));
+    if (this.test.close) closeFinish(order, this.race);
+    if (this.cup) {
+      const cup = this.cup, before = Object.fromEntries(cup.riders.map(r => [r.id, r.points]));
+      this.prev = standings(cup).map(r => r.id);
+      scoreRace(cup, this.entries, order.map(o => o.id));
+      this.gained = Object.fromEntries(cup.riders.map(r => [r.id, r.points - before[r.id]]));
+      for (const o of order) { o.points = this.gained[o.id]; o.total = before[o.id] + o.points; }
+    }
     this.broadcast({ k: 'result', order });
-    this.race = null; this.roster = null;
+    const people = this.race.horses.filter(h => h.person).map(h => h.i);
+    this.race = null;
+    if (this.cup) {
+      this.phase = 'table'; this.nexts = new Set(); this.phaseEnd = now + (TABLE_TIME + (isPhoto(order, people) ? PHOTO_TIME : 0)) / this.test.speed;
+      this.lobby(); this.watchEmpty(); this.cupState(); return;
+    }
+    this.phase = 'lobby';
     for (const q of this.members.slice()) if (!q.cid) this.members.splice(this.members.indexOf(q), 1); else { q.away = false; q.ready = false; }
     this.passHost(); this.lobby();
   }
-  forget() { this.race = null; this.roster = null; this.members = []; this.conns.clear(); this.hostId = null; }
+  forget() { this.members = []; this.conns.clear(); this.reset(); }
+}
+
+// Test server only: bring the second person (or the second horse) right up to the first, so that there is a photo to look at.
+function closeFinish(order, race) {
+  const people = order.filter(o => race.horses[o.i].person), pair = people.length > 1 ? people : order, [a, b] = pair;
+  if (!a.time) return;
+  order.splice(order.indexOf(b), 1); b.time = r3(a.time + 0.015); order.splice(order.indexOf(a) + 1, 0, b);
+  order.forEach((o, k) => { if (k > order.indexOf(b) && o.time && o.time < b.time) o.time = r3(b.time + 0.001 * k); });
 }

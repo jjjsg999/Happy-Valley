@@ -11,7 +11,7 @@ mkdirSync('test-results/shots', { recursive: true });
 export async function server() { // returns a stop function; reuses a server that is already up
   const up = () => fetch(URL_).then(r => r.ok, () => false);
   if (await up()) return () => {};
-  const p = spawn('node_modules/.bin/wrangler', ['dev', '--port', String(PORT), '--ip', '127.0.0.1', '--log-level', 'warn'], { env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const p = spawn('node_modules/.bin/wrangler', ['dev', '--var', 'HV_TEST:1', '--port', String(PORT), '--ip', '127.0.0.1', '--log-level', 'warn'], { env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
   for (let i = 0; i < 100; i++) { if (await up()) return () => { try { process.kill(-p.pid, 'SIGTERM'); } catch {} }; await sleep(300); }
   try { process.kill(-p.pid, 'SIGTERM'); } catch {}
@@ -24,9 +24,10 @@ export const errors = [];
 export function pageError(where, text) { errors.push(`${where}: ${text}`); appendFileSync('test-results/page-errors.txt', `${where}: ${text}\n`); }
 
 // One phone: its own browser context. `expect` lists console errors a test causes on purpose.
-export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1, lang = 'en', locale = 'en-GB' } = {}) { // lang: null is a first visit
+export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1, lang = 'en', locale = 'en-GB', fast = 0 } = {}) { // lang: null is a first visit. fast: the page's own clock runs this many times quicker (Ride alone races on it)
   const context = await b.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch, locale });
   if (lang) await context.addInitScript(k => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', k); } catch {} }, lang);
+  if (fast) await context.addInitScript(k => { const real = performance.now.bind(performance), start = real(); window.__fast = k; performance.now = () => start + (real() - start) * window.__fast; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(() => f(performance.now())); }, fast);
   const page = await context.newPage();
   const bad = t => { if (!expect.some(re => re.test(t))) pageError(label, t); };
   page.on('pageerror', e => bad(String(e)));

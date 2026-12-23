@@ -1,12 +1,17 @@
 // The message format between phones and the room, and the checks on everything a phone sends.
 //
-// Phone to room:  join {name, style, token, create}  ready {ready}  style {style}  name {name}  start  again  leave  away
-//                 in {steer: -1|0|1, effort: 0..3, whip: 1}  ping {c}
-// Room to phone:  lobby  start  s (snapshot)  result  again  pong  full  none  taken  dropped
+// Phone to room:  join {v, name, style, token, create}  ready {ready}  style {style}  name {name}  setup {game, course, mode}  start
+//                 pick {style, gate}  next  again  lobby  leave  away  in {steer: -1|0|1, effort: 0..3, whip: 1}  ping {c}
+//                 test {speed, close}  (only a test server listens to it)
+// Room to phone:  lobby  cup  start  s (snapshot)  result  again  pong  full  none  taken  dropped  old
 // Phones send intentions only. There is no message that carries a position.
 import { STYLE_KEYS } from './field.js';
+import { COURSES, MODES } from './race.js';
+import { GATES } from './cup.js';
 
+export const VERSION = 2; // a page older than the server is told to reload
 export const MAX_BYTES = 300, NAME_MAX = 12;
+export const GAMES = ['single', 3, 5];
 export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O: they read like 1 and 0
 export const CODE_RE = /^[A-HJ-NP-Z]{4}$/;
 export const makeCode = (rnd = Math.random) => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(rnd() * CODE_LETTERS.length)]).join('');
@@ -25,12 +30,15 @@ export function parse(raw) {
   switch (m.k) {
     case 'join':
       if (typeof m.token !== 'string' || !/^[a-z0-9-]{8,64}$/i.test(m.token) || !STYLE_KEYS.includes(m.style)) return null;
-      return { k: 'join', name: cleanName(m.name), style: m.style, token: m.token, create: m.create === true };
+      return { k: 'join', v: Number.isInteger(m.v) ? m.v : 1, name: cleanName(m.name), style: m.style, token: m.token, create: m.create === true };
     case 'ready': return { k: 'ready', ready: m.ready === true };
     case 'name': return { k: 'name', name: cleanName(m.name) };
     case 'style': return STYLE_KEYS.includes(m.style) ? { k: 'style', style: m.style } : null;
-    case 'start': case 'again': case 'leave': case 'away': return { k: m.k };
+    case 'setup': return GAMES.includes(m.game) && Object.hasOwn(COURSES, m.course) && Object.hasOwn(MODES, m.mode) ? { k: 'setup', game: m.game, course: m.course, mode: m.mode } : null;
+    case 'pick': return STYLE_KEYS.includes(m.style) ? { k: 'pick', style: m.style, gate: Object.hasOwn(GATES, m.gate) ? m.gate : undefined } : null;
+    case 'start': case 'next': case 'again': case 'lobby': case 'leave': case 'away': return { k: m.k };
     case 'ping': return typeof m.c === 'number' && Number.isFinite(m.c) ? { k: 'ping', c: m.c } : null;
+    case 'test': return { k: 'test', speed: [1, 2, 3, 4, 5, 6, 7, 8].includes(m.speed) ? m.speed : 1, close: m.close === true };
     case 'in': {
       const o = { k: 'in' };
       if ([-1, 0, 1].includes(m.steer)) o.steer = m.steer;

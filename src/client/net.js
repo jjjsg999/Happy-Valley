@@ -1,4 +1,5 @@
 // The phone's line to its room: joining, pinging, and coming back after a drop.
+import { VERSION } from '../shared/protocol.js';
 const secs = () => performance.now() / 1000;
 
 export class Net {
@@ -33,7 +34,7 @@ export class Net {
     if (!this.joined || secs() - (this.since || secs()) > 12) { this.close(); return this.on.unreachable(); }
     this.since ||= secs(); this.on.lost(); this.retry = setTimeout(() => this.open(), 700);
   }
-  join(create) { this.send({ k: 'join', ...this.who(), create }); }
+  join(create) { this.send({ k: 'join', v: VERSION, ...this.who(), create }); }
   send(m) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }
   ping() { this.send({ k: 'ping', c: secs() }); }
   pace(ms) { this.every = ms; clearInterval(this.pinger); this.ping(); this.pinger = setInterval(() => { if (!document.hidden) this.ping(); }, ms); }

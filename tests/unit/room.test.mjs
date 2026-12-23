@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Room, TICK, COUNTDOWN, EMPTY_GRACE, BURST } from '../../src/shared/room.js';
 import { makeField } from '../../src/shared/field.js';
-import { parse, cleanName, makeCode, CODE_RE, MAX_BYTES } from '../../src/shared/protocol.js';
+import { parse, cleanName, makeCode, CODE_RE, MAX_BYTES, VERSION } from '../../src/shared/protocol.js';
 import { Predictor } from '../../src/shared/predict.js';
 
 const seeded = seed => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -11,7 +11,7 @@ function setup(seed = 5) {
   const out = [], room = new Room({ send: (cid, m) => out.push([cid, structuredClone(m)]), rnd: seeded(seed), code: 'ABCD' });
   const t = { now: 100, room, out };
   t.tell = (cid, m) => room.message(cid, typeof m === 'string' ? m : JSON.stringify(m), t.now);
-  t.join = (cid, extra = {}) => t.tell(cid, { k: 'join', name: cid, style: 'stalker', token: `token-${cid}-0000`, create: room.members.length === 0, ...extra });
+  t.join = (cid, extra = {}) => t.tell(cid, { k: 'join', v: VERSION, name: cid, style: 'stalker', token: `token-${cid}-0000`, create: room.members.length === 0, ...extra });
   t.got = (cid, k) => out.filter(([c, m]) => c === cid && m.k === k).map(([, m]) => m);
   t.last = (cid, k) => t.got(cid, k).at(-1);
   // run the room for some seconds; `alive` phones ping twice a second, as real ones do
@@ -107,12 +107,13 @@ test('a phone that only went quiet gets its horse back with its next message', (
   assert.equal(t.horse('b').human, false); t.tell('b', { k: 'ping', c: 1 }); assert.equal(t.horse('b').human, true);
 });
 
-test('when the host leaves, drops or goes quiet, the next rider is host', () => {
+test('the host keeps the role through a drop, and it passes on when they leave or are still gone when the lobby opens', () => {
   const t = setup(); ['a', 'b', 'c'].forEach(c => t.join(c));
   t.tell('a', { k: 'leave' }); assert.deepEqual(t.last('b', 'lobby').riders.map(r => r.host), [true, false]);
   t.room.close('b'); assert.equal(t.last('c', 'lobby').riders[0].host, true);
   const u = setup(); u.start('a', 'b'); u.run(COUNTDOWN + 1, ['a', 'b']); u.run(3, ['b']);
-  assert.equal(u.last('b', 'lobby').riders.find(r => r.host).name, 'b');
+  assert.equal(u.last('b', 'lobby').riders.find(r => r.host).name, 'a', 'only away for a moment');
+  u.run(120, ['b']); assert.equal(u.room.running, false); assert.equal(u.last('b', 'lobby').riders.find(r => r.host).name, 'b', 'still gone when the lobby opened');
 });
 
 test('a silent phone leaves the lobby and is told to join again', () => {
@@ -155,9 +156,38 @@ test('messages that come too fast are ignored', () => {
 });
 
 test('a phone predicts its own horse from the snapshots', () => {
-  const t = setup(); t.start('a'); const start = t.last('a', 'start'), p = new Predictor(start.roster, start.you);
+  const t = setup(); t.start('a'); const start = t.last('a', 'start'), p = new Predictor(start);
   assert.equal(p.race.horses[p.me].id, start.you); assert.equal(p.race.horses[p.me].effort, 2);
   t.run(COUNTDOWN + 5, ['a']); const snap = t.last('a', 's'); p.rtt = 0; p.snapshot(snap.t, snap);
   const h = t.horse('a'), mine = p.race.horses[p.me];
   assert.ok(Math.abs(mine.s - h.s) < 1.5, `${mine.s} against ${h.s}`);
+});
+
+test('the host chooses the course and mode, everyone sees it, and the race uses it', () => {
+  const t = setup(); t.join('a'); t.join('b');
+  assert.deepEqual([t.last('b', 'lobby').course, t.last('b', 'lobby').mode, t.last('b', 'lobby').game], ['classic', 'normal', 'single']);
+  t.tell('b', { k: 'setup', game: 'single', course: 'hill', mode: 'expert' }); assert.equal(t.last('a', 'lobby').course, 'classic', 'only the host chooses');
+  t.tell('a', { k: 'setup', game: 'single', course: 'hill', mode: 'expert' }); assert.deepEqual([t.last('b', 'lobby').course, t.last('b', 'lobby').mode], ['hill', 'expert']);
+  for (const c of ['a', 'b']) t.tell(c, { k: 'ready', ready: true }); t.tell('a', { k: 'start' });
+  assert.equal(t.room.race.course.key, 'hill'); assert.equal(t.room.race.mode, 'expert');
+  const s = t.last('b', 'start'); assert.equal(s.course, 'hill'); assert.equal(s.mode, 'expert'); assert.ok(s.roster.every(q => typeof q.ability === 'number' && q.tired === false));
+});
+
+test('a person who drops and returns keeps the same horse and its bonus, and the phone predicts it', () => {
+  const t = setup(); t.start('a', 'b'); t.run(COUNTDOWN + 3, ['a', 'b']);
+  const horse = t.horse('b'), max = horse.max; assert.equal(horse.person, true);
+  t.room.close('b'); t.run(3, ['a']); assert.equal(horse.human, false); assert.equal(horse.person, true); assert.equal(horse.max, max);
+  t.join('b2', { token: 'token-b-0000', create: false }); assert.equal(t.room.horseOf(t.room.byCid('b2')), horse); assert.equal(horse.human, true);
+  const p = new Predictor(t.last('b2', 'start')); assert.equal(p.race.horses[p.me].max, max); assert.equal(p.race.horses[p.me].person, true);
+  assert.deepEqual(p.race.horses.map(h => h.max), t.room.race.horses.map(h => h.max));
+});
+
+test('a page older than the server is told to reload', () => {
+  const t = setup(); t.join('a'); t.tell('old', { k: 'join', name: 'o', style: 'leader', token: 'token-old-0000' });
+  assert.ok(t.last('old', 'lobby').riders.some(r => r.name === 'Reload the page')); assert.equal(t.room.members.length, 1);
+  t.tell('older', { k: 'join', v: VERSION - 1 || 1, name: 'o', style: 'leader', token: 'token-old-0001' }); assert.equal(t.room.members.length, 1);
+});
+
+test('only a test server listens to the test message', () => {
+  const t = setup(); t.join('a'); t.tell('a', { k: 'test', speed: 8, close: true }); assert.deepEqual(t.room.test, { speed: 1, close: false });
 });
