@@ -24,6 +24,12 @@
 
 Measured in the last version 2 run (`VERIFY: ALL PASSED`, 15 checks): own horse 99% within 0.26 m and rivals within 0.41 m at 60 to 90 ms one-way delay; own horse within 0.73 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 121 draw calls and 0.86 million triangles on any home straight (the hill), 64 and 0.71 million on the podium.
 
+## Read this first: this branch is not merged
+- This branch builds the Version 2 plan as it stood when the work started. All 15 checks of **that** plan pass here.
+- While it was being built, commit `f34180d` put a newer Version 2 plan on `main` (new spec, rules, acceptance tests, checksums and reference pictures).
+- So it was **not** merged or published: it does not meet the newer plan. The newer acceptance test cannot even load here, as `src/shared/coach.js` does not exist.
+- Left to do, for the newer plan: N1 to N8 in `docs/PLAN-2.md` on `main`, starting from this branch and merging `main` into it first (`docs/PROGRESS.md` conflicts). How much of this work carries over has not been assessed.
+
 ## Faults found in screenshots and fixed
 - The *Join* code row showed before *Join a race* was tapped.
 - Friends' name tags were deleted on the countdown screen.
