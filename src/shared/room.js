@@ -6,7 +6,7 @@ import { parse } from './protocol.js';
 
 export const TICK = 1 / 30, SNAP_EVERY = 2;       // simulate at 30 Hz, send at 15 Hz
 export const COUNTDOWN = 7;                       // 4 s to read the entry list, then 3, 2, 1
-export const SILENT_RACE = 1.6, SILENT_LOBBY = 15; // seconds without a message before a phone counts as gone
+export const SILENT_RACE = 1.6, SILENT_LOBBY = 45; // seconds without a message before a phone counts as gone
 export const EMPTY_GRACE = 10;                    // if every phone drops (rather than leaves), how long the race is kept
 export const RATE = 30, BURST = 60;               // messages a second allowed from one phone
 export const FIELDS = ['s', 'x', 'v', 'vx', 'steer', 'effort', 'stamina', 'heart', 'whips', 'burst', 'ph', 'done', 'bump'];
@@ -29,6 +29,7 @@ export class Room {
     c.tokens = Math.min(BURST, c.tokens + Math.max(0, now - c.at) * RATE); c.at = now;
     if (c.tokens < 1) return; c.tokens--;
     const m = parse(raw); if (!m) return;
+    const sender = this.byCid(cid); if (sender && !sender.away) sender.seen = now; // never sweep the phone that is talking
     this.sweep(now);
     if (m.k === 'ping') { this.send(cid, { k: 'pong', c: m.c }); }
     if (m.k === 'join') return this.join(cid, m, now);
@@ -41,6 +42,7 @@ export class Room {
     if (m.k === 'again') { if (!this.race) { for (const q of this.members) if (q.cid) this.send(q.cid, { k: 'again' }); this.lobby(); } return; }
     if (this.race) return;
     if (m.k === 'ready') { p.ready = m.ready; this.lobby(); }
+    else if (m.k === 'name') { p.name = m.name; this.lobby(); }
     else if (m.k === 'style') { p.style = m.style; this.lobby(); }
     else if (m.k === 'start') this.start(p, now);
   }

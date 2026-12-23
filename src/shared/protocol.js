@@ -1,6 +1,6 @@
 // The message format between phones and the room, and the checks on everything a phone sends.
 //
-// Phone to room:  join {name, style, token, create}  ready {ready}  style {style}  start  again  leave  away
+// Phone to room:  join {name, style, token, create}  ready {ready}  style {style}  name {name}  start  again  leave  away
 //                 in {steer: -1|0|1, effort: 0..3, whip: 1}  ping {c}
 // Room to phone:  lobby  start  s (snapshot)  result  again  pong  full  none  taken  dropped
 // Phones send intentions only. There is no message that carries a position.
@@ -27,6 +27,7 @@ export function parse(raw) {
       if (typeof m.token !== 'string' || !/^[a-z0-9-]{8,64}$/i.test(m.token) || !STYLE_KEYS.includes(m.style)) return null;
       return { k: 'join', name: cleanName(m.name), style: m.style, token: m.token, create: m.create === true };
     case 'ready': return { k: 'ready', ready: m.ready === true };
+    case 'name': return { k: 'name', name: cleanName(m.name) };
     case 'style': return STYLE_KEYS.includes(m.style) ? { k: 'style', style: m.style } : null;
     case 'start': case 'again': case 'leave': case 'away': return { k: m.k };
     case 'ping': return typeof m.c === 'number' && Number.isFinite(m.c) ? { k: 'ping', c: m.c } : null;
