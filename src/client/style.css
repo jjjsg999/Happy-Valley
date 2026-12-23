@@ -115,6 +115,7 @@ body:not([data-screen=race]) #snd{display:none}
 .course .map{width:100%;height:auto;display:block}
 .course div{display:grid;line-height:1.3}.course b{font:400 18px var(--big)}.course span{font-size:13px;color:#5b4d70}
 .courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media (max-width:359px){.courses{grid-template-columns:minmax(0,1fr)}}
 .course.mini{grid-template-columns:64px minmax(0,1fr);gap:6px;padding:4px 6px}.course.mini b{font-size:14px}.course.mini span{font-size:11px;line-height:1.25}
 .lines{margin:0;padding-left:20px;display:grid;gap:4px}
 /* picking a horse */
@@ -140,7 +141,7 @@ body[data-screen=photo] #cv,body[data-screen=podium] #cv{cursor:pointer}
 /* the podium */
 #podiumtags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ptag{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;color:#fff;border:2px solid #fff;border-radius:12px;padding:2px 8px;text-shadow:0 1px 2px #0009;line-height:1.2;max-width:31vw}
-.ptag b{font-size:14px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ptag small{font-size:11px;font-weight:800}.ptag span{font:400 16px var(--big)}
+.ptag b{font-size:14px;max-width:100%;text-align:center;overflow-wrap:anywhere}.ptag small{font-size:11px;font-weight:800}.ptag span{font:400 16px var(--big)}
 body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:center;width:max-content;max-width:94%;border-radius:20px;bottom:max(8px,3vh);padding-block:8px;gap:2px}
 /* no 3D: say so, never an empty background */
 #no3d{position:fixed;inset:0;z-index:20;background:var(--paper);display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;font-size:18px}
@@ -151,7 +152,7 @@ body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:cent
   #panel.countdown .course,#panel.countdown #modeline{display:none}ol.standings li{min-height:0}}
 @media (max-height:480px) and (min-width:640px){
   #panel.pick{max-width:900px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;column-gap:14px;align-content:start}
-  #panel.pick>.top,#panel.pick>p:not(.hint),#panel.pick>.course,#panel.pick>.hint,#panel.pick>b,#panel.pick>#friendsleft{grid-column:1}
+  #panel.pick>.top,#panel.pick>p:not(.hint),#panel.pick>.course,#panel.pick>.hint,#panel.pick>b,#panel.pick>#friendsleft,#panel.pick>#back{grid-column:1}
   #panel.pick>.horses,#panel.pick>.gates,#panel.pick>#ride{grid-column:2}
   #panel.pick>.horses{grid-row:1/span 3}
   #panel.opening{max-width:900px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:14px}#panel.opening>h2,#panel.opening>.courses{grid-column:1}#panel.opening>.lines,#panel.opening>p,#panel.opening>#topick{grid-column:2}#panel.opening>.courses{grid-row:span 3}
@@ -162,4 +163,4 @@ body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:cent
 #panel.lobby #actions>.row{background:var(--paper)}
 #panel.final>.row{position:sticky;bottom:-10px;background:var(--paper);box-shadow:0 0 0 6px var(--paper)}
 .horses button[disabled]{background:#e4d8c2!important;color:#6d5f80!important;opacity:1}
-@media (max-height:480px) and (min-width:640px){#panel.pick>.horses{align-self:start}}
+@media (max-height:480px) and (min-width:640px){#panel.pick>.horses{align-self:start}#panel.pick>#back{grid-column:2}}

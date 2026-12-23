@@ -27,7 +27,7 @@ export function pageError(where, text) { errors.push(`${where}: ${text}`); appen
 export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1, lang = 'en', locale = 'en-GB', fast = 0 } = {}) { // lang: null is a first visit. fast: the page's own clock runs this many times quicker (Ride alone races on it)
   const context = await b.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch, locale });
   if (lang) await context.addInitScript(k => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', k); } catch {} }, lang);
-  if (fast) await context.addInitScript(k => { const real = performance.now.bind(performance), start = real(); window.__fast = k; performance.now = () => start + (real() - start) * window.__fast; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(() => f(performance.now())); }, fast);
+  if (fast) await context.addInitScript(k => { const real = performance.now.bind(performance); let last = real(), made = last; window.__fast = k; performance.now = () => { const t = real(); made += (t - last) * window.__fast; last = t; return made; }; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(() => f(performance.now())); }, fast);
   const page = await context.newPage();
   const bad = t => { if (!expect.some(re => re.test(t))) pageError(label, t); };
   page.on('pageerror', e => bad(String(e)));

@@ -211,6 +211,7 @@ const riderName = r => r.person ? r.name || T.defaultName : T.rivals[r.bot];
 const riderColour = r => r.person ? RIDER_COLOURS[r.colour] : BOT_COLOURS[r.bot];
 
 // ---- the cup: opening and pick ----
+const leaveButton = () => button(T.home, 'quiet', () => home(), { id: 'back' }); // the AI rides on for a rider who leaves
 function showOpening() {
   openingEnds = now() + Math.max(0, cup.left - 30); // the opening takes the time in front of the first pick
   deadline = now() + cup.left;
@@ -242,7 +243,8 @@ function showPick() {
     friends.length > 0 && h('b', { textContent: T.others }),
     friends.length > 0 && h('ul', { className: 'riders', id: 'friendsleft' }, ...friends.map(r => h('li', { style: `border-left-color:${riderColour(r)}` }, h('span', { className: 'who', textContent: riderName(r) }),
       h('span', { className: 'tail', textContent: STYLE_KEYS.filter(k => canRide({ races: cup.of }, r, k)).map(k => T.styles[k][0]).join(T.comma) || T.none }),
-      h('span', { className: 'tail state', textContent: r.gone ? T.gone : r.away ? T.isAway : cup.picked.includes(r.id) ? `✓ ${T.hasPicked}` : T.choosingNow })))));
+      h('span', { className: 'tail state', textContent: r.gone ? T.gone : r.away ? T.isAway : cup.picked.includes(r.id) ? `✓ ${T.hasPicked}` : T.choosingNow })))),
+    leaveButton());
   tick();
 }
 function tick() { // the pick's clock
@@ -311,7 +313,7 @@ function photoFrame(t) {
   const horses = session.roster.map((_, i) => { const o = session.result.find(q => q.i === i), T_ = o.time || p.t1 + 3; return { s: len - NOSE - PHOTO_SPEED * (T_ - tau), x: session.lastX[i] ?? 1.2 + i * 1.2, ph }; });
   p.horses = horses;
   if (e >= run_ && !p.frozen) { p.frozen = true; document.body.classList.add('frozen'); $('photomargin').textContent = p.words; }
-  view.photo(horses); sound.hear(0.5);
+  view.photo(horses, (horses[p.pair[0].i].x + horses[p.pair[1].i].x) / 2); sound.hear(0.5);
   if (e >= run_ + PHOTO_HOLD) endPhoto();
 }
 function endPhoto() { if (screen === 'photo') showResult(); }
@@ -361,7 +363,7 @@ function showTable() {
   const fresh = screen !== 'table', over = cup.race >= cup.of, tapped = cup.tapped.includes(cup.you);
   const list = standingsList(cup.order, cup.prev, cup.gained);
   show('table', h('h2', { textContent: T.standings }), h('p', {}, h('b', { textContent: T.raceOf(cup.race, cup.of) })), list,
-    button(tapped ? T.waiting : over ? T.toPodium : T.nextRace, tapped ? 'btn dark' : 'main', () => net.send({ k: 'next' }), { id: 'nextrace', disabled: tapped }));
+    button(tapped ? T.waiting : over ? T.toPodium : T.nextRace, tapped ? 'btn dark' : 'main', () => net.send({ k: 'next' }), { id: 'nextrace', disabled: tapped }), leaveButton());
   if (!fresh || !cup.prev) return;
   const rows = [...list.children], height = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 0;
   const move = rows.map((li, k) => { const was = cup.prev.map(String).indexOf(li.dataset.id); return was < 0 ? 0 : (was - k) * height; });

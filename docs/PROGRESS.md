@@ -11,7 +11,14 @@
 | M5 finish | Done | `npm run verify` passes all 10 checks (`VERIFY: ALL PASSED`); home, lobby, countdown, race (portrait and landscape) and result with four phones in one room compared with `docs/reference/`; screen sizes 320x568, 430x932, 667x375 and 932x430 reviewed; `docs/PLAYTEST.md` |
 | Traditional Chinese | Done | `tests/browser/language.mjs`: first visit, home switch, Chinese and English phones in one race. Unit tests catch missing or untranslated text and missing letters |
 | Version 2 rules, with Normal and Expert | Proven, not in the game yet | `RULES=../next node --test acceptance/rules2.test.mjs` passes; balance and network figures in `next/README.md` |
-| Version 2 N1 rules, room, prediction | Done | `acceptance/rules2.test.mjs` 6/6 on `src/shared/`; network on Classic and Hill within limits (own horse 0.26 m at 60 to 90 ms, 0.72 m at 150 to 210 ms); unit test that a dropped person keeps horse and bonus |
+| Version 2 N1 rules, room, prediction | Done | `acceptance/rules2.test.mjs` on `src/shared/`; network on Classic and Hill within limits; unit test that a dropped person keeps horse and bonus |
+| Version 2 N2 four courses in 3D, maps, lobby choices | Done | Screenshots of each course at start, bend and straight, and the hill up and down, looked at beside `docs/reference/` |
+| Version 2 N3 Heart, sound, no-3D message | Done | `tests/browser/feel.mjs`: full, burning and empty Heart; each sound rendered offline, neither silent nor clipped. `trouble.mjs`: no 3D and lost 3D, in both languages |
+| Version 2 N4 photo finish | Done | `feel.mjs`: forced close finish on two phones, same order as the result, a tap skips it |
+| Version 2 N5 cup in the room and in *Ride alone* | Done | `tests/unit/cup.test.mjs`, including that a pick reaches no other phone before the reveal |
+| Version 2 N6 cup screens | Done | `tests/browser/cup.mjs`: four phones, a whole cup of three at real speed |
+| Version 2 N7 podium, cup of five with tired horses | Done | `tests/browser/alone.mjs` (offline); podium screenshots with people and AI riders in portrait and landscape |
+| Version 2 N8 trouble in a cup, screen sizes, checklist | Done | `tests/browser/cup-trouble.mjs`; screens reviewed at 320x568, 390x844, 844x390 and 932x430; `docs/PLAYTEST.md` |
 
 `npm run verify` runs every check. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
@@ -24,6 +31,25 @@ Measured in the last run: own horse 99% within 0.26 m and rivals within 0.45 m a
 - *Start* was below the fold in the lobby of a phone on its side.
 - Two button labels wrapped at 320 px.
 - Name tags hid each other or sat under the speech bubble.
+
+## Version 2: not tested
+- **No real phone at all.** Nothing about how it sounds or feels, whether Heart is strong enough, whether Normal is enjoyable, whether Expert is fair or the cup is fun. See `docs/PLAYTEST.md`.
+- Sounds were rendered offline and checked for level only. Nobody has heard them.
+- Frame rate on the hill, the long course and the podium, heat and battery.
+- Cups over a real network, and a real old page on a real phone (the test builds version 1 and runs it in Chromium).
+- Version 2 is not tested against the live Cloudflare site.
+
+## Version 2: choices made
+- The opening screen lasts 12 s before the 30 s pick starts. The table moves on after about 20 s, and the result goes to the table by itself.
+- *Another cup* or *Back to lobby* from any one rider moves everyone.
+- A rider who leaves a cup keeps their points; their horse is picked for them and ridden by the AI.
+- A host who drops briefly stays host.
+- A photo finish between two people further back freezes when the one ahead of that pair touches the line, and names the margin between them.
+- *Ride alone* runs the same room code on the phone itself, so it works offline.
+- The pick and table screens have a *Home* button, so a cup can be left.
+- A version 1 page left open is shown a lobby whose rider names say to reload, the only thing it can display.
+- A test-only server variable, `HV_TEST`, lets tests run races faster and force a close finish. The published Worker does not set it.
+- The podium's triangle budget is measured through the `?test=1` hook.
 
 ## Not tested
 - **No real phone, no iPhone Safari, no Android Chrome.** All browser tests used headless desktop Chromium with phone-sized windows and emulated touch.

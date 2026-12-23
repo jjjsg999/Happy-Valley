@@ -17,3 +17,20 @@ First put the game online (`docs/DEPLOY.md`). Use an iPhone with Safari first, t
 - [ ] **Ride alone** with flight mode switched on after the page has loaded.
 - [ ] **Chinese:** on an iPhone, choose 繁體中文 on the first visit, type a Chinese name with the usual keyboard, and race against a phone set to English.
 - [ ] **Names and colours:** can you pick out your friends by tag, strip and radar at a glance?
+
+# Version 2 checklist
+
+Also untried on any real phone. Each line needs a person to judge it.
+
+- [ ] **Sound:** hooves, bell, clang, whip crack and crowd sound right and at a sensible volume. The sound switch turns them off and is remembered.
+- [ ] **iPhone silent switch:** with the ringer off, a web page makes no sound. Is that expected, or confusing?
+- [ ] **Heart:** can you see it fill and burn without looking away from the race? Does a full Heart feel strong in the sprint?
+- [ ] **First race, Normal:** someone new can finish, enjoy it, and understand the tip on the result screen.
+- [ ] **Expert:** a fair challenge for someone who knows the game.
+- [ ] **Courses:** Dash, Hill and Long each feel different. On the hill, can you tell when you are going up and down?
+- [ ] **Photo finish:** exciting, and the margin can be read before it moves on.
+- [ ] **A cup of three with friends:** picking is quick enough, the reveal is fun, the table is readable, and it feels fair to the last race.
+- [ ] **A cup of five:** tired horses change what people pick.
+- [ ] **Leaving and returning in a cup:** lock a phone while picking and between races. The same rider and points come back.
+- [ ] **Old page:** a phone that had version 1 open before the update is told to reload.
+- [ ] **Smooth and cool:** the hill, the long course and the podium run without stutter; battery and heat after a cup of five are acceptable.

@@ -104,14 +104,14 @@ export class View {
   }
 
   // ---- photo finish: the line from the side. horses: [{x, s (of the point the rules measure), ph}] in gate order. ----
-  photo(horses) {
+  photo(horses, near) { // near: how far out from the rail the two horses in question are
     if (this.dead) return;
-    const w = this.world, c = this.cam, len = this.course.len; this.still = null;
-    w.finishArch.visible = false; c.aspect = this.w / this.h;
-    c.fov = Math.max(30, Math.min(72, 2 * Math.atan(0.34 / c.aspect) * 180 / Math.PI)); c.updateProjectionMatrix();
-    at(this.course, len, -7.5, 3.1, c.position); c.lookAt(at(this.course, len, 6, 1.0));
+    const w = this.world, c = this.cam, len = this.course.len, out = 3.4, depth = out + near; this.still = null;
+    w.finishArch.visible = false; c.aspect = this.w / this.h; // 3.6 m to each side of the line, as far as a lens can give it
+    c.fov = Math.max(16, Math.min(70, 2 * Math.atan(3.6 / depth / c.aspect) * 180 / Math.PI)); c.updateProjectionMatrix();
+    at(this.course, len, -out, 2.9, c.position); c.lookAt(at(this.course, len, near, c.aspect > 1 ? 1.9 : 1.1)); // a wide screen leaves room for the words above the horses
     horses.forEach((h, i) => { const m = w.horses[i]; m.pose({ ...h, v: 17.5, vx: 0, effort: 3, done: 0, burst: 0 }, 0.3, this.course); m.root.visible = Math.abs(h.s - len) < 40; });
-    w.focus(at(this.course, len - 2, 6, 0), 24); w.cheer(performance.now() / 1000, 1); this.paint();
+    w.focus(at(this.course, len - 2, near, 0), 24); w.cheer(performance.now() / 1000, 1); this.paint();
   }
 
   // ---- podium: three blocks beside the finish line. riders: [{colour}] for 1st, 2nd and 3rd. ----

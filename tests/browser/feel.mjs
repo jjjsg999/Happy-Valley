@@ -14,7 +14,7 @@ try {
   await p.reload(); await p.waitForSelector('#sound'); assert.equal((await state(p)).sound.on, false, 'remembered'); await p.click('#sound');
 
   // a race: sounds play after the first tap, stop when hidden, and Heart shows
-  await p.click('#alone'); await p.click('#start'); await onScreen(p, 'race', 60000); await drive(p, 2);
+  await p.click('#alone'); await p.click('#start'); await onScreen(p, 'race', 60000); await drive(p, 1); // settled in the pack, where a Stalker is happy
   await until(p, s => s.sound.context === 'running' && s.sound.played.bell === 1 && s.sound.played.clang === 1 && s.sound.played.hoof > 3, 'the bell, the clang and hooves', 60000);
   await p.click('#snd'); assert.equal((await state(p)).sound.on, false); const quiet = (await state(p)).sound.played.hoof; await sleep(800); assert.equal((await state(p)).sound.played.hoof, quiet, 'silent when off'); await p.click('#snd');
   await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -38,7 +38,7 @@ try {
   await p.context().close();
 
   // a close finish forced by a test server, seen on two phones
-  const a = await phone(b, 'Ann'), ben = await phone(b, 'Ben', { width: 844, height: 390 }), two = [a, ben];
+  const a = await phone(b, 'Ann', { fast: 1 }), ben = await phone(b, 'Ben', { width: 844, height: 390 }), two = [a, ben];
   const code = await createRace(a, 'Ann'); await joinByCode(ben, 'Ben', code);
   await a.evaluate(() => window.__hv.send({ k: 'test', speed: 4, close: true }));
   await (await readyAll(two)).click('#start'); await Promise.all(two.map(q => onScreen(q, 'race', 40000))); await drive(a, 2); await drive(ben, 2);
@@ -53,14 +53,15 @@ try {
     assert.match(await ben.locator('#photomargin').textContent(), /by a (nose|short head|head|neck)/); await shot(ben, 'photo-finish-landscape');
     const inPicture = frozen.photo.horses.map((h, i) => ({ i, s: h.s })).sort((x, y) => y.s - x.s).map(o => o.i);
     assert.deepEqual(inPicture, frozen.result, 'the horses are in the order of the result');
-    assert.ok(Math.abs(frozen.photo.horses[frozen.result[0]].s + 1.8 - len) < 0.05, 'the winner’s nose on the line');
+    assert.ok(Math.abs(frozen.photo.horses[first].s + 1.8 - len) < 0.05, 'the nose of the one ahead is on the line');
   }
   const ends = await Promise.all(two.map(q => onScreen(q, 'result', 20000)));
-  assert.equal(ends[0].result.join(), ends[1].result.join(), 'same order on both, and as in the photo'); assert.equal(ends[0].result[0], first); assert.equal(ends[0].result[1], second);
+  assert.equal(ends[0].result.join(), ends[1].result.join(), 'same order on both, and as in the photo'); assert.equal(ends[0].result.indexOf(first) + 1, ends[0].result.indexOf(second), 'the pair finished one behind the other');
   await a.click('#again'); await Promise.all(two.map(q => onScreen(q, 'lobby')));
   // once more, to take the picture in portrait
   await (await readyAll(two)).click('#start'); await Promise.all(two.map(q => onScreen(q, 'race', 40000))); await drive(a, 2); await drive(ben, 2);
-  await until(a, s => s.screen === 'photo' && s.photo?.frozen, 'the freeze in portrait', 150000); await shot(a, 'photo-finish-portrait');
+  // the freeze is short and a screenshot here is slow, so the test stops this phone's clock on it
+  await a.waitForFunction(() => { const s = window.__hv.state(); if (s.screen !== 'photo' || !s.photo?.frozen) return false; window.__fast = 0; return true; }, null, { polling: 50, timeout: 150000 }); await shot(a, 'photo-finish-portrait'); await fast(a, 1);
   console.log('  photo finish on two phones: same order as the result, a tap skips it');
   assert.deepEqual(errors, []);
 } finally { await b.close(); stop(); }

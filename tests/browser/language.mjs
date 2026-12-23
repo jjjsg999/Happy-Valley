@@ -54,6 +54,7 @@ try {
   const check = async (name, extra = []) => {
     await fits(ming, `${name} (Chinese)`); await fits(ann, `${name} (English)`); assert.deepEqual(await english(ming, 'Ann', ...extra), [], name); assert.equal(await chinese(ann), false, name);
     await shot(ming, `zh-${name}`); await shot(ann, `en-${name}-landscape`);
+    await ming.setViewportSize({ width: 844, height: 390 }); await ming.waitForTimeout(500); await fits(ming, `${name} (Chinese, on its side)`); await shot(ming, `zh-${name}-landscape`); await ming.setViewportSize({ width: 360, height: 640 });
   };
   await check('cup-lobby');
   await (await readyAll(two)).click('#start');
