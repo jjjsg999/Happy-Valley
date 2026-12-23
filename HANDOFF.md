@@ -1,11 +1,11 @@
 # Happy-Valley: setup handoff (2026-12-23)
 
 ## State in one line
-The cloud environment and repository are ready. No project code exists, and the project's purpose is not yet defined.
+The cloud environment and repository are ready. The game is specified in `docs/SPEC.md`, and version 1 is ready to build from `docs/PLAN.md`.
 
 ## Repository
 - URL: https://github.com/jjjsg999/Happy-Valley
-- Branch: `main`, containing only `README.md` and this handoff
+- Branch: `main`. Start with `README.md`, which lists everything here
 - Visibility: **public**, so commit no secrets or private data
 - Push access: GitHub lists push permission and `git push --dry-run` succeeded. This file was added by the first push.
 - Clone path in the setup session: `/home/user/happy-valley` (shallow clone)
@@ -23,14 +23,11 @@ The cloud environment and repository are ready. No project code exists, and the 
 - A new session needs this repository selected (or attached) when it starts.
 - Files that are not pushed are lost when the cloud container is reclaimed.
 
-## Not yet decided
-- What the project does and who will use it
-- Language, framework and hosting
-- What "done" means for the first version
-- Whether the repository stays public
+## Decided since
+- **Project:** a horse racing game for 1 to 4 phones in one shared race. See `docs/SPEC.md`.
+- **Stack:** Three.js in the browser, a Cloudflare Worker with Durable Objects for the race rooms, plain JavaScript, Vite.
+- **Done means:** `npm run verify` passes everything listed in `docs/PLAN.md`.
 
-## Next steps
-1. Define the goal and the success criteria for the first version.
-2. Choose the stack and agree a project structure.
-3. Add `CLAUDE.md`, a fuller `README.md`, `.gitignore` and tests.
-4. Once dependencies exist, consider adding a setup script to the environment.
+## Still open
+- Whether the repository stays public.
+- Connecting Cloudflare to the repository. See `docs/DEPLOY.md`.
