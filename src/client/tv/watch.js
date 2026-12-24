@@ -159,6 +159,6 @@ export class Watch {
   stop(message = '') { clearTimeout(this.again); clearTimeout(this.build); this.abort.abort(); this.net?.leave(); this.sound.quiet(); try { this.lock?.release(); } catch {} this.exit(message); }
   state() { // for the browser tests
     const s = this.session, b = this.big; return { at: this.at, code: this.code, view: b?.mode, mode: this.box.dataset.mode, shot: b?.dir?.shot, seq: this.seq?.phase, photo: this.seq?.shot && { place: this.seq.shot.place, margin: this.seq.shot.margin }, raceT: s?.p.race.t, late: s?.late, course: b?.c?.key, time: b?.world?.time, final: !!b?.world?.final,
-      horses: s?.p.race.horses.map(h => h.s), result: s?.result?.map(o => o.i), lobby: this.lobby, cup: this.cup, info: b?.info, frames: this.frames, sound: this.sound.state(), riders: b?.riders };
+      horses: s?.p.race.horses.map(h => h.s), result: s?.result?.map(o => o.i), lobby: this.lobby, cup: this.cup, info: b?.info, programs: b?.r.info.programs.length, frames: this.frames, sound: this.sound.state(), riders: b?.riders };
   }
 }
