@@ -12,7 +12,7 @@ function check(name, ...commands) {
   const line = `${ok ? 'PASS' : 'FAIL'} ${results.length + 1}. ${name}`; results.push({ ok, line }); console.log(line);
 }
 
-// The fifteen checks under "What verify must run" in docs/PLAN-2.md, in that order.
+// The fifteen checks under "What verify must run" in docs/PLAN-2.md, in that order, and since then smooth.mjs and screen.mjs.
 check('Frozen files unchanged', 'sha256sum -c acceptance/checksums.txt');
 check('Race and cup rules as tuned', 'node --test --test-reporter=spec acceptance/rules2.test.mjs');
 check('Unit tests, with the cup in the room and every glossary line', 'node --test --test-reporter=spec tests/unit/*.test.mjs');
@@ -30,6 +30,7 @@ check('Browser: a cup of three on four phones', 'node tests/browser/cup.mjs');
 check('Browser: cup trouble', 'node tests/browser/cup-trouble.mjs');
 check('Browser: a cup of five alone, offline', 'node tests/browser/alone.mjs');
 check('Feel: sounds, sound switch, Heart, coaching on and off, replay and photo', 'node tests/browser/feel.mjs');
+check('Browser: a computer as the big screen, for a race and a cup', 'node tests/browser/screen.mjs');
 stop();
 check('No page errors and no secrets', 'node scripts/secrets.mjs');
 

@@ -29,6 +29,7 @@ let name = cleanName(stored(localStorage, 'hv-name')), style = STYLE_KEYS.includ
 let token = stored(sessionStorage, 'hv-token'); if (!token) { token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); store(sessionStorage, 'hv-token', token); }
 // net is the line to the room: a Net to the server, or a Local room for Ride alone.
 let screen = 'home', net = null, lobby = null, cup = null, session = null, run = null, photo = null, coach = null, podium = null, wake = null, last = 0;
+let big = null; // set while this page is a big screen that only watches: see tv/watch.js
 let choice = {}, openingEnds = 0, opened = false, sendPrefs = false, deadline = 0, tableFrom = '';
 const solo = () => !!net?.local;
 // what the host chose last time
@@ -83,7 +84,7 @@ function setup(then) {
 
 // ---- home ----
 function home(message = '') {
-  net?.leave(); net = null; lobby = null; cup = null; session = null; leaders = []; letSleep(); sound.quiet();
+  net?.leave(); net = null; lobby = null; cup = null; session = null; leaders = []; letSleep(); sound.quiet(); sound.hush(false);
   history.replaceState(null, '', location.pathname + (testing ? '?test=1' : ''));
   const other = language === 'zh' ? 'en' : 'zh';
   const code = h('input', { id: 'code', maxLength: 4, placeholder: 'ABCD', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, 'aria-label': T.codeLabel, style: 'text-transform:uppercase;letter-spacing:.2em;text-align:center', onkeydown: e => { if (e.key === 'Enter') joinTyped(); } });
@@ -93,8 +94,27 @@ function home(message = '') {
     h('label', {}, h('b', { textContent: T.nameLabel }), nameInput()),
     button(T.create, 'main', () => enter(makeCode(), { create: true }), { id: 'create' }),
     h('div', { className: 'row' }, button(T.join, 'btn', () => { joinRow.hidden = false; code.focus(); }, { id: 'join' }), button(T.alone, 'btn', rideAlone, { id: 'alone' })),
-    joinRow, button('', 'quiet', flipSound, { id: 'sound' }), h('p', { className: 'credit', textContent: T.credit }));
+    joinRow, roomy() && button(T.watch, 'btn dark', () => watchMenu(), { id: 'watch' }), button('', 'quiet', flipSound, { id: 'sound' }), h('p', { className: 'credit', textContent: T.credit }));
   soundButtons(); note(message); showBackdrop();
+}
+// ---- a computer that only watches: it takes no riding place ----
+const roomy = () => matchMedia('(min-width: 900px) and (min-height: 480px) and (any-hover: hover)').matches; // a computer, not a phone
+function watchMenu() {
+  const code = h('input', { id: 'watchcode', maxLength: 4, placeholder: 'ABCD', autocomplete: 'off', spellcheck: false, 'aria-label': T.codeLabel, style: 'text-transform:uppercase;letter-spacing:.2em;text-align:center', onkeydown: e => { if (e.key === 'Enter') go(); } });
+  const go = () => { const c = code.value.trim().toUpperCase(); if (!CODE_RE.test(c)) return note(T.badCode); watchRoom(c); };
+  note(''); show('watchmenu', h('h2', { textContent: T.watchTitle }), h('p', { textContent: T.watchHint }), button(T.watchNew, 'main', () => watchRoom(makeCode(), { create: true }), { id: 'watchnew' }),
+    h('label', {}, h('b', { textContent: T.watchCode }), h('div', { className: 'row' }, code, button(T.watchGo, 'btn dark', go, { id: 'watchgo' }))), button(T.home, 'btn', () => home(), { id: 'back' }));
+}
+async function watchRoom(code, how = {}, full = true) {
+  net?.leave(); net = null; note(''); const root = $('tv'); root.hidden = false; screen = 'watch'; document.body.dataset.screen = 'watch'; document.activeElement?.blur(); let rested = false;
+  if (full && !testing) root.requestFullscreen?.()?.catch(() => {}); // at once: a browser allows it only straight after a click
+  const { Watch } = await import('./tv/watch.js');
+  big = new Watch({ root, code, how, sound, testing, ready: () => { rested = true; view.rest(); panel.replaceChildren(); },
+    exit: message => {
+      big = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (rested) { store(sessionStorage, 'hv-say', message); return location.replace(location.pathname + (testing ? '?test=1' : '')); } // this page has let go of its own picture: start afresh
+      root.hidden = true; home(message);
+    } });
 }
 const who = () => ({ name, style, token });
 function enter(code, how = {}) {
@@ -124,7 +144,7 @@ function received(m) {
   if (m.k === 'again') { session = null; cup = null; opened = false; sound.quiet(); if (screen !== 'home' && screen !== 'lobby') showLobby(); }
 }
 function lobbyNews(m) {
-  const first = !lobby; lobby = m; note('');
+  const first = !lobby; lobby = m; note(''); sound.hush(m.screens > 0); document.body.classList.toggle('hushed', m.screens > 0); // a big screen in the room makes the sound
   const pace = m.racing && session ? 500 : 4000; if (net.every !== pace) net.pace(pace);
   const mine = m.riders.find(r => r.id === m.you); if (mine) style = mine.style;
   if (sendPrefs && mine?.host) { sendPrefs = false; net.send({ k: 'setup', ...prefs() }); }
@@ -199,6 +219,7 @@ function showLobby() {
       me.host && button(T.start, 'main', () => net.send({ k: 'start' }), { id: 'start', disabled: !all })),
     (!me.host || !all) && h('p', { textContent: all ? T.waitHost : T.waitReady }),
   ];
+  actions.push(h('p', { className: 'hint', id: 'screentip', textContent: `📺 ${lobby.screens ? T.screenOn : T.screenTip}` }));
   if (again) { // only the parts that change are redrawn, so a name being typed is not interrupted
     $('riders').replaceWith(riders); $('actions').replaceChildren(...actions.filter(Boolean)); return;
   }
@@ -449,6 +470,7 @@ function loop(ms) {
   requestAnimationFrame(loop);
   const t = now(), dt = Math.min(0.5, (ms - last) / 1000 || 0.016); last = ms;
   if (document.hidden) return;
+  if (big) return big.frame(t, dt);
   if (solo()) net.frame(dt);
   if (screen === 'countdown' || screen === 'race') { if (session) raceFrame(t, dt); }
   else if (screen === 'replay' || screen === 'photo') photoFrame(t);
@@ -463,6 +485,7 @@ function loop(ms) {
 async function keepAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch {} }
 function letSleep() { try { wake?.release(); } catch {} wake = null; }
 document.addEventListener('visibilitychange', () => {
+  if (big) return;
   const racing = screen === 'race' || screen === 'countdown';
   if (document.hidden) { controls.release(); if (racing && !solo()) net?.send({ k: 'away' }); return; }
   last = performance.now();
@@ -475,10 +498,11 @@ addEventListener('pagehide', () => controls.release());
 (async () => {
   await Promise.race([document.fonts.load('20px "Titan One"'), new Promise(r => setTimeout(r, 1000))]).catch(() => {});
   const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
-  const begin = () => { home(); if (CODE_RE.test(room)) enter(room, { link: true }); }; // a shared link goes straight to the lobby; a reload during a race comes back to the same horse
+  const watching = (new URLSearchParams(location.search).get('screen') || '').toUpperCase(), said = stored(sessionStorage, 'hv-say'); store(sessionStorage, 'hv-say', '');
+  const begin = () => { if (CODE_RE.test(watching)) return watchRoom(watching, { link: true }, false); home(said); if (CODE_RE.test(room)) enter(room, { link: true }); }; // a shared link goes straight to the lobby; a reload during a race comes back to the same horse
   const chosen = stored(localStorage, 'hv-lang');
   speak(LANGUAGES[chosen] ? chosen : guessLanguage(navigator.languages));
-  if (LANGUAGES[chosen]) begin(); else setup(begin); // the first visit asks for a language and a name
+  if (LANGUAGES[chosen] || CODE_RE.test(watching)) begin(); else setup(begin); // the first visit asks for a language and a name
   requestAnimationFrame(loop);
 })();
 
@@ -489,7 +513,8 @@ if (testing) window.__hv = { // read-only game state for the browser tests, plus
     cup, photo: photo && { phase: photo.phase, pair: [photo.shot.first, photo.shot.second], place: photo.shot.place, margin: photo.shot.margin, line: photo.line, box: photo.box }, sound: sound.state(), bubble: run?.said ?? '', coach: coach ? run?.key ?? null : undefined, coaching: !!coach, report: session?.report, railGap: session && screen === 'race' && !view.dead ? view.railGap(session.me) : null }),
   cut: () => { if (net) { net.held = true; net.ws?.close(); net.ws = null; clearInterval(net.pinger); } },
   restore: () => { if (net) { net.held = false; net.since = 0; session?.resync?.(); net.open(); } },
-  send: m => net?.send(m), // only a test server listens to {k: 'test'}
+  screen: () => big?.state(), big: () => big,
+  send: m => (net ?? big?.net)?.send(m), // only a test server listens to {k: 'test'}
   renderPeak,
   arch: () => ({ course: view.world?.course?.key ?? view.key, time: view.world?.time, final: !!view.world?.final }), // what the 3D world is built as
   peak: () => { const p = view.peak; view.peak = { calls: 0, triangles: 0 }; return p; }, // the dearest frame since last asked

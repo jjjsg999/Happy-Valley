@@ -84,7 +84,7 @@ function glowTexture() { const c = document.createElement('canvas'); c.width = c
 
 
 // Everything both places share: the frame of the course, ways to build a tower, and what to do with the finished lists.
-function kit(world, { course, night, look, R, near, ground, inst, mat }) {
+function kit(world, { course, night, look, R, near, ground, inst, mat, tv }) {
   const lap = lapOf(course), size = LAPS[course.place].lap, S = world.scene, B = new Blocks(), people = new Blocks(), heading = lap(0).a, rnd = (a, b) => a + R() * (b - a), any = l => l[R() * l.length | 0];
   const at = (d, x, y = 0) => { const p = lap(d, x); return new THREE.Vector3(p.x, y, p.z); }, rise = (d, x) => ground(course.len - d, x);
   const mid = [0, 0]; for (let k = 0; k < 40; k++) { const p = lap(k / 40 * size); mid[0] += p.x / 40; mid[1] += p.z / 40; }
@@ -112,8 +112,9 @@ function kit(world, { course, night, look, R, near, ground, inst, mat }) {
     // The part of the lap that this course does not use: turf and two rails.
     rest(from, to) { const shut = d => { const p = lap(d, 7); return near(p.x, p.z) < 9; }; for (let d = from; d > to; d -= 20) B.sweep(lap, d, d - 20, 5, [{ a: [-0.6, -0.03], b: [16, -0.03], c: look.turf[(d / 20 | 0) & 1] }, { a: [-0.2, 0.95], b: [-0.2, 1.1], c: look.rail }, { a: [15.6, 0.95], b: [15.6, 1.1], c: look.rail }], { skip: shut }); },
     // Lights on tall thin poles.
-    masts(list) { const pole = [], head = [], glow = []; for (const [d, x, h] of list) { const p = at(d, x), y = rise(d, x); if (near(p.x, p.z) < 12) continue; pole.push({ p: p.clone().setY(y + h / 2), k: [1, h, 1] }); const top = p.clone().setY(y + h); head.push({ p: top, ry: lap(d).a }); glow.push(top.x, top.y, top.z); }
-      inst(new THREE.CylinderGeometry(0.16, 0.3, 1, 7), mat({ color: night ? '#aab2c8' : '#d3d8da' }), pole, false); inst(new THREE.BoxGeometry(0.8, 2.3, 4.6), new THREE.MeshStandardMaterial({ color: night ? '#ffffff' : '#7d868c', emissive: '#f4f8ff', emissiveIntensity: night ? 2.4 : 0.05 }), head, false);
+    masts(list) { const pole = [], inside = [], head = [], glow = []; for (const [d, x, h] of list) { const p = at(d, x), y = rise(d, x); if (near(p.x, p.z) < 12) continue; (tv && x < 0 ? inside : pole).push({ p: p.clone().setY(y + h / 2), k: [1, h, 1] }); const top = p.clone().setY(y + h); head.push({ p: top, ry: lap(d).a }); glow.push(top.x, top.y, top.z); }
+      for (const l of [pole, inside]) if (l.length) { const m = inst(new THREE.CylinderGeometry(0.16, 0.3, 1, 7), mat({ color: night ? '#aab2c8' : '#d3d8da' }), l, false); if (l === inside) this.inner = m; } // the poles inside the track can be hidden from the big screen's wide camera
+      inst(new THREE.BoxGeometry(0.8, 2.3, 4.6), new THREE.MeshStandardMaterial({ color: night ? '#ffffff' : '#7d868c', emissive: '#f4f8ff', emissiveIntensity: night ? 2.4 : 0.05 }), head, false);
       if (night) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(glow, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ size: 26, map: glowTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.8 })); m.frustumCulled = false; S.add(m); } },
     tent(d, x, blue) { const p = lap(d, x), h = 2.5, w = 2.1, q = [[-w, -w], [w, -w], [w, w], [-w, w]].map(([u, v]) => [p.x + Math.cos(p.a) * u + Math.sin(p.a) * v, h, p.z - Math.sin(p.a) * u + Math.cos(p.a) * v]), tip = [p.x, h + 1.7, p.z];
       q.forEach((a, k) => { const b = q[(k + 1) % 4], n = [(a[0] + b[0]) / 2 - p.x, 1.2, (a[2] + b[2]) / 2 - p.z], l = Math.hypot(...n), m = n.map(v => v / l), dn = y => v => [v[0], y, v[2]]; B.quad(a, b, tip, tip, m, blue); B.quad(dn(h - 0.42)(a), dn(h - 0.42)(b), b, a, m, '#ffffff'); B.box(a[0], a[2], p.a, 0.09, 0.09, 0, h, '#e8ecef'); }); },
@@ -204,4 +205,4 @@ function shatin(k) {
 }
 
 // Builds the place around a course. Returns where people sit (from, to: metres before the finish; x, y) and where trees stand (metres before the finish, x, size).
-export function surround(world, options) { const k = kit(world, options), out = (options.course.place === 'valley' ? valley : shatin)(k); k.finish(); return { ...out, lap: k.lap }; }
+export function surround(world, options) { const k = kit(world, options), out = (options.course.place === 'valley' ? valley : shatin)(k); k.finish(); return { ...out, lap: k.lap, inner: k.inner }; }

@@ -58,3 +58,9 @@ export class Shared extends Session {
     return { race, me: horses[this.index] };
   }
 }
+
+// The race as a big screen sees it. Nobody rides here, so it shows each horse where the server last had it, moved on by the moment since, and not ahead of the server as a phone does.
+export class Watched extends Shared {
+  constructor(start, now) { super(start, 0, now); this.late = start.t > 0; }
+  get ready() { return !this.late || this.p.clock !== null; } // a screen that comes in mid-race has nothing to show until the first news
+}

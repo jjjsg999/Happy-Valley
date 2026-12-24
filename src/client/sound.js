@@ -35,7 +35,8 @@ export async function renderPeak(name, level) {
 
 export function makeSound() {
   let on = true; try { on = localStorage.getItem('hv-sound') !== '0'; } catch {}
-  let ctx = null, out = null, crowd = null, tapped = false; const played = { hoof: 0, bell: 0, clang: 0, crack: 0 };
+  let ctx = null, out = null, crowd = null, tapped = false, hushed = false; // hushed: a big screen in the room makes the sound instead
+  const played = { hoof: 0, bell: 0, clang: 0, crack: 0 };
   const beats = new Map(); // horse index -> last quarter of its stride heard
   function wake() { // phones allow sound only after a tap
     tapped = true; if (!on || document.hidden) return;
@@ -44,7 +45,7 @@ export function makeSound() {
       if (ctx.state !== 'running') ctx.resume();
     } catch {}
   }
-  const ready = () => on && ctx && ctx.state === 'running' && !document.hidden;
+  const ready = () => on && !hushed && ctx && ctx.state === 'running' && !document.hidden;
   const play = (name, loud, pan = 0) => { if (!ready()) return; let to = out; if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(out); to = p; } SOUNDS[name](ctx, to, ctx.currentTime + 0.01, loud); played[name]++; };
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) ctx?.suspend(); else if (tapped) wake(); });
@@ -53,7 +54,9 @@ export function makeSound() {
   return {
     get on() { return on; },
     set(v) { on = v; try { localStorage.setItem('hv-sound', v ? '1' : '0'); } catch {} if (on) wake(); else { quiet(); ctx?.suspend(); } },
-    state: () => ({ on, tapped, context: ctx?.state ?? 'none', played: { ...played }, crowd: crowd ? crowd.gain.value : 0 }),
+    get tapped() { return tapped && ctx?.state === 'running'; },
+    hush(v) { if (hushed === v) return; hushed = v; if (v) quiet(); },
+    state: () => ({ on, tapped, hushed, context: ctx?.state ?? 'none', played: { ...played }, crowd: crowd ? crowd.gain.value : 0 }),
     gate() { play('bell', 1); play('clang', 1); },
     whip() { play('crack', 1); },
     quiet, hear,

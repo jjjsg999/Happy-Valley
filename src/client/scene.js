@@ -255,7 +255,7 @@ export class World {
     if (CO.hills.length) { this.skirt(EDGE[0], EDGE[0] - SIDE, L.infield); this.skirt(W + EDGE[1], W + EDGE[1] + SIDE, L.out); }
     const path = []; for (let s = START; s <= END; s += 10) path.push(at(s, 0));
     const near = (x, z) => { let m = 1e9; for (const p of path) m = Math.min(m, (p.x - x) ** 2 + (p.z - z) ** 2); return Math.sqrt(m); }; // metres to the nearest point of the rail
-    const { seats, trees, lap } = surround(this, { course: CO, night: NIGHT, look: L, R, near, ground, inst: (...q) => this.inst(...q), mat: q => this.mat(q) }); this.finish(R);
+    const { seats, trees, lap, inner } = surround(this, { course: CO, night: NIGHT, look: L, R, near, ground, tv: this.tv, inst: (...q) => this.inst(...q), mat: q => this.mat(q) }); this.inner = inner; this.finish(R);
     // running rails
     const post = [], cap = []; for (let s = START; s < END; s += 2.5) { post.push({ p: V(s, -0.2, 0.5), ry: a(s) }); post.push({ p: V(s, W + 0.6, 0.5), ry: a(s) }); }
     if (!HV) for (let s = START; s < END; s += 6) for (const x of [-16.2, -30.2]) post.push({ p: V(s, x, 0.5), ry: a(s) });

@@ -14,6 +14,7 @@ export const EMPTY_GRACE = 10;                    // if every phone drops (rathe
 export const CUP_GRACE = 60;                      // and how long a cup is kept
 export const RATE = 30, BURST = 60;               // messages a second allowed from one phone
 export const PICK_TIME = 30, OPENING_TIME = 12;    // the first pick also has the opening screen in front of it
+export const SCREENS_MAX = 4;                     // big screens that may watch one room
 export const TABLE_TIME = 35;                     // seconds after the result, which leaves time for a photo
 export const FIELDS = ['s', 'x', 'v', 'vx', 'steer', 'effort', 'stamina', 'heart', 'whips', 'burst', 'ph', 'done', 'bump', 'kick'];
 const r3 = n => Math.round(n * 1000) / 1000;
@@ -24,6 +25,7 @@ export class Room {
     Object.assign(this, { send, rnd, code, local, testing });
     this.members = []; // in join order: {id, token, name, style, ready, cid, away, seen}
     this.conns = new Map(); // cid -> {tokens, at}
+    this.screens = new Map(); // big screens that only watch: cid -> {seen, away}. They take no riding place and never hold a room open
     this.settings = { game: 'single', course: 'valley1200', time: 'night', mode: 'normal', random: false };
     this.nextId = 1; this.now = 0; this.reset();
   }
@@ -46,9 +48,12 @@ export class Room {
     c.tokens = Math.min(BURST, c.tokens + Math.max(0, now - c.at) * RATE); c.at = now;
     if (c.tokens < 1) return; c.tokens--;
     const m = parse(raw); if (!m) return;
-    const sender = this.byCid(cid); if (sender && !sender.away) sender.seen = now; // never sweep the phone that is talking
+    const sender = this.byCid(cid), screen = this.screens.get(cid); if (sender && !sender.away) sender.seen = now; // never sweep the phone that is talking
+    if (screen) screen.seen = now;
     this.sweep(now);
     if (m.k === 'ping') { this.send(cid, { k: 'pong', c: m.c }); }
+    if (m.k === 'watch') return this.watch(cid, m, now);
+    if (screen) return this.screenSays(cid, screen, m);
     if (m.k === 'join') return this.join(cid, m, now);
     const p = this.byCid(cid); if (!p) return;
     p.seen = now;
@@ -78,7 +83,7 @@ export class Room {
       if (this.phase === 'lobby') { p.name = m.name || p.name; p.away = false; }
       else this.comeBack(p, false);
     } else {
-      if (!this.members.length && !m.create) return this.send(cid, { k: 'none' });
+      if (!this.members.length && !this.screens.size && !m.create) return this.send(cid, { k: 'none' });
       if (this.members.length && m.create) return this.send(cid, { k: 'taken' });
       if (this.members.length >= RIDERS_MAX) return this.send(cid, { k: 'full' });
       const colour = [0, 1, 2, 3].find(k => !this.members.some(q => q.colour === k));
@@ -90,6 +95,26 @@ export class Room {
     this.lobby();
     if (this.horseOf(p)) this.send(cid, this.startMessage(p)); else this.cupState();
   }
+  // ---- a big screen, watching ----
+  // create: open an empty room, which the first phone to join then hosts.
+  watch(cid, m, now) {
+    if (this.byCid(cid) || this.screens.has(cid)) return;
+    if (m.v < VERSION) return this.send(cid, { k: 'old' });
+    const empty = !this.members.length && !this.screens.size;
+    if (empty && !m.create) return this.send(cid, { k: 'none' });
+    if (!empty && m.create) return this.send(cid, { k: 'taken' });
+    if (this.screens.size >= SCREENS_MAX) return this.send(cid, { k: 'full' });
+    this.screens.set(cid, { seen: now, away: false });
+    this.lobby();
+    if (this.race) this.send(cid, this.startMessage(null)); else this.cupState();
+  }
+  screenSays(cid, screen, m) {
+    if (m.k === 'leave') return this.closeScreen(cid);
+    const away = m.k === 'away'; if (screen.away !== away) { screen.away = away; this.lobby(); } // hidden behind another window: the phones make their own sound again
+  }
+  closeScreen(cid) { this.screens.delete(cid); this.conns.delete(cid); this.lobby(); }
+  toScreens(msg) { for (const cid of this.screens.keys()) this.send(cid, msg); }
+
   // Version 1's page cannot be told to reload in so many words, but it shows names as text. So it is shown a lobby that says it.
   tooOld(cid, m) {
     if (m.v > 1) return this.send(cid, { k: 'old' });
@@ -100,6 +125,7 @@ export class Room {
   // The connection closed without the rider saying goodbye.
   close(cid, now = this.now) {
     this.now = now; this.conns.delete(cid);
+    if (this.screens.has(cid)) return this.closeScreen(cid);
     const p = this.byCid(cid); if (!p) return;
     p.cid = null;
     if (this.involved(p)) this.goAway(p); else this.remove(p);
@@ -136,7 +162,7 @@ export class Room {
     if (next) this.hostId = next.id; else if (!this.members.some(q => q.id === this.hostId)) this.hostId = this.members[0]?.id ?? null;
   }
   sweep(now) { // phones that have gone quiet without closing: locked, asleep or out of signal
-    if (this.local) return;
+    if (this.local) return; this.sweepScreens(now);
     for (const p of this.members.slice()) {
       const racing = !!this.horseOf(p);
       if (!p.cid || p.away || now - p.seen <= (racing ? SILENT_RACE : SILENT_LOBBY)) continue;
@@ -144,6 +170,8 @@ export class Room {
       else { this.send(p.cid, { k: 'dropped' }); this.conns.delete(p.cid); this.remove(p); } // it may still be listening: tell it to join again
     }
   }
+  // (a big screen that is hidden stays quiet on purpose: it goes when its connection closes)
+  sweepScreens(now) { for (const [cid, q] of this.screens) if (!q.away && now - q.seen > SILENT_LOBBY) { this.send(cid, { k: 'dropped' }); this.closeScreen(cid); } }
   watchEmpty() { // a cup with nobody there is forgotten after a minute
     if (!this.cup || this.members.some(q => q.cid)) this.emptyAt = null;
     else this.emptyAt ??= this.now + CUP_GRACE;
@@ -152,7 +180,9 @@ export class Room {
   lobby() {
     const riders = this.members.map(q => ({ id: q.id, colour: q.colour, name: q.name, style: q.style, ready: q.ready, host: q.id === this.hostId, away: q.away || !q.cid, racing: this.involved(q) }));
     const cup = this.cup ? { race: Math.min(this.cup.next + 1, this.cup.races), of: this.cup.races } : null;
-    for (const q of this.members) if (q.cid) this.send(q.cid, { k: 'lobby', code: this.code, you: q.id, racing: this.phase !== 'lobby', riders, ...this.settings, cup });
+    const news = { k: 'lobby', code: this.code, you: null, racing: this.phase !== 'lobby', riders, ...this.settings, cup, screens: [...this.screens.values()].filter(q => !q.away).length };
+    for (const q of this.members) if (q.cid) this.send(q.cid, { ...news, you: q.id });
+    this.toScreens(news);
   }
 
   start(by, now) {
@@ -166,7 +196,7 @@ export class Room {
     if (this.phase === 'podium') return this.newCup(now); // another cup, with everyone who is here
     if (this.phase !== 'lobby') return;
     for (const q of this.members) if (q.cid) this.send(q.cid, { k: 'again' });
-    this.lobby();
+    this.toScreens({ k: 'again' }); this.lobby();
   }
 
   // ---- the cup ----
@@ -212,7 +242,7 @@ export class Room {
     for (const q of this.members.slice()) if (!q.cid) this.members.splice(this.members.indexOf(q), 1); else q.ready = false;
     this.passHost();
     for (const q of this.members) this.send(q.cid, { k: 'again' });
-    this.lobby();
+    this.toScreens({ k: 'again' }); this.lobby();
   }
   // What one phone may know about the cup. Other people's picks are never in it: only that they have picked.
   cupState() {
@@ -223,6 +253,7 @@ export class Room {
     const shared = { k: 'cup', phase: this.phase, race: cup.next, of: cup.races, mode: cup.mode, courses: cup.courses, left: this.phaseEnd === null ? null : r3(Math.max(0, this.phaseEnd - this.now)),
       riders, picked: this.phase === 'pick' ? Object.keys(this.picks).map(Number) : [], order: standings(cup).map(r => r.id), prev: this.prev, gained: this.gained, tapped: [...this.nexts] };
     for (const q of this.members) if (q.cid && this.riderOf(q)) this.send(q.cid, { ...shared, you: q.id, mine: this.phase === 'pick' ? this.picks[q.id] ?? null : null });
+    this.toScreens({ ...shared, you: null, mine: null });
   }
 
   // ---- a race ----
@@ -233,10 +264,11 @@ export class Room {
     for (const q of this.members) q.seen = now;
     this.lobby();
     for (const q of this.members) if (q.cid && this.horseOf(q)) this.send(q.cid, this.startMessage(q));
+    this.toScreens(this.startMessage(null));
   }
-  startMessage(p) {
+  startMessage(p) { // p: whose phone, or null for a big screen
     const R = this.race, cup = this.cup;
-    return { k: 'start', you: p.id, wait: r3(this.wait * TICK), t: r3(R.t), course: R.course.key, time: cup ? cupTimes(cup.courses)[cup.next] : this.settings.time, mode: R.mode, speed: this.test.speed,
+    return { k: 'start', you: p?.id ?? null, wait: r3(this.wait * TICK), t: r3(R.t), course: R.course.key, time: cup ? cupTimes(cup.courses)[cup.next] : this.settings.time, mode: R.mode, speed: this.test.speed,
       final: !!cup && cup.next === cup.races - 1,
       roster: R.horses.map(h => ({ id: h.id, name: h.name, style: h.style, human: h.person, colour: h.colour, ability: h.ability, form: h.form, effort: h.effort })),
       cup: cup ? { race: cup.next, of: cup.races, points: Object.fromEntries(cup.riders.map(r => [r.id, r.points])) } : null };
@@ -272,7 +304,7 @@ export class Room {
     this.sweep(now);
     if (this.phase === 'pick') this.raceCup(now); else if (this.phase === 'table') this.advance(now);
   }
-  broadcast(msg) { for (const q of this.members) if (q.cid && this.horseOf(q)) this.send(q.cid, msg); }
+  broadcast(msg) { for (const q of this.members) if (q.cid && this.horseOf(q)) this.send(q.cid, msg); this.toScreens(msg); }
   snapshot() { return { k: 's', t: r3(this.race.t), h: this.race.horses.map(h => FIELDS.map(f => r3(h[f]))) }; }
   finish(now) {
     const order = finishers(this.race).map(h => ({ i: h.i, id: h.id, time: r3(h.done), heart: this.sprintHeart[h.i] }));
@@ -293,7 +325,7 @@ export class Room {
     for (const q of this.members.slice()) if (!q.cid) this.members.splice(this.members.indexOf(q), 1); else { q.away = false; q.ready = false; }
     this.passHost(); this.lobby();
   }
-  forget() { this.members = []; this.conns.clear(); this.reset(); }
+  forget() { this.members = []; this.conns.clear(); this.reset(); if (this.screens.size) this.lobby(); } // a big screen stays, and shows its waiting room
 }
 
 // Test server only: over the last 30 m, hold the field so that there is a photo for this place (1, 2 or 3). The horses

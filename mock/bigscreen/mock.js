@@ -11,11 +11,11 @@ const seeded = s => () => (s = (s * 48271) % 2147483647) / 2147483647;
 let tv, R, wait = 9, acc = 0, seed = 20261224, t0 = 0, playing = true;
 const people = () => PEOPLE.slice(0, set.riders);
 function start(at = 'start') { // at: 'start', or how many metres are left for the leader
-  R = makeRace(STYLES.map((style, i) => { const p = people().find(q => q.index === i); return { style, human: false, person: !!p, name: p?.name }; }), seeded(seed), COURSES[set.course], 'normal'); wait = at === 'start' ? 9 : at === 'gates' ? 3 : 0; acc = 0; off = wait <= 0; whips = 0; sound.quiet();
+  R = makeRace(STYLES.map((style, i) => { const p = people().find(q => q.index === i); return { style, human: false, person: !!p, name: p?.name }; }), seeded(seed), COURSES[set.course], 'normal'); wait = at === 'start' ? 7 : at === 'gates' ? 3 : 0; acc = 0; off = wait <= 0; whips = 0; sound.quiet();
   tv.open({ course: set.course, time: set.time, riders: people(), race: { no: 1, of: 1 } }); tv.show(set.view);
   if (typeof at === 'number') while (COURSES[set.course].len - R.order[0].s > at) { step(R, 1 / 60); tv.time(R); }
 }
-function lobby() { const q = qrcode(0, 'M'); q.addData('https://happy-valley.jjjsg999.workers.dev/'); q.make(); tv.wait({ course: set.course, time: set.time, code: 'TRFW', address: 'happy-valley.jjjsg999.workers.dev', qr: q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }), people: people(), host: 'Ann' }); }
+function lobby() { const q = qrcode(0, 'M'); q.addData('https://happy-valley.jjjsg999.workers.dev/'); q.make(); tv.stage({ course: set.course, time: set.time }); tv.waiting({ code: 'TRFW', address: 'happy-valley.jjjsg999.workers.dev', qr: q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }), lobby: { game: 'single', course: set.course, time: set.time, mode: 'normal', random: false, riders: people().map((r, k) => ({ ...r, host: !k })) } }); }
 const go = () => { set.screen === 'race' ? start() : lobby(); };
 const GROUPS = [
   ['View', 'view', [['tv', 'TV broadcast'], ['split', 'Split screen']], () => { if (set.screen !== 'race') { set.screen = 'race'; go(); } else tv.show(set.view); }],

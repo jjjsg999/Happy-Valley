@@ -3,13 +3,14 @@
 // Phone to room:  join {v, name, style, token, create}  ready {ready}  style {style}  name {name}  setup {game, course, time, mode, random}  start
 //                 pick {style, gate}  next  again  lobby  leave  away  in {steer: -1|0|1, effort: 0..3, whip: 1}  ping {c}
 //                 test {speed, close}  (only a test server listens to it)
-// Room to phone:  lobby  cup  start  s (snapshot)  result  again  pong  full  none  taken  dropped  old
+// Big screen to room:  watch {v, create}  away  leave  ping {c}. A big screen only watches: anything else it sends is ignored
+// Room to phone:  lobby  cup  start  s (snapshot)  result  again  pong  full  none  taken  dropped  old. A big screen gets the same, with nobody's name in `you`
 // Phones send intentions only. There is no message that carries a position.
 import { STYLE_KEYS } from './field.js';
 import { COURSES, MODES } from './race.js';
 import { GATES, TIMES, usualTime } from './cup.js';
 
-export const VERSION = 3; // a page older than the server is told to reload
+export const VERSION = 4; // a page older than the server is told to reload
 export const MAX_BYTES = 300, NAME_MAX = 12;
 export const GAMES = ['single', 3, 5];
 export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O: they read like 1 and 0
@@ -31,6 +32,7 @@ export function parse(raw) {
     case 'join':
       if (typeof m.token !== 'string' || !/^[a-z0-9-]{8,64}$/i.test(m.token) || !STYLE_KEYS.includes(m.style)) return null;
       return { k: 'join', v: Number.isInteger(m.v) ? m.v : 1, name: cleanName(m.name), style: m.style, token: m.token, create: m.create === true };
+    case 'watch': return { k: 'watch', v: Number.isInteger(m.v) ? m.v : 1, create: m.create === true };
     case 'ready': return { k: 'ready', ready: m.ready === true };
     case 'name': return { k: 'name', name: cleanName(m.name) };
     case 'style': return STYLE_KEYS.includes(m.style) ? { k: 'style', style: m.style } : null;

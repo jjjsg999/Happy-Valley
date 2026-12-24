@@ -7,13 +7,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mean = l => l.reduce((a,
 const softMin = (a, b, k) => { const m = Math.min(a, b); return m - k * Math.log(Math.exp((m - a) / k) + Math.exp((m - b) / k)); }; // the smaller of two, with the corner rounded over about k metres
 const RUN_IN = 285; // metres to go when the camera in the stands takes over, until the end
 
+// The horses for a closer picture: the best bunch within 13 m of each other. More horses are better, people's horses count for more, and so does being near the front.
+const bunch = O => { let best = [], score = -1; for (const top of O) { const in13 = O.filter(h => h.s <= top.s && top.s - h.s < 13), n = in13.length + 1.5 * in13.filter(h => h.person).length - 0.05 * (O[0].s - top.s); if (n > score + 1e-9) { score = n; best = in13; } } return best; };
+
 export class Director {
   constructor(course) { this.c = course; this.shot = null; this.since = 0; this.f = null; this.look = new THREE.Vector3(); this.bend = course.bends.at(-1); }
   // Returns the name of the shot for this moment. wait: seconds until the off.
   pick(race, wait) {
     const c = this.c, L = race.order[0].s, left = c.len - L, t = race.t, now = this.shot, held = t - this.since, first = race.order[0].done, last = Math.max(...race.horses.map(h => h.done));
-    if (this.over) return 'after'; // set by the split screen, once every person is home
-    if (wait > 5.6) return 'parade'; if (wait > 2.4) return 'stalls'; if (wait > 0 || t < 3.4) return 'off'; if (t < 7.5) return 'jump';
+    if (this.over) return 'after'; // the race has been shown to the end: see BigScreen.ended
+    if (wait > 4.3) return 'parade'; if (wait > 2.2) return 'stalls'; if (wait > 0 || t < 3.4) return 'off'; if (t < 7.5) return 'jump';
     if (first && (race.finished >= race.horses.length ? t > last + 1.4 : t > first + 13)) return 'after'; // every horse runs past the fixed camera first
     if (left < RUN_IN) return 'runin';
     const b = this.bend, corner = b && L > b.from + b.len * 0.58, straight = b ? L > b.from + b.len + 6 : left < 420;
@@ -24,8 +27,8 @@ export class Director {
   }
   // Points the camera. Returns true if the shot has just changed.
   aim(cam, race, dt, wait, aspect) {
-    const name = this.pick(race, wait), cut = name !== this.shot, c = this.c, O = race.order, W = c.width, lead = O[0].s; if (cut) { this.shot = name; this.since = race.t; this.age = 0; this.f = null; } this.age += dt;
-    const group = { parade: 10, stalls: 10, off: 10, jump: 6, wide: 10, pack: 4, corner: 6, headon: 5, runin: 4, after: 1 }[name], G = O.slice(0, group), tail = Math.max(O.at(-1).s, lead - 62);
+    const name = this.pick(race, wait), cut = name !== this.shot, c = this.c, O = race.order, W = c.width, lead = O[0].s; if (cut) { this.shot = name; this.since = race.t; this.age = 0; this.f = null; this.few = name === 'pack' ? bunch(O) : null; } this.age += dt;
+    const group = { parade: 10, stalls: 10, off: 10, jump: 6, wide: 10, pack: 4, corner: 6, headon: 5, runin: 4, after: 1 }[name], G = this.few || O.slice(0, group), tail = Math.max(O.at(-1).s, lead - 62);
     // the middle of the horses to follow, eased, so that a change of leader is a pan and not a jump
     const want = { s: mean(G.map(h => h.s)) - lead, x: mean(G.map(h => h.x)), tail: tail - lead }, k = this.f ? 1 - Math.exp(-dt * 3.2) : 1, f = this.f ||= { ...want, fov: 0 }; for (const q in want) f[q] += (want[q] - f[q]) * k; const s = lead + f.s;
     let pos, tgt, wide, near = 0.5, foc = s, span = 24; // wide: how many metres across the picture should be, at the horses
@@ -34,7 +37,7 @@ export class Director {
     if (name === 'off') { pos = at(27, -11.5, 3.1); tgt = at(s + 0.8, 6.6, 1.9); wide = 17 - Math.min(3, Math.max(0, race.t)) * 0.9; foc = s; }
     if (name === 'jump') { pos = at(s + 3, -8.2, 2.7); tgt = at(s - 0.3, 6.5, 1.35); wide = 17; }
     if (name === 'pack') { pos = at(s + 7 - this.age * 0.5, -6.8, 1.8); tgt = at(s - 1, f.x, 1.45); wide = 14; }
-    if (name === 'wide') { if (cut) this.tower = lead + 90; const back = lead + f.tail; pos = at(this.tower, -60, 19); tgt = at((lead + back) / 2 + 1, 5, 0.6); wide = clamp((lead - back) * 1.22 + 9, 30, 74); foc = (lead + Math.max(back, lead - 40)) / 2; span = 34; near = 4; }
+    if (name === 'wide') { if (cut) this.tower = lead + 90; const back = lead + f.tail; pos = at(this.tower, -60, 25); tgt = at((lead + back) / 2 + 1, 5, 0.6); wide = clamp((lead - back) * 1.22 + 9, 30, 74); foc = (lead + Math.max(back, lead - 40)) / 2; span = 34; near = 4; }
     if (name === 'corner') { const b = this.bend; pos = at(b.from + b.len + 62, W + 5.5, 4.2); tgt = at(s, f.x, 1.2); wide = 12.5; near = 2; }
     if (name === 'headon') { pos = at(c.len + 38, 8.5, 3.6); tgt = at(s, f.x, 1.45); wide = 11.5; near = 6; }
     // One camera, high in the stands beside the winning post. It pans with the leaders, then stops with the line, the post and the arch in the middle, and the whole field runs past.
@@ -45,5 +48,5 @@ export class Director {
   }
 }
 // What is on the screen with each shot. The last 70 m are shown clean, as on television.
-export const GRAPHICS = { parade: 'title strip', stalls: 'tag', off: 'tag', jump: 'tag clock', wide: 'clock map strip', pack: 'clock map strip', corner: 'clock map strip', headon: 'clock map strip', runin: 'clock map strip', after: 'result' };
+export const GRAPHICS = { parade: 'title strip', stalls: 'title', off: 'tag', jump: 'tag clock', wide: 'clock map strip', pack: 'clock map strip', corner: 'clock map strip', headon: 'clock map strip', runin: 'clock map strip', after: 'result' };
 export const CLEAN = 70;

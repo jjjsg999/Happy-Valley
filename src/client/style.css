@@ -177,3 +177,7 @@ body[data-screen=podium] #panel{background:rgba(255,248,236,.92);text-align:cent
 #panel.lobby #actions>.row{background:var(--paper)}
 #panel.final>.row{position:sticky;bottom:-10px;background:var(--paper);box-shadow:0 0 0 6px var(--paper)}
 @media (max-height:480px) and (min-width:640px){#panel.pick>.horses{align-self:start}#panel.pick>#back{grid-column:2;align-self:start}}
+
+/* this page as a big screen: see tv/tv.css */
+#tv{position:fixed;inset:0;z-index:30;background:#0b1524;color:#fff;display:grid;place-items:center}
+body.hushed #snd{display:none}

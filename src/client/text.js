@@ -51,6 +51,14 @@ const en = {
   podium: 'Podium', places: ['Champion', 'Second', 'Third'], yourPlace: o => `You finished the cup ${o}`, tapOn: 'Tap to go on', finalTable: 'Final standings', anotherCup: 'Another cup', toLobby: 'Back to lobby',
   cupRunning: (n, of) => `A cup is running: race ${n} of ${of}. You are in the next one.`, gone: 'left',
   rivals: ['Auntie Plum', 'Uncle Tram', 'Captain Koi', 'Doctor Dumpling', 'Lucky Lam', 'Professor Abacus', 'Miss Lantern', 'Old Anchor', 'Young Comet'],
+  // the big screen: a computer that only watches. On the screen itself both languages are shown together
+  watch: 'Watch on this screen', watchTitle: 'Big screen', watchHint: 'This computer shows the race to the whole room. Everyone rides on their own phone.', watchNew: 'Show a code to scan', watchCode: 'Or type the code from a phone', watchGo: 'Watch',
+  screenTip: 'Big screen: open this page on a computer, choose “Watch on this screen” and type the code.', screenOn: 'The big screen is on. The sound comes from there.', screensFull: 'This race already has four big screens. Close one to add this one.',
+  tv: {
+    join: 'Join the race', scan: 'Scan with your phone, or open', code: 'Race code', room: 'Room for one more', preparing: 'Getting ready', ready: 'Ready', starts: who => `${who} starts the race`, first: 'The first phone to join starts the race',
+    race: 'Race', off: 'Off!', view: 'TV view', split: 'Split screen', full: 'Full screen', leave: 'Leave', keys: 'V changes the view · F full screen · M sound',
+    picking: 'Riders are picking their horses', clock: 'Time to pick', sound: 'Press any key for sound', resting: 'Resting. Press any key to open the race again.', hurry: 'Riders tap Next race on their phones', hurryLast: 'Riders tap To the podium on their phones',
+  },
 };
 
 const zh = {
@@ -102,6 +110,13 @@ const zh = {
   podium: '頒獎台', places: ['冠軍', '亞軍', '季軍'], yourPlace: o => `你在盃賽獲得${o}`, tapOn: '點按繼續', finalTable: '總成績', anotherCup: '再賽一盃', toLobby: '返回大堂',
   cupRunning: (n, of) => `盃賽進行中：第 ${n} 場，共 ${of} 場。你會參加下一盃。`, gone: '已離開',
   rivals: ['梅姨', '電車伯', '錦鯉船長', '點心博士', '幸運林', '算盤教授', '燈籠小姐', '老船錨', '小彗星'],
+  watch: '在此螢幕觀看', watchTitle: '大螢幕', watchHint: '這部電腦向全場播放賽事，各位用自己的手機策騎。', watchNew: '顯示 QR Code 供掃描', watchCode: '或輸入手機上的代碼', watchGo: '觀看',
+  screenTip: '大螢幕：在電腦打開此網頁，選擇「在此螢幕觀看」，然後輸入代碼。', screenOn: '大螢幕已連接，聲音由大螢幕播放。', screensFull: '這場賽事已有四個大螢幕，請先關閉一個。',
+  tv: {
+    join: '加入賽事', scan: '用手機掃描，或打開網址', code: '賽事代碼', room: '還有空位', preparing: '準備中', ready: '已準備', starts: who => `由${who}開始比賽`, first: '最先加入的手機負責開始比賽',
+    race: '賽事', off: '開閘！', view: '電視畫面', split: '分割畫面', full: '全螢幕', leave: '離開', keys: 'V 鍵轉換畫面 · F 鍵全螢幕 · M 鍵聲音',
+    picking: '騎師選馬中', clock: '選馬時間', sound: '按任何鍵開啟聲音', resting: '休息中，按任何鍵重新打開賽事。', hurry: '請在手機點按「下一場」', hurryLast: '請在手機點按「前往頒獎台」',
+  },
 };
 
 export const TEXT = { en, zh }, LANGUAGES = { zh: '繁體中文', en: 'English' }, HTML_LANG = { zh: 'zh-Hant', en: 'en' };

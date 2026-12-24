@@ -9,7 +9,8 @@ export class Predictor {
     // "human" here means: do not run the AI on the phone. "person" says whether the horse is a person's.
     this.race = makeRace(start.roster.map(q => ({ ...q, human: true, person: q.human })), Math.random, COURSES[start.course], start.mode);
     this.race.horses.forEach((h, i) => { const q = start.roster[i]; h.form = q.form; if (q.effort !== undefined) h.effort = q.effort; });
-    this.speed = speed; this.me = this.race.horses.findIndex(h => h.id === start.you); this.log = []; this.rtt = 0.1; this.off = this.race.horses.map(() => ({ s: 0, x: 0 })); this.clock = null; this.worst = 0;
+    this.speed = speed; this.me = start.you === null ? -1 : this.race.horses.findIndex(h => h.id === start.you); // a big screen rides nobody
+    this.log = []; this.rtt = 0.1; this.off = this.race.horses.map(() => ({ s: 0, x: 0 })); this.clock = null; this.worst = 0;
   }
   setRtt(sec) { this.rtt = this.rtt * 0.8 + sec * 0.2; }
   target(now) { return this.clock === null ? 0 : (now - this.clock + this.rtt) * this.speed; } // race time to show at local time `now` (seconds)
