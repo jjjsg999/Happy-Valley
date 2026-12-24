@@ -6,11 +6,11 @@ import { contested, Recorder, REPLAY } from '../../src/shared/photo.js';
 const o = (i, time, person = false) => ({ i, time, person });
 test('a photo only for 1st, 2nd or 3rd, a person before a pair of AI horses', () => {
   assert.equal(contested([o(0, 60), o(1, 60.02), o(2, 61), o(3, 62)]).place, 1);
-  assert.equal(contested([o(0, 60), o(1, 61), o(2, 61.02, true), o(3, 62)]).place, 2);
-  assert.equal(contested([o(0, 60), o(1, 60.5), o(2, 61), o(3, 61.02, true)]).place, 3);
-  assert.equal(contested([o(0, 60), o(1, 61), o(2, 61.02), o(3, 62)]), null, 'AI horses, not for first');
+  assert.equal(contested([o(0, 60), o(1, 61), o(2, 61.01, true), o(3, 62)]).place, 2);
+  assert.equal(contested([o(0, 60), o(1, 60.5), o(2, 61), o(3, 61.01, true)]).place, 3);
+  assert.equal(contested([o(0, 60), o(1, 61), o(2, 61.01), o(3, 62)]), null, 'AI horses, not for first');
   assert.equal(contested([o(0, 60), o(1, 61), o(2, 62), o(3, 0)]), null);
-  assert.equal(contested([o(0, 60, true), o(1, 60.06), o(2, 62), o(3, 63)]).margin, 'halfLength', 'half a length is close enough for the win');
+  assert.equal(contested([o(0, 60, true), o(1, 60.1), o(2, 62), o(3, 63)]).margin, 'threeQuarters', 'most of a length is close enough for the win');
   assert.equal(contested([o(0, 60), o(1, 61, true), o(2, 61.06), o(3, 63)]), null, 'but not for 2nd');
 });
 test('a phone that was away for the finish goes straight to the photo', () => {

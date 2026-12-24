@@ -15,7 +15,8 @@ export class Net {
     this.ws = ws; this.since ||= secs();
     clearTimeout(this.watch);
     // No answer at all. A slow phone can be busy building the 3D picture for seconds, so a first join is given longer. (A refused line closes by itself, at once.)
-    this.watch = setTimeout(() => { this.watch = setTimeout(() => this.failed(), this.joined ? 0 : 15000); }, 5000);
+    let more = 3; const give = () => { if (!this.joined && ws.readyState === 1 && more--) this.watch = setTimeout(give, 5000); else this.failed(); }; // the line is open, but this phone has been too busy to notice: a little longer
+    this.watch = setTimeout(() => { this.watch = setTimeout(give, this.joined ? 0 : 15000); }, 5000);
     ws.onopen = () => { if (ws !== this.ws) return; this.join(this.create && !this.joined); this.pace(this.every); };
     ws.onmessage = e => {
       if (ws !== this.ws) return; let m; try { m = JSON.parse(e.data); } catch { return; }

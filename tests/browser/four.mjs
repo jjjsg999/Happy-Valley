@@ -2,7 +2,7 @@
 // The host chooses the course and
 // Normal for the first race and Expert for the second; every phone and the room use what the host chose. Also takes the screenshots of every screen with four phones in one room.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, errors } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, entries, errors } from './lib.mjs';
 
 const stop = await server(), b = await browser();
 try {
@@ -29,11 +29,8 @@ try {
   await readyAll(all);
   await shot(a, 'lobby'); await shot(dee, 'lobby-landscape');
   await a.click('#start');
-  await Promise.all(all.map(p => onScreen(p, 'countdown')));
-  assert.equal(await ben.locator('#entries li').count(), 10); assert.equal(await ben.locator('#entries li.rider').count(), 4);
-  assert.ok((await ben.locator('#modeline').textContent()).includes('Normal'), 'the mode is on the entry list');
+  for (const list of await Promise.all(all.map(entries))) { assert.equal(list.rows, 10); assert.equal(list.people, 4); assert.ok(list.mode.includes('Normal'), 'the mode is on the entry list'); assert.equal(list.job, 1, 'the coach says this style’s job'); }
   for (const p of all) { const s = await state(p); assert.deepEqual([s.course, s.mode, s.lobbyMode], ['valley1200', 'normal', 'normal']); }
-  assert.equal(await a.locator('#job').count(), 1, 'the coach says this style’s job');
   await shot(a, 'countdown'); await shot(dee, 'countdown-landscape');
   await Promise.all(all.map(p => onScreen(p, 'race', 30000)));
   await shot(cat, 'count-321');
@@ -64,9 +61,8 @@ try {
   const host = await readyAll(all);
   await choose(host, { course: 'shatin1600', mode: 'expert' });
   await host.click('#start');
-  await Promise.all(all.map(p => onScreen(p, 'countdown')));
+  for (const list of await Promise.all(all.map(entries))) { assert.equal(list.rows, 10); assert.equal(list.job, 0, 'no coaching in Expert'); }
   for (const p of all) { const s = await state(p); assert.deepEqual([s.course, s.mode, s.lobbyMode], ['shatin1600', 'expert', 'expert']); }
-  assert.equal(await a.locator('#job').count(), 0, 'no coaching in Expert');
   await Promise.all(all.map(p => onScreen(p, 'race', 30000))); await Promise.all(all.map(p => drive(p, 2)));
   const second = await Promise.all(all.map(p => onScreen(p, 'result', 200000)));
   for (const p of all) assert.equal(await p.locator('#report').count(), 0, 'no report in Expert');

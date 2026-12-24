@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Joining: your jockey</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Titan+One&display=swap">
+<style>
+body{margin:0}
+a{color:#2b1f3f}a:hover{color:#c9342a}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #cfe6f7; color: #2b1f3f; font-family: Nunito, sans-serif; font-weight: 600; font-size: 16px; line-height: 1.35; overflow: hidden">
+  <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-top: 14px">
+    <svg width="168" height="176" viewBox="0 0 120 128" role="img" aria-label="Your jacket and cap">
+      <defs><clipPath id="body"><path d="M42 42H78L89 54L85 122H35L31 54Z"></path></clipPath></defs>
+      <path d="M42 42C28 44 20 55 13 92L30 98L37 66Z" fill="{{c1}}" stroke="#0b1524" stroke-width="2" stroke-linejoin="round"></path>
+      <path d="M78 42C92 44 100 55 107 92L90 98L83 66Z" fill="{{c1}}" stroke="#0b1524" stroke-width="2" stroke-linejoin="round"></path>
+      <path d="M14.500 84L31.500 90L30 98L13 92Z" fill="{{c2}}" stroke="#0b1524" stroke-width="2" stroke-linejoin="round"></path>
+      <path d="M105.500 84L88.500 90L90 98L107 92Z" fill="{{c2}}" stroke="#0b1524" stroke-width="2" stroke-linejoin="round"></path>
+      <path d="M42 42H78L89 54L85 122H35L31 54Z" fill="{{c1}}"></path>
+      <g clip-path="url(#body)">
+        <sc-if value="{{isHoops}}" hint-placeholder-val="{{ false }}"><g fill="{{c2}}"><rect x="25" y="57" width="70" height="11"></rect><rect x="25" y="79" width="70" height="11"></rect><rect x="25" y="101" width="70" height="11"></rect></g></sc-if>
+        <sc-if value="{{isStripes}}" hint-placeholder-val="{{ false }}"><g fill="{{c2}}"><rect x="38" y="40" width="9" height="84"></rect><rect x="55.500" y="40" width="9" height="84"></rect><rect x="73" y="40" width="9" height="84"></rect></g></sc-if>
+        <sc-if value="{{isSash}}" hint-placeholder-val="{{ false }}"><path d="M30 44H50L90 108V124H78Z" fill="{{c2}}"></path></sc-if>
+        <sc-if value="{{isChevron}}" hint-placeholder-val="{{ false }}"><path d="M28 56L60 84L92 56V74L60 102L28 74Z" fill="{{c2}}"></path></sc-if>
+        <sc-if value="{{isSpots}}" hint-placeholder-val="{{ false }}"><g fill="{{c2}}"><circle cx="46" cy="60" r="6"></circle><circle cx="74" cy="60" r="6"></circle><circle cx="60" cy="77" r="6"></circle><circle cx="44" cy="94" r="6"></circle><circle cx="76" cy="94" r="6"></circle><circle cx="60" cy="111" r="6"></circle></g></sc-if>
+      </g>
+      <path d="M42 42H78L89 54L85 122H35L31 54Z" fill="none" stroke="#0b1524" stroke-width="2" stroke-linejoin="round"></path>
+      <path d="M37 32C37 12 47 4 60 4S83 12 83 32Q60 24 37 32Z" fill="{{c2}}" stroke="#0b1524" stroke-width="2" stroke-linejoin="round"></path>
+      <path d="M76 25Q94 24 99 33Q86 36 74 31Z" fill="{{c2}}" stroke="#0b1524" stroke-width="2" stroke-linejoin="round"></path>
+    </svg>
+    <div style="font: 400 34px/1.1 'Titan One', sans-serif; color: #2b1f3f">{{name}}</div>
+  </div>
+  <div style="flex: none; box-sizing: border-box; background: #fff8ec; border-radius: 24px 24px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #f1e4cc; border-radius: 14px">
+      <button type="button" aria-pressed="{{ride}}" onClick="{{setRide}}" style="min-height: 46px; border: 0; border-radius: 11px; font-weight: 800; font-size: 17px; {{rideLook}}">Ride</button>
+      <button type="button" aria-pressed="{{watch}}" onClick="{{setWatch}}" style="min-height: 46px; border: 0; border-radius: 11px; font-weight: 800; font-size: 17px; {{watchLook}}">Watch</button>
+    </div>
+    <label style="display: flex; align-items: center; gap: 12px; font-weight: 800"><span style="flex: none">Your name</span><input value="{{name}}" onChange="{{typeName}}" maxlength="12" style="flex: 1; min-width: 0; box-sizing: border-box; height: 48px; border: 2px solid #f1e4cc; border-radius: 14px; background: #ffffff; padding: 0 12px; font-size: 18px"></label>
+    <sc-if value="{{ride}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 800">Jacket</span>
+        <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px">
+          <sc-for list="{{mains}}" as="m" hint-placeholder-count="8"><button type="button" aria-label="{{m.label}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="height: 44px; padding: 0; border: 3px solid {{m.ring}}; border-radius: 12px; background: {{m.hex}}"></button></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 800">Cap and pattern</span>
+        <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px">
+          <sc-for list="{{seconds}}" as="m" hint-placeholder-count="8"><button type="button" aria-label="{{m.label}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="height: 44px; padding: 0; border: 3px solid {{m.ring}}; border-radius: 12px; background: {{m.hex}}"></button></sc-for>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{patterns}}" as="p" hint-placeholder-count="6"><button type="button" aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="min-height: 44px; border: 0; border-radius: 12px; font-weight: 800; font-size: 15px; {{p.look}}">{{p.label}}</button></sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{watch}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 6px 0 10px">Before each race, pick the runner you think will do best. You earn the same points it does.</p></sc-if>
+    <button type="button" style="min-height: 54px; border: 0; border-radius: 14px; background: #c9342a; color: #ffffff; font: 400 22px 'Titan One', sans-serif">Join the race</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { ride: true, name: 'Ann', a: '#17795a', b: '#ffffff', p: 'Plain' };
+  renderVals() {
+    const s = this.state, dark = 'background: #2b1f3f; color: #ffffff', clear = 'background: transparent; color: #2b1f3f', sand = 'background: #f1e4cc; color: #2b1f3f';
+    const M = [['Red', '#c9342a'], ['Orange', '#ff8a2a'], ['Yellow', '#ffc93c'], ['Green', '#17795a'], ['Blue', '#1f63c4'], ['Purple', '#6a4bd1'], ['Pink', '#b23a7c'], ['Black', '#26303f']];
+    const S = [['White', '#ffffff'], ...M.filter(m => m[0] !== 'Purple')];
+    const swatch = (list, key) => list.map(([label, hex]) => ({ label, hex, on: s[key] === hex, ring: s[key] === hex ? '#2b1f3f' : hex === '#ffffff' ? '#d8c7a8' : hex, pick: () => this.setState({ [key]: hex }) }));
+    return { ride: s.ride, watch: !s.ride, name: s.name, c1: s.a, c2: s.b,
+      setRide: () => this.setState({ ride: true }), setWatch: () => this.setState({ ride: false }), typeName: e => this.setState({ name: e.target.value }),
+      rideLook: s.ride ? dark : clear, watchLook: s.ride ? clear : dark, mains: swatch(M, 'a'), seconds: swatch(S, 'b'),
+      patterns: ['Plain', 'Hoops', 'Stripes', 'Sash', 'Chevron', 'Spots'].map(label => ({ label, on: s.p === label, look: s.p === label ? dark : sand, pick: () => this.setState({ p: label }) })),
+      isHoops: s.p === 'Hoops', isStripes: s.p === 'Stripes', isSash: s.p === 'Sash', isChevron: s.p === 'Chevron', isSpots: s.p === 'Spots' };
+  }
+}
+</script>
+</body>
+</html>

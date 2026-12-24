@@ -28,7 +28,7 @@ try {
   await ming.click('#create'); const { code } = await onScreen(ming, 'lobby');
   const ann = await phone(b, 'Ann', { width: 844, height: 390, lang: null, query: `?room=${code}&test=1`, fast: 1 });
   assert.equal((await state(ann)).screen, 'setup'); assert.equal(await ann.locator('[data-lang=en]').getAttribute('aria-pressed'), 'true'); await fits(ann, 'setup landscape'); await shot(ann, 'en-setup-landscape');
-  await ann.fill('#name', 'Ann'); await ann.click('#next'); await onScreen(ann, 'lobby');
+  assert.equal(await ann.locator('#name').count(), 0, 'the name is asked for on the next screen, with the jacket'); await ann.click('#next'); await onScreen(ann, 'dressing'); await fits(ann, 'joining landscape'); await ann.fill('#name', 'Ann'); await ann.click('#joinrace'); await onScreen(ann, 'lobby');
   const kit = await phone(b, 'Kit', { width: 844, height: 390, lang: 'zh', query: `?room=${code}&test=1` }); await onScreen(kit, 'lobby'); // a returning Chinese player with no name
   await until(ming, s => s.riders.length === 3, 'three riders');
   assert.ok((await ming.locator('#riders').textContent()).includes('騎師')); assert.ok((await ann.locator('#riders').textContent()).includes('Rider'), 'a rider with no name is shown in each phone’s own language');

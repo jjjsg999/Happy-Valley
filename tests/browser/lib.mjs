@@ -24,7 +24,8 @@ export const errors = [];
 export function pageError(where, text) { errors.push(`${where}: ${text}`); appendFileSync('test-results/page-errors.txt', `${where}: ${text}\n`); }
 
 // One phone: its own browser context. `expect` lists console errors a test causes on purpose.
-export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1, lang = 'en', locale = 'en-GB', fast = 0 } = {}) { // lang: null is a first visit. fast: the page's own clock runs this many times quicker (Ride alone races on it)
+export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1, lang = 'en', locale = 'en-GB', fast = 0, join = true } = {}) { // join: a phone that opens a shared link goes in at once, as it is dressed
+  // lang: null is a first visit. fast: the page's own clock runs this many times quicker (Ride alone races on it)
   const context = await b.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch, locale });
   if (lang) await context.addInitScript(k => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', k); } catch {} }, lang);
   if (fast) await context.addInitScript(k => { const real = performance.now.bind(performance); let last = real(), made = last; window.__fast = k; performance.now = () => { const t = real(); made += (t - last) * window.__fast; last = t; return made; }; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(() => f(performance.now())); }, fast);
@@ -34,6 +35,7 @@ export async function phone(b, label, { width = 390, height = 844, query = '?tes
   page.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && /WebGL|THREE\./.test(m.text()) && !/GPU stall|software WebGL/i.test(m.text()))) bad(m.text()); });
   await page.goto(URL_ + '/' + query);
   await page.waitForSelector('#panel > *', { timeout: 60000 });
+  if (join && lang && /room=/.test(query)) await page.click('#joinrace');
   page.label = label; return page;
 }
 export const state = p => p.evaluate(() => window.__hv.state());
@@ -43,10 +45,15 @@ export const until = async (p, fn, what, timeout = 30000) => {
   assert.fail(`${p.label}: timed out waiting for ${what}; last state ${JSON.stringify(s)}`);
 };
 export const onScreen = (p, name, timeout) => until(p, s => s.screen === name, `the ${name} screen`, timeout);
+// What a phone's list of runners shows, read in the same moment as the list is up: it is there for only four seconds, and a slow machine may bring the other phones to it later.
+export const entries = async p => (await p.waitForFunction(() => {
+  const all = q => [...document.querySelectorAll(q)]; if (document.body.dataset.screen !== 'countdown' || !all('#entries li').length) return null;
+  return { rows: all('#entries li').length, people: all('#entries li.rider').length, points: all('#entries li.rider .pts').length, mode: document.querySelector('#modeline').textContent, job: all('#job').length };
+}, null, { timeout: 30000, polling: 50 })).jsonValue();
 export const shot = (p, name) => p.screenshot({ path: `test-results/shots/${name}.png`, timeout: 60000 });
 
 export async function createRace(p, name) { await p.fill('#name', name); await p.click('#create'); const s = await onScreen(p, 'lobby'); return s.code; }
-export async function joinByCode(p, name, code) { await p.fill('#name', name); await p.click('#join'); await p.fill('#code', code); await p.click('#joingo'); await onScreen(p, 'lobby'); }
+export async function joinByCode(p, name, code) { await p.fill('#name', name); await p.click('#join'); await p.fill('#code', code); await p.click('#joingo'); await p.click('#joinrace'); await onScreen(p, 'lobby'); }
 // Returns the phone that can start the race. That is not always the first one: the host role moves on when a phone goes quiet in mid-race.
 export async function readyAll(pages) {
   for (const p of pages) await p.click('#ready');

@@ -27,7 +27,8 @@ try {
   const { programs } = await see(pc, s => s.at === 'race' && s.shot === 'parade', 'the parade'); await shot(pc, 'screen-parade'); await see(pc, s => s.shot === 'off' || s.raceT > 0, 'the off');
   await Promise.all([drive(ann, 2), drive(ben, 2)]); await see(pc, s => s.raceT > 9, 'the field away'); await shot(pc, 'screen-race');
   const [s, a] = [await tv(pc), await state(ann)]; assert.ok(Math.abs(s.horses[a.index] - a.me.s) < 45, 'the screen and the phone show the same horse in about the same place'); // read one after the other, on a slow machine
-  assert.ok(s.sound.played.bell + s.sound.played.hoof >= 1, 'the sound comes from the big screen'); // hooves count too: the bell is left out if this slow machine stalls for 1.5 s at the off assert.equal(a.sound.played.bell + a.sound.played.hoof, 0, 'and not from the phone');
+  assert.ok(s.sound.played.bell + s.sound.played.hoof >= 1, 'the sound comes from the big screen'); // hooves count too: the bell is left out if this slow machine stalls for 1.5 s at the off
+  assert.equal(a.sound.played.bell + a.sound.played.hoof, 0, 'and not from the phone');
   await pc.keyboard.press('v'); await see(pc, s => s.mode === 'split', 'the split screen'); assert.equal(await pc.locator('.cell .rank').count(), 2); await sleep(500); await shot(pc, 'screen-split'); await pc.keyboard.press('v');
   const line = await see(pc, s => s.shot === 'runin', 'the fixed camera at the finish'); assert.equal(line.programs, programs, 'nothing is prepared in mid-race, in either view'); await shot(pc, 'screen-finish');
   const end = await see(pc, s => s.seq === 'replay' || s.seq === 'photo', 'the replay'); assert.equal(end.photo.place, 1); await shot(pc, 'screen-replay'); await see(pc, s => s.seq === 'photo', 'the photo'); await sleep(2500); await shot(pc, 'screen-photo');

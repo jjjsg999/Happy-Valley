@@ -51,3 +51,19 @@ A laptop connected to a television, and the riders' phones. Untried so far.
 - [ ] **Sound** comes from the television and not from the phones, and comes back on the phones when the laptop leaves.
 - [ ] **A cup of three** with the big screen on throughout, up to the podium.
 - [ ] **The laptop stays awake** for the whole cup.
+
+# Version 3 checklist
+
+Untried on any real phone or television. The caller's voice has never been heard: the tests use a stand-in that only writes down what would be said.
+
+- [ ] **The voice:** open the big screen in Microsoft Edge on the laptop. Does the Cantonese sound natural? Is it fast and loud enough at the finish, and is the crowd low enough under it?
+- [ ] **Names:** does it say your names well, both Chinese and English ones?
+- [ ] **Greeting:** before each race it should ask 「Ann、Ben，準備好未？」. If it often does not, the voice starts too late on that laptop. In a cup final it never does (see `docs/PROGRESS.md`).
+- [ ] **In time:** does it name the right horse at the right moment, or does it lag behind the picture?
+- [ ] **After ten races:** still a pleasure, or too much? Does it repeat itself?
+- [ ] **English**, with the C key.
+- [ ] **Another browser:** without a Cantonese voice the waiting room suggests Edge, and the race has its usual sounds.
+- [ ] **Jackets:** can you find yourself and your friends at once, on the phone and from the sofa? Also when two wear the same?
+- [ ] **Watching:** is picking quick and clear, and is the running order fun to follow beside the television? Is 20 seconds to pick too long for the riders?
+- [ ] **Photo finish:** at 0.12 s, is it the right number of photos, or still too few or too many?
+- [ ] **Smooth:** a whole race on the phone, with the new jackets.

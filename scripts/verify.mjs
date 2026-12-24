@@ -1,15 +1,17 @@
-// Runs every check in docs/PLAN-2.md. One PASS or FAIL line each; non-zero exit on any failure.
+// Runs every check in docs/PLAN-2.md and docs/PLAN-3.md. One PASS or FAIL line each; non-zero exit on any failure.
+// With numbers, only those: npm run verify -- 20 22
 import { spawnSync, spawn } from 'node:child_process';
 import { rmSync, mkdirSync } from 'node:fs';
 import { server } from '../tests/browser/lib.mjs';
 
 rmSync('test-results', { recursive: true, force: true }); mkdirSync('test-results/shots', { recursive: true });
 const env = { ...process.env, WRANGLER_SEND_METRICS: 'false' };
-const results = [];
+const results = [], only = process.argv.slice(2).map(Number).filter(Boolean); let n = 0;
 function check(name, ...commands) {
-  console.log(`\n=== ${results.length + 1}. ${name}`);
+  n++; if (only.length && !only.includes(n)) return;
+  console.log(`\n=== ${n}. ${name}`);
   const ok = commands.every(c => { console.log(`$ ${c}`); return spawnSync(c, { shell: true, stdio: 'inherit', env, timeout: 1500000 }).status === 0; });
-  const line = `${ok ? 'PASS' : 'FAIL'} ${results.length + 1}. ${name}`; results.push({ ok, line }); console.log(line);
+  const line = `${ok ? 'PASS' : 'FAIL'} ${n}. ${name}`; results.push({ ok, line }); console.log(line);
 }
 
 // The fifteen checks under "What verify must run" in docs/PLAN-2.md, in that order, and since then smooth.mjs and screen.mjs.
@@ -31,10 +33,16 @@ check('Browser: cup trouble', 'node tests/browser/cup-trouble.mjs');
 check('Browser: a cup of five alone, offline', 'node tests/browser/alone.mjs');
 check('Feel: sounds, sound switch, Heart, coaching on and off, replay and photo', 'node tests/browser/feel.mjs');
 check('Browser: a computer as the big screen, for a race and a cup', 'node tests/browser/screen.mjs');
+// The first sixteen, and the last, are the checks of the version before. These came with names, jackets, spectators and the caller. (docs/PLAN-3.md numbers them 18 to 22: page errors are looked at last, so here they are 17 to 21, and that is 22.)
+check('Results unchanged: names, jackets and spectators do not change a race', 'node --test --test-reporter=spec acceptance/results.test.mjs');
+check('The caller\'s judgement', 'node --test --test-reporter=spec acceptance/caller.test.mjs', 'cmp next/caller.js src/shared/caller.js', 'cmp next/calls.js src/client/tv/calls.js');
+check('Browser: names and jackets on four phones and a big screen', 'node tests/browser/names.mjs');
+check('Browser: a spectator in a cup of three, and as the host', 'node tests/browser/spectator.mjs');
+check('Browser: the race caller, and computers without a voice for it', 'node tests/browser/caller.mjs');
 stop();
 check('No page errors and no secrets', 'node scripts/secrets.mjs');
 
 console.log('\n=== Summary'); for (const r of results) console.log(r.line);
 const failed = results.filter(r => !r.ok).length;
-console.log(failed ? `VERIFY: ${failed} FAILED` : 'VERIFY: ALL PASSED');
+console.log(failed ? `VERIFY: ${failed} FAILED` : only.length ? `VERIFY: ${results.length} of ${n} checks run, all passed` : `VERIFY: ALL ${n} PASSED`);
 process.exit(failed ? 1 : 0);

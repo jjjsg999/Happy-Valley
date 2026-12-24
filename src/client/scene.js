@@ -5,6 +5,7 @@ import { strip } from '../shared/photo.js';
 import { MESH, BONES, REGIONS } from './horses.js';
 import { dress } from './tack.js';
 import { surround } from './surround.js';
+import { usual } from './jackets.js';
 
 const BASE = { mesh: 'arcade', turf: ['#6fa544', '#62983b'], infield: '#5c8d37', dirt: '#b99a6b', rail: '#f7f7f2', trunk: '#5b4632', stand: '#d9dbd9', roof: '#3f5f8f', seat: '#7d8a98', rough: 0.62, exposure: 1.12, grain: true };
 // Both courses race by day and under floodlights. dusk: the last of the sunset, low over the skyline. park: lawns inside the track.
@@ -17,14 +18,11 @@ export const LOOKS = {
     night: { ...BASE, ...DARK, sky: ['#091a4c', '#4c74bb'], dusk: ['#d07a5a', 0.4], hill: ['#12253a', '#1b3648'], out: '#27452b', park: ['#33643a', '#2d5a35', '#3b7043'], dirt: '#8a6a50' } },
 };
 const ARCH = { valley: ['HAPPY VALLEY', '跑馬地'], shatin: ['SHA TIN', '沙田'], final: ['CUP FINAL', '跑馬地盃決賽'] };
-export const SILKS = [ // jacket, cap, cloth
-  ['#6a4bd1', '#ffb62e', '#ffffff'], ['#e2483d', '#ffffff', '#ffd23f'], ['#1f9e78', '#ffffff', '#1f4fa3'], ['#2f7fe0', '#ffd23f', '#e2483d'], ['#ff8a2a', '#26303f', '#26303f'],
-  ['#ef6fae', '#ffffff', '#6a4bd1'], ['#ffd23f', '#e2483d', '#1f9e78'], ['#26303f', '#ff8a2a', '#ff8a2a'], ['#ffffff', '#2f7fe0', '#ef6fae'], ['#7fc93f', '#6a4bd1', '#2f7fe0']];
-// Which stripes of the silks take the cap's colour: 0 to 5 run up the back, 8 to 13 down the sleeves (the shoulder, 4, 5, 8 and 9, stays plain). The jacket's own colour covers most of it, so that a horse is still known by it.
-export const STRIPES = [[1, 3, 10, 12], [2], [10, 11, 12, 13], [1, 3], [2, 11], [11, 12, 13], [1, 3, 11], [0, 1, 11], [1, 3, 10, 12], [2, 3]];
 const HOODS = [1, 7]; // horses that race in a black hood
+// coat, mane and socks of the twelve horses, by their number in the stable
 const COATS = [['#a2602f', '#3a2115', '#ffffff'], ['#5b3520', '#1d1412', '#5b3520'], ['#d9d4cc', '#a7a29b', '#d9d4cc'], ['#3a3233', '#171415', '#ffffff'], ['#c98746', '#f3dfb8', '#ffffff'],
-  ['#7a4526', '#24150f', '#ffffff'], ['#8e8b8c', '#55525a', '#8e8b8c'], ['#6b3a22', '#2a1710', '#6b3a22'], ['#b8723a', '#5b3218', '#ffffff'], ['#2b2627', '#111013', '#2b2627']];
+  ['#7a4526', '#24150f', '#ffffff'], ['#8e8b8c', '#55525a', '#8e8b8c'], ['#6b3a22', '#2a1710', '#6b3a22'], ['#b8723a', '#5b3218', '#ffffff'], ['#2b2627', '#111013', '#2b2627'],
+  ['#8c3f22', '#e8cfa0', '#ffffff'], ['#5e5a60', '#d8d5d2', '#5e5a60']];
 
 let CO, HV, NIGHT, TRACK, START, END; // the course being shown (HV: at Happy Valley), and whether it is night. One World is shown at a time
 function showing(course, night) { CO = course; HV = course.place === 'valley'; NIGHT = night; TRACK = { len: course.len, width: course.width, sprint: course.sprint, radius: 95 }; [START, END] = TK.span(course); }
@@ -43,7 +41,32 @@ function base(kind) {
   g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(d.nor, 3));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(d.bi, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(d.bw, 4, true));
   g.setIndex(new THREE.BufferAttribute(d.idx, 1));
-  return cache[kind] = { g, reg: d.reg, band: d.band, silk: REGIONS.indexOf('silk'), tack: d.TACK, piv: m.piv, pos: d.pos };
+  // where each point of the silks is on the jacket, in metres: down the back from the collar, round the back from the spine, down the sleeve from the shoulder; and 1 on the back, 2 on a sleeve, 0 elsewhere
+  const S = REGIONS.indexOf('silk'), arm = BONES.indexOf('jArms'), on = new Float32Array(d.reg.length * 4);
+  d.reg.forEach((q, i) => { if (q !== S) return; const [x, y, z] = d.pos.subarray(i * 3, i * 3 + 3); on.set([0.28 - z, 0.17 * Math.atan2(x, y - (1.885 + 0.08 * (z + 0.1))), z + (2 - y) * 0.6, d.bi[i * 4] === arm ? 2 : 1], i * 4); });
+  g.setAttribute('onSilk', new THREE.BufferAttribute(on, 4));
+  return cache[kind] = { g, reg: d.reg, tack: d.TACK, piv: m.piv, pos: d.pos };
+}
+// What horses and riders are painted with. Each point has its own colour, and the jacket's pattern is worked out here for every dot of the picture, so that its edges are clean at any size and no horse needs a texture.
+// second: the colour of the cap and the pattern, and in w the pattern: 0 plain, 1 hoops, 2 stripes, 3 sash, 4 chevron, 5 spots. inside(d) is 1 where d is below 0, with a soft edge one dot wide.
+export function horseMaterial(o = {}) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, ...o });
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 onSilk, second; varying vec4 vOn, vSecond;').replace('#include <color_vertex>', '#include <color_vertex>\nvOn = onSilk; vSecond = second;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec4 vOn, vSecond;
+      float inside(float d) { float e = max(fwidth(d), 1e-4); return 1. - smoothstep(-.7 * e, .7 * e, d); }
+      float jacket() {
+        float d = vOn.x, a = vOn.y, k = vSecond.w; if (vOn.w > 1.5) return inside(.6 - vOn.z);                     // a cuff
+        if (k < .5) return 0.;
+        if (k < 1.5) return inside(abs(fract(d / .2 + .1) - .5) * .2 - .05);
+        if (k < 2.5) return inside(abs(fract(a / .125 + .5) - .5) * .125 - .031);
+        if (k < 3.5) return inside(abs(a - .62 * (d - .42)) - .06);
+        if (k < 4.5) { float v = d + 1.05 * abs(a); return inside(min(abs(v - .36), abs(v - .68)) - .062); }
+        vec2 g = vec2(d / .15, a / .13); g.x += .15; if (mod(floor(g.x), 2.) > .5) g.y += .5; g = fract(g + vec2(0., .5)) - .5; return inside(length(g * vec2(.15, .13)) - .043);
+      }`).replace('#include <color_fragment>', '#include <color_fragment>\nif (vOn.w > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vSecond.rgb, jacket());');
+  };
+  m.customProgramCacheKey = () => 'horse'; return m;
 }
 const PARENT = { hips: 'body', neck: 'body', head: 'neck', tail: 'hips', lHu: 'hips', lHl: 'lHu', rHu: 'hips', rHl: 'rHu', lFu: 'body', lFl: 'lFu', rFu: 'body', rFl: 'rFu', jBody: 'body', jHead: 'jBody', jArms: 'jBody' };
 
@@ -62,22 +85,26 @@ function numberPatch(kind) { // the same patch for every horse: grid points push
 function numberFace(n) { const c = document.createElement('canvas'); c.width = 144; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 144, 128); x.fillStyle = '#1f3f9e'; x.font = `800 ${n > 9 ? 96 : 122}px Nunito, Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; for (const k of [0, 1]) x.fillText(n, 72, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
 export class Horse {
-  constructor(kind, i, mat, silk) { // silk: [jacket, cap] in place of the number's colours, for the podium
-    const b = base(kind), g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, b.g.getAttribute(k)); g.setIndex(b.g.index);
-    const co = COATS[i % 10], si = silk || SILKS[i % 10], pal = { coat: co[0], mane: co[1], sock: co[2], hoof: '#2b2422', eye: '#141014', cloth: '#ffffff', silk: si[0], pants: '#f6f3ee', helmet: si[1], skin: ['#f1c39b', '#c98d62', '#8a5a3c'][i % 3], glove: '#2a2a30', boot: '#1f1c20' };
-    const cs = [...REGIONS.map(r => new THREE.Color(pal[r])), new THREE.Color('#c4232b')], stripe = new THREE.Color(si[1]), hood = new THREE.Color('#17161a'), c = new Float32Array(b.reg.length * 3), dark = new THREE.Color(co[1]), t = new THREE.Color();
-    for (let k = 0; k < b.reg.length; k++) { t.copy(cs[b.reg[k]]); const y = b.pos[k * 3 + 1];
-      if (b.reg[k] === 0) { if (y < 0.72) t.lerp(dark, Math.min(0.75, (0.72 - y) * 1.6)); t.offsetHSL(0, 0, (y - 1.1) * 0.035); if (HOODS.includes(i) && b.pos[k * 3 + 2] > 1.2 && b.pos[k * 3 + 2] < 1.56) t.copy(hood); }
-      else if (b.reg[k] === b.silk && STRIPES[i % 10].includes(b.band[k])) t.copy(stripe);
-      c[k * 3] = t.r; c[k * 3 + 1] = t.g; c[k * 3 + 2] = t.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  constructor(kind, i, mat, look, numbered = true) { // look: see wear()
+    const b = base(kind), g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight', 'onSilk']) g.setAttribute(k, b.g.getAttribute(k)); g.setIndex(b.g.index);
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.reg.length * 3), 3)); g.setAttribute('second', new THREE.BufferAttribute(new Float32Array(b.reg.length * 4), 4));
     this.kind = kind; this.b = {}; this.rest = {}; const bones = BONES.map(n => { const q = new THREE.Bone(); q.name = n; this.b[n] = q; return q; });
     for (const n of BONES) { const p = b.piv[n], par = PARENT[n], o = par ? b.piv[par] : [0, 0, 0]; this.b[n].position.set(p[0] - o[0], p[1] - o[1], p[2] - o[2]); this.rest[n] = this.b[n].position.clone(); if (par) this.b[par].add(this.b[n]); }
     this.root = new THREE.Group(); this.mesh = new THREE.SkinnedMesh(g, mat); this.mesh.add(this.b.body); this.root.add(this.mesh); this.root.updateMatrixWorld(true);
     this.mesh.bind(new THREE.Skeleton(bones)); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
     const w = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.75, 6), new THREE.MeshStandardMaterial({ color: '#1a1a1e' })); w.position.set(-0.12, -0.16, 0.36); w.rotation.x = 0.7; this.whip = w; this.b.jArms.add(w);
-    const num = this.number = new THREE.Mesh(numbers[kind] ||= numberPatch(kind), new THREE.MeshStandardMaterial({ map: numberFace(i + 1), roughness: 0.7 })); num.position.set(-b.piv.body[0], -b.piv.body[1], -b.piv.body[2]); num.receiveShadow = true; this.b.body.add(num); num.visible = !silk;
-    this.lean = 0; this.drive = 0;
+    const num = this.number = new THREE.Mesh(numbers[kind] ||= numberPatch(kind), new THREE.MeshStandardMaterial({ map: numberFace(i + 1), roughness: 0.7 })); num.position.set(-b.piv.body[0], -b.piv.body[1], -b.piv.body[2]); num.receiveShadow = true; this.b.body.add(num); num.visible = numbered;
+    this.lean = 0; this.drive = 0; this.wear(look);
+  }
+  // look: { horse: its number in the stable, main, second, pattern: the rider's jacket, skin }. Only colours change, so this may be done at any time before a race.
+  wear(look) {
+    const key = JSON.stringify(look); if (this.worn === key) return; this.worn = key;
+    const b = base(this.kind), g = this.mesh.geometry, i = look.horse % COATS.length, co = COATS[i], pal = { coat: co[0], mane: co[1], sock: co[2], hoof: '#2b2422', eye: '#141014', cloth: '#ffffff', silk: look.main, pants: '#f6f3ee', helmet: look.second, skin: ['#f1c39b', '#c98d62', '#8a5a3c'][look.skin % 3], glove: '#2a2a30', boot: '#1f1c20' };
+    const cs = [...REGIONS.map(r => new THREE.Color(pal[r])), new THREE.Color('#c4232b')], two = new THREE.Color(look.second), hood = new THREE.Color('#17161a'), dark = new THREE.Color(co[1]), t = new THREE.Color(), c = g.getAttribute('color'), q = g.getAttribute('second');
+    for (let k = 0; k < b.reg.length; k++) { t.copy(cs[b.reg[k]]); const y = b.pos[k * 3 + 1];
+      if (b.reg[k] === 0) { if (y < 0.72) t.lerp(dark, Math.min(0.75, (0.72 - y) * 1.6)); t.offsetHSL(0, 0, (y - 1.1) * 0.035); if (HOODS.includes(i) && b.pos[k * 3 + 2] > 1.2 && b.pos[k * 3 + 2] < 1.56) t.copy(hood); }
+      c.setXYZ(k, t.r, t.g, t.b); q.setXYZW(k, two.r, two.g, two.b, look.pattern); }
+    c.needsUpdate = q.needsUpdate = true;
   }
   // How far the nose is in front of the horse's own position, in metres, as it is posed now. The rules time a horse by its position, so the replay and the photo shift it back by this much.
   nose() { const p = this.mesh.geometry.getAttribute('position'), b = this.b, v = new THREE.Vector3(); this.tips ||= [...Array(p.count).keys()].filter(k => p.getZ(k) > 1.6); this.root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(this.root.matrixWorld).invert(); let z = 0; for (const k of this.tips) { this.mesh.getVertexPosition(k, v).applyMatrix4(this.mesh.matrixWorld).applyMatrix4(inv); if (v.z > z) z = v.z; } return z; }
@@ -127,12 +154,14 @@ export class World {
       fragmentShader: 'varying vec3 v;uniform vec3 a,b,d,e,w;uniform float g;void main(){float h=pow(clamp(1.-v.y,0.,1.),3.2);vec3 c=mix(a,b,clamp(h,0.,1.));float s=max(dot(normalize(v),d),0.);c+=g*(vec3(1.,.8,.5)*(pow(s,220.)*.9+pow(s,14.)*.18));c+=e*exp(-max(v.y,0.)*7.)*(.3+.7*pow(max(dot(normalize(vec3(v.x,0.,v.z)),w),0.),2.));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' })); S.add(sky);
     if (L.env) { const pm = renderer.reflections ||= new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(sky.clone()); const fl = new THREE.Mesh(new THREE.CircleGeometry(900, 24), new THREE.MeshBasicMaterial({ color: L.infield })); fl.rotation.x = -Math.PI / 2; fl.position.y = -4; es.add(fl); S.environment = pm.fromScene(es, 0.02, 0.1, 2000).texture; S.environmentIntensity = L.env; }
     this.build(R); this.offTV = S.children.filter(m => m.isPoints || m.isInstancedMesh && (['SphereGeometry', 'CylinderGeometry', 'ConeGeometry'].includes(m.geometry.type) || m.geometry.type === 'IcosahedronGeometry' && m.count > 700)); // what the big screen can do without: clouds, poles, palms, leaves
-    const hm = this.mat({ vertexColors: true, roughness: 0.5 });
-    this.horses = Array.from({ length: 10 }, (_, i) => { const h = new Horse(L.mesh, i, hm); S.add(h.root); return h; });
+    const hm = horseMaterial(); this.looks = usual();
+    this.horses = this.looks.map((look, i) => { const h = new Horse(L.mesh, i, hm, look); S.add(h.root); return h; });
     // flying turf
     this.clods = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.05, 0), this.mat({ color: L.turf[1] }), 160); this.clods.castShadow = false; this.clods.frustumCulled = false; this.cl = Array.from({ length: 160 }, () => ({ p: new THREE.Vector3(0, -9, 0), v: new THREE.Vector3(), l: 0 })); this.ci = 0; S.add(this.clods);
     this.last = {};
   }
+  // Who rides what and in which jacket, in gate order: see field3d in jackets.js.
+  dress(looks) { this.looks = looks; this.horses.forEach((h, i) => h.wear(looks[i])); }
   strip(x0, x1, y, col, { s0 = START, s1 = END, step = 5, bands = null, grain = 0, shadow = true } = {}) {
     const P = [], C = [], U = [], I = [], c1 = new THREE.Color(col), c2 = new THREE.Color(bands || col); let n = 0; const v = new THREE.Vector3();
     for (let s = s0; s < s1; s += step) { const c = bands && Math.floor((s + 700) / 20) % 2 ? c2 : c1; for (const [a, b] of [[s, x0], [s, x1], [s + step, x0], [s + step, x1]]) { at(a, b, y, v); P.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); U.push(b / 5, a / 5); } I.push(n, n + 2, n + 1, n + 1, n + 2, n + 3); n += 4; }
@@ -185,7 +214,7 @@ export class World {
     if (HV) return;
     const tr = [], fr = []; for (let i = 0; i < 16; i++) { const p = at(F - 70 + i * 11 + R() * 5, -42 - R() * 20); if (Math.abs(i - 5) < 3) continue; tr.push({ p: p.clone().setY(3.4) }); for (let k = 0; k < 8; k++) fr.push({ p: p.clone().setY(7).add(new THREE.Vector3(Math.sin(k / 8 * 6.283) * 1.25, -0.2, Math.cos(k / 8 * 6.283) * 1.25)), ry: k / 8 * 6.283, rx: 1.95, k: [0.55, 3.3, 0.14] }); } this.inst(new THREE.CylinderGeometry(0.14, 0.24, 7, 7), this.mat({ color: '#9b8566' }), tr); this.inst(new THREE.ConeGeometry(0.8, 1, 4), this.mat({ color: NIGHT ? '#2f6a38' : '#4c9442', flatShading: true }), fr); // palms
   }
-  showOrder(race, names) { const { x, t } = this.board; x.fillStyle = '#10182e'; x.fillRect(0, 78, 420, 482); race.order.slice(0, 6).forEach((h, k) => { const y = 142 + k * 78; x.fillStyle = SILKS[h.i][0]; x.fillRect(22, y - 42, 58, 58); x.fillStyle = '#ffffff'; x.font = '700 42px "Titan One"'; x.textAlign = 'center'; x.strokeStyle = '#10182e'; x.lineWidth = 7; x.strokeText(h.i + 1, 51, y + 2); x.fillText(h.i + 1, 51, y + 2); x.textAlign = 'left'; x.font = '400 38px "Titan One"'; x.fillText(names[h.i], 98, y); }); t.needsUpdate = true; }
+  showOrder(race, names) { const { x, t } = this.board; x.fillStyle = '#10182e'; x.fillRect(0, 78, 420, 482); race.order.slice(0, 6).forEach((h, k) => { const y = 142 + k * 78; x.fillStyle = this.looks[h.i].main; x.fillRect(22, y - 42, 58, 58); x.fillStyle = '#ffffff'; x.font = '700 42px "Titan One"'; x.textAlign = 'center'; x.strokeStyle = '#10182e'; x.lineWidth = 7; x.strokeText(h.i + 1, 51, y + 2); x.fillText(h.i + 1, 51, y + 2); x.textAlign = 'left'; x.font = '400 38px "Titan One"'; x.fillText(names[h.i], 98, y); }); t.needsUpdate = true; }
   // The big screen shows this race. Drawing the horses twice is costly, so call this only when the screen can be seen, about 8 times a second.
   drawScreen(race, names) {
     const c = this.screenCam ||= new THREE.PerspectiveCamera(34, 960 / 540, 0.1, 1500), h = race.order[0]; at(h.s + 3, TRACK.width + 7, 2.5, c.position); c.lookAt(at(h.s - 5.5, 4, 1.3));
@@ -211,6 +240,7 @@ export class World {
   // The photo. A real one films only the line, so anything standing still smears into stripes and each horse is drawn as it crosses.
   // order: every finisher, first to last. photo: from contested(). horses: how each one was running as it reached the line. Draws into the current viewport.
   photo(cam2, { order, photo, horses, title, metres = 9.4, line = 0.36 }) {
+    const need = photo.gap * 17 + 1.6 || 0; if (metres * (1 - line) < need) { line = 0.2; metres = Math.max(metres, need / (1 - line)); } // both horses of the finish are in the picture, however wide it was
     const L = this.L, P = this.photoScene = new THREE.Scene(), list = strip(order, photo, metres, 3.2), high = metres * cam2.h / cam2.w, keep = [], band = Math.min(0.65, high * 0.14);
     P.add(new THREE.HemisphereLight('#ffffff', '#6d7a55', 1.5)); const sun = new THREE.DirectionalLight('#fff6e6', 2.6); sun.position.set(-3, 9, 7); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.1, far: 40 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.05; P.add(sun); P.environment = this.scene.environment; P.environmentIntensity = 0.35;
     // stripes: one colour for each distance from the rail, because the line itself never moves

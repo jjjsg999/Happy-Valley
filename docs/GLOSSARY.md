@@ -96,4 +96,26 @@ The report after the race. First the best moment, then *Heart at the sprint: 62*
 | `tryHills` | Next time, push uphill and ease down. | 下次試試上坡加把勁，落坡留力。 |
 | `tryStyle` | Next time, try another style. | 下次試試另一種跑法。 |
 
-Horses: 晨星, 翡翠燈籠, 銅壺, 夜渡輪, 幸運梅, 銀鑊, 海港薄霧, 紅封包, 翠竹飛馬, 紙鳶.
+Version 3: jackets, spectators and the caller. What the caller *says* is not here: it is spoken Cantonese, in `src/client/tv/calls.js`.
+
+| English | Chinese |
+|---|---|
+| Ride / Watch | 策騎 / 觀戰 |
+| Jacket | 彩衣 |
+| Cap and pattern | 帽與圖案 |
+| Plain / Hoops / Stripes / Sash / Chevron / Spots | 淨色 / 橫間 / 直間 / 斜帶 / 人字 / 圓點 |
+| Red / Orange / Yellow / Green / Blue / Purple / Pink / Black / White | 紅 / 橙 / 黃 / 綠 / 藍 / 紫 / 粉紅 / 黑 / 白 |
+| Change jacket | 更換彩衣 |
+| Join the race | 加入賽事 |
+| Start cup | 開始盃賽 |
+| Spectator / Watching | 觀眾 / 觀戰中 |
+| Who will do best? | 你看好哪一位？ |
+| You earn the same points as your runner. | 你選中的騎師得多少分，你就得多少分。 |
+| Before each race, pick the runner you think will do best. You earn the same points it does. | 每場賽事前，選出你最看好的騎師。騎師得多少分，你就得多少分。 |
+| Choose Ride, and the race can start. | 選擇「策騎」，就可以開始比賽。 |
+| Caller | 評述 |
+| Cantonese / English / Off | 粵語 / 英語 / 關 |
+| To hear the caller, open this page in Microsoft Edge. | 用 Microsoft Edge 開啟此頁，即可聽到評述。 |
+| Three quarters of a length / Length / Length and a half / Two lengths | 四分三個馬位 / 一個馬位 / 一個半馬位 / 兩個馬位 |
+
+Horses: 晨星, 翡翠燈籠, 銅壺, 夜渡輪, 幸運梅, 銀鑊, 海港薄霧, 紅封包, 翠竹飛馬, 紙鳶, 龍舟, 炮仗.

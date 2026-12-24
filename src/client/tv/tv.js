@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { COURSES } from '../../shared/race.js';
 import { cupTimes } from '../../shared/cup.js';
 import { contested, home } from '../../shared/photo.js';
-import { World, SILKS, STRIPES, at } from '../scene.js';
-import { RIDER_COLOURS, BOT_COLOURS } from '../view.js';
+import { World, at } from '../scene.js';
+import { icon, wears, field3d, usual } from '../jackets.js';
 import { Podium, RISE } from '../podium.js';
 import { mapPath } from '../maps.js';
 import { TEXT } from '../text.js';
@@ -22,12 +22,17 @@ const both = f => `${esc(f(EN))} <span lang="zh-Hant">${esc(f(ZH))}</span>`; // 
 const clock = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
 // A size for a name that has `room` to fit in, both in hundredths of the screen's width. Chinese characters are as wide as they are tall.
 const fit = (text, size, room, least = 0.9) => { const em = [...String(text)].reduce((a, c) => a + (c > '\u2e80' ? 1 : 0.62), 0); return `font-size:${Math.max(least, Math.min(size, room / Math.max(1, em))).toFixed(2)}cqw`; };
-// A jacket and cap in the horse's own colours and stripes.
-export function silks(i) {
-  const [a, b] = SILKS[i], S = STRIPES[i], hoops = S.filter(k => k < 4).map(k => `<rect x="9" y="${36 - k * 5}" width="22" height="3.6" fill="${b}"/>`).join(''), arms = S.filter(k => k > 9).map(k => { const y = 20 + (k - 10) * 5; return `<path d="M0 ${y + 3}l9-3v3.6l-9 3zM40 ${y + 3}l-9-3v3.6l9 3z" fill="${b}"/>`; }).join('');
-  return `<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M9 14C5 15 2 18 0 23V40h7V27l2-1V42H31V26l2 1V40h7V23C38 18 35 15 31 14L20 17Z" fill="${a}" stroke="#0b1524" stroke-width=".8"/>${hoops}${arms}<path d="M11 12C11 4 15 1 20 1s9 3 9 11q-9-3-18 0Z" fill="${b}" stroke="#0b1524" stroke-width=".8"/><path d="M27 10q6 0 8 3-6 0-8-1Z" fill="${b}" stroke="#0b1524" stroke-width=".6"/></svg>`;
+// The colours a person's bar, tile or name is drawn in.
+const HAN = /[\u2e80-\uffef]/, han = name => HAN.test(name) ? ' class="han"' : ''; // a typed Chinese name is in the computer's own letters: the display font has only the game's own words
+const paint = look => `--c:${look.main};--on:${look.ink}`;
+// The same for a narrow place: a name too long for one line of readable letters takes two.
+const tight = (text, size, room) => { const one = fit(text, size, room, 0), n = parseFloat(one.slice(10)); return n >= 0.95 ? one : `font-size:${Math.min(1.02, n * 1.85).toFixed(2)}cqw;white-space:normal;overflow-wrap:anywhere;line-height:1.05`; };
+const tile = look => `<i class="jk">${icon(look)}</i>`;
+// Everyone in a race, in gate order: what to call the jockey and the horse in each language, and what they wear. roster: from the room's start message.
+export function runnersOf(roster) {
+  const looks = field3d(roster), any = `${EN.defaultName} ${ZH.defaultName}`;
+  return roster.map((e, index) => ({ index, person: e.human, seat: e.colour, look: looks[index], horse: { en: EN.horses[e.horse], zh: ZH.horses[e.horse] }, ...(e.human ? { en: e.name || any, zh: e.name || any, short: e.name || any } : { en: EN.rivals[e.jockey], zh: ZH.rivals[e.jockey], short: EN.shorts[e.jockey] }) }));
 }
-
 const riderName = r => r.person ? r.name || `${EN.defaultName} ${ZH.defaultName}` : null;
 
 export class BigScreen {
@@ -40,7 +45,7 @@ export class BigScreen {
     const $ = q => root.querySelector(q); this.$ = Object.fromEntries(['title', 'tag', 'clock', 'secs', 'map', 'strip', 'count', 'board', 'cells', 'bar', 'side', 'gfx', 'flag', 'photo', 'tags'].map(k => [k, $('.' + k)])); this.cv = $('.pic'); this.fade = $('.fade');
     this.$.flag.innerHTML = both(t => t.replay);
     const r = this.r = new THREE.WebGLRenderer({ canvas: this.cv, antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
-    this.ratio = 1; this.slow = 0.016; this.thin = false; this.odd = 0; this.mode = 'tv'; this.riders = []; this.cams = Array.from({ length: 5 }, () => new THREE.PerspectiveCamera(50, 1, 0.1, 2400)); this.info = {}; this.names = EN.horses;
+    this.ratio = 1; this.slow = 0.016; this.thin = false; this.odd = 0; this.mode = 'tv'; this.riders = []; this.cams = Array.from({ length: 5 }, () => new THREE.PerspectiveCamera(50, 1, 0.1, 2400)); this.info = {}; this.names = EN.rivals.concat(EN.defaultName); this.looks = usual(); this.lang = 'zh';
     this.watcher = new ResizeObserver(() => this.size()); this.watcher.observe(root); this.size();
   }
   size() { const b = this.root.getBoundingClientRect(); if (!b.width) return; this.w = b.width; this.h = b.height; this.best = Math.min(window.devicePixelRatio || 1, 1080 / b.height * (window.devicePixelRatio > 1 ? 1.2 : 1), 2); this.r.setPixelRatio(Math.max(0.5, this.best * this.ratio)); this.r.setSize(b.width, b.height, false); this.fade.width = this.cv.width; this.fade.height = this.cv.height; this.shot && this.photo(this.shot); }
@@ -49,7 +54,7 @@ export class BigScreen {
   // ---- the course. Built, and drawn once in full, behind a menu, so that nothing has to be prepared during a race. ----
   stage({ course, time, final = false }) {
     const c = COURSES[course]; if (this.c === c && this.world?.time === time && !!this.world.final === final) return;
-    this.endPodium(); const old = this.world; this.c = c; this.world = new World(this.r, c, { time, final, tv: true, words: { sprint: EN.signSprint } }); old?.dispose(); this.gate = new Gate(this.world, PLACE(c)); this.dir = null;
+    this.endPodium(); const old = this.world; this.c = c; this.world = new World(this.r, c, { time, final, tv: true, words: { sprint: EN.signSprint } }); this.world.dress(this.looks); old?.dispose(); this.gate = new Gate(this.world, PLACE(c)); this.dir = null;
     this.r.toneMappingExposure = this.world.L.exposure * (time === 'night' ? 1.32 : 1); // television cameras open up at night
     this.warm(); this.slow = 0.016;
   }
@@ -63,10 +68,10 @@ export class BigScreen {
     r.setScissorTest(false); r.setViewport(0, 0, this.w, this.h); this.cams.forEach(q => { q.userData = {}; });
   }
 
-  // ---- a new race. riders: the people, [{ index, name, colour, points }]. others: what to call the horses nobody rides, [{ en, zh }] in gate order. race: { no, of }. ----
-  open({ course, time, final = false, riders, race, others }) {
-    this.stage({ course, time, final }); const c = this.c, G = this.$, who = i => riders.find(q => q.index === i);
-    this.riders = riders = riders.map(q => ({ ...q, name: q.name || `${EN.defaultName} ${ZH.defaultName}` })); this.race = race; this.others = others || EN.horses.map((en, i) => ({ en, zh: ZH.horses[i] })); this.names = this.others.map((n, i) => who(i)?.name || n.en);
+  // ---- a new race. runners: from runnersOf(), in gate order. race: { no, of }. ----
+  open({ course, time, final = false, runners, race }) {
+    this.looks = runners.map(q => q.look); this.stage({ course, time, final }); this.world.dress(this.looks); const c = this.c, G = this.$, riders = this.riders = runners.filter(q => q.person).sort((a, b) => a.seat - b.seat);
+    this.race = race; this.runners = runners; this.names = runners.map(q => q.en);
     this.dir = new Director(c); this.marks = [1200, 800, 400, 0].filter(m => m < c.len); this.passed = 0; this.was = 0; this.mark = null; this.official = null; this.shown = null; this.boardAt = null; this.shot = null; this.screenAt = -9; this.cams.forEach(q => { q.userData = {}; });
     this.gate.root.visible = true; this.world.horses.forEach(h => { h.root.visible = true; }); G.side.innerHTML = ''; G.board.classList.remove('on');
     G.title.querySelector('b').textContent = PLACE(c).join(' '); G.title.querySelector('i').innerHTML = race.of > 1 ? both(t => t.raceOf(race.no, race.of)) : both(t => t.games.single); G.title.querySelector(':scope > span').innerHTML = `${c.len} m · ${both(t => t.times[time])}`;
@@ -74,12 +79,17 @@ export class BigScreen {
     // the map: the whole course, and in red what is still to run
     const m = mapPath(c), pts = m.d.slice(1).split('L').map(q => q.split(' ').map(Number)); this.pts = pts; G.map.querySelector('svg').innerHTML = `<path d="${m.d}" fill="none" stroke="#0b1524" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${m.d}" fill="none" stroke="#bfe3cf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path class="left" fill="none" stroke="#e02d2d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g class="post"><circle cx="${m.end[0]}" cy="${m.end[1]}" r="4.6" fill="#ffcf1f" stroke="#0b1524"/></g><circle class="lead" r="4.4" fill="#fff" stroke="#0b1524" stroke-width="1.4"/>`;
     this.left = G.map.querySelector('.left'); this.lead = G.map.querySelector('.lead'); [this.out, this.speed] = G.map.querySelectorAll('p b');
-    G.strip.innerHTML = this.others.map((n, i) => { const q = who(i), big = q ? q.name : n.zh, small = q ? (q.points === undefined ? n.en : EN.points(q.points)) : n.en; return `<div class="tile${q ? ' rider' : ''}" style="${q ? `--c:${RIDER_COLOURS[q.colour]}` : ''}"><div class="top"><b>${i + 1}</b>${silks(i)}</div><div class="names"><strong style="${fit(big, 1.65, 6.9)}">${esc(big)}</strong><small style="${fit(small, 0.98, 6.7, 0.7)}">${esc(small)}</small></div></div>`; }).join(''); this.tiles = [...G.strip.children];
+    G.strip.innerHTML = runners.map((q, i) => `<div class="tile${q.person ? ' rider' : ''}" style="${q.person ? paint(q.look) : ''}"><div class="top"><b>${i + 1}</b>${icon(q.look)}</div><div class="names"></div></div>`).join(''); this.tiles = [...G.strip.children]; this.call(this.lang);
     // the split screen: one cell for each rider, and the broadcast in the space that is left
     const n = riders.length; this.rects = n < 3 ? [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]] : [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
-    G.cells.innerHTML = this.rects.map(([x, y, w, h], k) => { const q = riders[k], pos = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; return q ? `<div class="cell${x ? ' right' : ''}" style="${pos};--c:${RIDER_COLOURS[q.colour]}"><div class="who"><b>${esc(q.name)}</b><span>${q.index + 1}</span></div><div class="rank"></div><div class="meters"><label><span>${both(t => t.stamina)}</span><i><u class="sta"></u></i></label><label><span>${both(t => t.heart)}</span><i><u class="hea"></u></i></label></div></div>` : `<div class="cell plain" style="${pos}"><div class="who"><b>${both(t => t.tv.view)}</b></div></div>`; }).join('');
+    G.cells.innerHTML = this.rects.map(([x, y, w, h], k) => { const q = riders[k], pos = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; return q ? `<div class="cell${x ? ' right' : ''}" style="${pos};${paint(q.look)}"><div class="who">${icon(q.look)}<b${han(q.en)}>${esc(q.en)}</b><span>${q.index + 1}</span></div><div class="rank"></div><div class="meters"><label><span>${both(t => t.stamina)}</span><i><u class="sta"></u></i></label><label><span>${both(t => t.heart)}</span><i><u class="hea"></u></i></label></div></div>` : `<div class="cell plain" style="${pos}"><div class="who"><b>${both(t => t.tv.view)}</b></div></div>`; }).join('');
     this.cells = [...G.cells.children].map(e => ({ rank: e.querySelector('.rank'), sta: e.querySelector('.sta'), hea: e.querySelector('.hea'), e }));
     this.show(this.mode);
+  }
+  // The strip has no room for two languages: it is in the one the caller speaks.
+  call(lang) {
+    this.lang = lang; const zh = lang === 'zh';
+    this.tiles?.forEach((e, i) => { const q = this.runners[i], big = q.person ? q.en : zh ? q.zh : q.short, small = zh ? q.horse.zh : q.horse.en; e.lastChild.innerHTML = `<strong${q.person ? han(big) : ''} style="${tight(big, q.person ? 2.1 : zh ? 1.5 : 1.35, 6.9)}">${esc(big)}</strong><small style="${fit(small, 1.02, 6.7, 0.7)}">${esc(small)}</small>`; });
   }
   show(mode) { this.mode = mode; if (this.dir) { this.dir.shot = null; this.cams.forEach(q => { q.userData = {}; }); } }
   // Has this race been shown to the end? On television, once every horse has run past the fixed camera. In the split screen, once every rider has seen their own finish.
@@ -151,7 +161,7 @@ export class BigScreen {
   }
   board(race) { // the result: the server's own order and times as soon as they are here, and until then the horses that are home
     const list = this.official ? this.official.map(o => ({ i: o.i, done: o.time, points: o.points })) : race.horses.filter(h => h.done).sort((a, b) => a.done - b.done).map(h => ({ i: h.i ?? race.horses.indexOf(h), done: h.done })), key = JSON.stringify(list); if (this.boardAt === key || !list.length) return; this.boardAt = key; const G = this.$, first = list[0].done, cup = list[0].points !== undefined; G.board.classList.toggle('cup', cup);
-    G.board.innerHTML = `<h2>${both(t => t.result)}</h2>` + list.map((o, k) => { const q = this.riders.find(z => z.index === o.i), n = this.others[o.i]; return `<div class="${q ? 'rider' : ''}" data-k="${Math.min(k, 4)}" data-i="${o.i}" style="${q ? `--c:${RIDER_COLOURS[q.colour]}` : ''}"><b>${k + 1}</b>${silks(o.i)}<strong>${esc(q ? q.name : n.en)}</strong><small>${q ? '' : esc(n.zh)}</small><span>${!o.done ? '' : k ? '+' + (o.done - first).toFixed(2) : clock(first)}</span>${cup ? `<em>${EN.gained(o.points)}</em>` : ''}</div>`; }).join('');
+    G.board.innerHTML = `<h2>${both(t => t.result)}</h2>` + list.map((o, k) => { const q = this.runners[o.i], p = q.person, two = (en, zh_) => `${esc(en)}<span lang="zh-Hant">${esc(zh_)}</span>`; return `<div class="${p ? 'rider' : ''}" data-k="${Math.min(k, 4)}" data-i="${o.i}" style="${p ? paint(q.look) : ''}"><b>${k + 1}</b>${icon(q.look)}${p ? `<strong${han(q.en)} style="${fit(q.en, 2.5, 13)}">${esc(q.en)}</strong>` : `<strong>${two(q.en, q.zh)}</strong>`}<small>${two(q.horse.en, q.horse.zh)}</small><span>${!o.done ? '' : k ? '+' + (o.done - first).toFixed(2) : clock(first)}</span>${cup ? `<em>${EN.gained(o.points)}</em>` : ''}</div>`; }).join('');
   }
 
   // ---- after a close finish: the replay in slow motion, from the stands, then the photo ----
@@ -166,18 +176,18 @@ export class BigScreen {
     const out = this.world.photo(box, { ...shot, metres: 9.4 }); r.setScissorTest(false); r.setViewport(0, 0, W, H); r.setClearColor('#000000'); this.count(); this.world.photoScene = null;
     line.style.cssText = `left:${box.x + out.line * box.w}px;top:${box.y}px;height:${box.h}px`; line.classList.remove('in'); void line.offsetWidth; line.classList.add('in');
     x.clearRect(0, 0, 192, 192); this.world.crest(x, 96, 96, 88); seal.querySelector('b').innerHTML = both(t => t.photoFor[shot.photo.place - 1]); const low = out.list.some(o => o.d < -0.5); seal.style.cssText = low ? `left:${box.x + W * 0.012}px;bottom:${H - box.y - box.h + W * 0.012}px` : `left:${box.x + W * 0.012}px;top:${box.y + box.h * 0.17}px`; // clear of the horses
-    const i = shot.photo.first, q = this.riders.find(z => z.index === i), n = this.others[i]; G.querySelector('p').innerHTML = `${esc(EN.by(q ? q.name : n.en, EN.margins[shot.photo.margin]))}　<span lang="zh-Hant">${esc(ZH.by(q ? q.name : n.zh, ZH.margins[shot.photo.margin]))}</span>`;
+    const q = this.runners[shot.photo.first]; G.querySelector('p').innerHTML = `${esc(EN.by(q.en, EN.margins[shot.photo.margin]))}　<span lang="zh-Hant">${esc(ZH.by(q.zh, ZH.margins[shot.photo.margin]))}</span>`;
   }
 
   // ---- between races. A blue panel on the left, a list on the right, and the horses galloping behind them. ----
   side(left, right, kind) { this.as('side'); this.shot = null; const e = this.$.side; e.dataset.kind = kind; e.innerHTML = `<div class="join">${left}</div><div class="field">${right}</div>`; }
   idle(t, dt, order = HERO) { const w = this.world, r = this.r, cam = this.cams[0]; if (!w || !this.w) return; this.clearView(); this.gate.root.visible = false; w.sprintPost.visible = true; cam.near = 0.1; w.hero(cam, t, [...order, ...HERO.filter(i => !order.includes(i))], dt, this.w / this.h); r.info.reset(); r.setScissorTest(false); r.setViewport(0, 0, this.w, this.h); r.render(w.scene, cam); this.count(); }
   // The waiting room: the code, large enough to scan from the sofa, and who has joined. qr: an SVG of the address. lobby: what the room says.
-  waiting({ code, address, qr, lobby }) {
+  waiting({ code, address, qr, lobby, edge = false }) { // edge: this browser has no voice for the race caller
     const c = COURSES[lobby.course], cup = lobby.game !== 'single', host = lobby.riders.find(r => r.host), name = r => r.name || `${EN.defaultName} ${ZH.defaultName}`;
     this.side(`<h1>${esc(EN.tv.join)}</h1><p class="zh" lang="zh-Hant">${esc(ZH.tv.join)}</p><div class="qr">${qr}</div><p class="two">${both(t => t.tv.scan)}</p><p class="address">${esc(address)}</p><p class="codeword two">${both(t => t.tv.code)}</p><p class="code">${esc(code)}</p>`,
       `<h2>${cup ? both(t => t.games[lobby.game]) : PLACE(c).join(' ')}</h2><p>${cup ? '' : `${c.len} m · ${both(t => t.times[lobby.time])} · `}${both(t => t.modes[lobby.mode][0])}${cup ? ` · ${both(t => t.orders[lobby.random ? 'random' : 'fixed'])}` : ''}</p>
-      <ul>${Array.from({ length: 4 }, (_, k) => { const r = lobby.riders[k]; return r ? `<li class="rider" style="--c:${RIDER_COLOURS[r.colour]}"><b>${esc(name(r))}</b><span>${r.ready ? `✓ ${both(t => t.tv.ready)}` : both(t => t.tv.preparing)}</span></li>` : `<li class="open">${both(t => t.tv.room)}</li>`; }).join('')}</ul><p class="soft two">${host ? both(t => t.tv.starts(host.name || t.defaultName)) : both(t => t.tv.first)}</p>`, 'wait');
+      <ul>${Array.from({ length: 4 }, (_, k) => { const r = lobby.riders[k]; return r && r.role === 'spectator' ? `<li class="fan"><b${han(name(r))} style="${fit(name(r), 2, 19)}">${esc(name(r))}</b><span>${both(t => t.watching)}</span></li>` : r ? `<li class="rider" style="${paint(wears(r))}">${tile(wears(r))}<b${han(name(r))} style="${fit(name(r), 2, 14.4)}">${esc(name(r))}</b><span>${r.ready ? `✓ ${both(t => t.tv.ready)}` : both(t => t.tv.preparing)}</span></li>` : `<li class="open">${both(t => t.tv.room)}</li>`; }).join('')}</ul><p class="soft two">${host ? both(t => t.tv.starts(host.name || t.defaultName)) : both(t => t.tv.first)}</p>${edge ? `<p class="edge two">${both(t => t.tv.edge)}</p>` : ''}`, 'wait');
   }
   // The programme of a cup, with the race that comes next picked out.
   programme(cup) { return `<ol class="programme">${cup.courses.map((k, i) => { const c = COURSES[k]; return `<li class="${i === cup.race ? 'now' : i < cup.race ? 'run' : ''}"><b>${i + 1}</b><span>${esc(EN.places2[c.place])} <br><span lang="zh-Hant">${ZH.places2[c.place]}</span> ${c.len} m</span></li>`; }).join('')}</ol>`; }
@@ -186,23 +196,23 @@ export class BigScreen {
     const key = cup.courses[cup.race], c = COURSES[key], final = cup.race === cup.of - 1, m = mapPath(c), people = cup.riders.filter(r => r.person);
     this.side(`<h1>${esc(EN.raceOf(cup.race + 1, cup.of))}</h1><p class="zh" lang="zh-Hant">${esc(ZH.raceOf(cup.race + 1, cup.of))}</p><svg class="plan" viewBox="0 0 100 60"><path d="${m.d}" fill="none" stroke="#bfe3cf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${m.d}" fill="none" stroke="#138a43" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${m.start[0]}" cy="${m.start[1]}" r="3.6" fill="#fff" stroke="#0b1524"/><circle cx="${m.end[0]}" cy="${m.end[1]}" r="4.6" fill="#ffcf1f" stroke="#0b1524"/></svg>
       <p class="where">${PLACE(c)[0]}<br>${PLACE(c)[1]}</p><p>${c.len} m · ${both(t => t.times[cupTimes(cup.courses)[cup.race]])}</p><p>${both(t => t.courses[key][1])}</p>${final ? `<p class="double">${both(t => t.finalDouble)}</p>` : ''}<p class="codeword two">${both(t => t.tv.clock)}</p><p class="code secs"></p>`,
-      `<h2>${both(t => t.tv.picking)}</h2><ul>${people.map(r => `<li class="rider" style="--c:${RIDER_COLOURS[r.colour]}"><b>${esc(riderName(r))}</b><span>${EN.points(r.points)}</span><span>${r.gone ? both(t => t.gone) : r.away ? both(t => t.isAway) : cup.picked.includes(r.id) ? `✓ ${both(t => t.hasPicked)}` : both(t => t.choosingNow)}</span></li>`).join('')}</ul>${this.programme(cup)}<p class="soft two">${both(t => t.secret)}</p>`, 'pick');
+      `<h2>${both(t => t.tv.picking)}</h2><ul>${people.map(r => `<li class="rider" style="${paint(wears(r))}">${tile(wears(r))}<b${han(riderName(r))} style="${fit(riderName(r), 2, 12)}">${esc(riderName(r))}</b><span>${EN.points(r.points)}</span><span>${r.gone ? both(t => t.gone) : r.away ? both(t => t.isAway) : cup.picked.includes(r.id) ? `✓ ${both(t => t.hasPicked)}` : both(t => t.choosingNow)}</span></li>`).join('')}</ul>${this.programme(cup)}<p class="soft two">${both(t => t.secret)}</p>`, 'pick');
     this.secs = this.$.side.querySelector('.code');
   }
   seconds(n) { if (this.secs && this.secs.textContent !== String(n)) this.secs.textContent = n; }
   // The standings after a race, moving from the old order to the new one, or the last ones of the cup.
   table(cup, { last = false, fresh = true } = {}) {
-    const rows = cup.order.map(id => cup.riders.find(r => r.id === id)), colour = r => r.person ? RIDER_COLOURS[r.colour] : BOT_COLOURS[r.bot];
+    const rows = cup.order.map(id => cup.riders.find(r => r.id === id)), called = f => { const r = f.rider && cup.riders.find(q => f.rider.id !== undefined ? q.id === f.rider.id : q.bot === f.rider.bot); return r ? `${tile(wears(r))}${r.person ? esc(riderName(r)) : both(t => t.rivals[r.bot])}` : ''; };
     this.side(`<h1>${esc(last ? EN.finalTable : EN.standings)}</h1><p class="zh" lang="zh-Hant">${esc(last ? ZH.finalTable : ZH.standings)}</p><p class="where two">${both(t => t.cupTitle)}</p>${last ? '' : `<p>${both(t => t.raceOf(cup.race, cup.of))}</p>`}${this.programme(cup)}${last ? '' : `<p class="soft next two">${both(t => t.tv[cup.race >= cup.of ? 'hurryLast' : 'hurry'])}</p>`}`,
-      `<ol class="table">${rows.map((r, k) => `<li class="${r.person ? 'rider' : ''}" data-id="${esc(r.id)}" data-k="${Math.min(k, 4)}" style="--c:${colour(r)}"><b>${k + 1}</b><i></i><strong>${r.person ? esc(riderName(r)) : both(t => t.rivals[r.bot])}</strong><span>${!last && r.person && cup.tapped.includes(r.id) ? '✓' : ''}</span><em>${last || !cup.gained ? '' : EN.gained(cup.gained[r.id] ?? 0)}</em><u>${r.points}</u></li>`).join('')}</ol>`, 'table');
+      `<ol class="table${cup.fans.length ? ' short' : ''}">${rows.map((r, k) => `<li class="${r.person ? 'rider' : ''}" data-id="${esc(r.id)}" data-k="${Math.min(k, 4)}" style="${r.person ? paint(wears(r)) : ''}"><b>${k + 1}</b>${tile(wears(r))}<strong${r.person ? han(riderName(r)) : ''}>${r.person ? esc(riderName(r)) : both(t => t.rivals[r.bot])}</strong><span>${!last && r.person && cup.tapped.includes(r.id) ? '✓' : ''}</span><em>${last || !cup.gained ? '' : EN.gained(cup.gained[r.id] ?? 0)}</em><u>${r.points}</u></li>`).join('')}</ol>${cup.fans.length ? `<ul class="fans">${cup.fans.map(f => `<li><small>${both(t => t.spectator)}</small><strong${han(f.name)}>${esc(f.name || `${EN.defaultName} ${ZH.defaultName}`)}</strong><span>${called(f)}</span><u>${f.points}</u></li>`).join('')}</ul>` : ''}`, 'table');
     if (last || !fresh || !cup.prev) return; const list = [...this.$.side.querySelectorAll('.table li')], tall = list[1].offsetTop - list[0].offsetTop, was = cup.prev.map(String);
     list.forEach((li, k) => { li.style.transform = `translateY(${(was.indexOf(li.dataset.id) - k) * tall}px)`; }); void list[0].offsetHeight; setTimeout(() => list.forEach(li => { li.style.transition = 'transform 1.4s cubic-bezier(.3,.7,.3,1)'; li.style.transform = ''; }), 900);
   }
 
   // ---- the podium ----
   podium(top) { // the first three riders of the cup
-    this.endPodium(); this.as('podium'); this.gate.root.visible = false; this.world.sprintPost.visible = false; this.shot = null; const colour = r => r.person ? RIDER_COLOURS[r.colour] : BOT_COLOURS[r.bot]; this.pod = new Podium(this.world, this.c, top.map(r => ({ colour: colour(r) }))); this.top = top;
-    this.$.tags.innerHTML = top.map((r, k) => `<div style="--c:${colour(r)}"><small>${both(t => t.places[k])}</small><b class="two">${r.person ? esc(riderName(r)) : both(t => t.rivals[r.bot])}</b><span></span></div>`).join('');
+    this.endPodium(); this.as('podium'); this.gate.root.visible = false; this.world.sprintPost.visible = false; this.shot = null; this.pod = new Podium(this.world, this.c, field3d(top)); this.top = top;
+    this.$.tags.innerHTML = top.map((r, k) => `<div style="${paint(wears(r))}"><small>${both(t => t.places[k])}</small><b class="two${r.person && HAN.test(riderName(r)) ? ' han' : ''}">${r.person ? esc(riderName(r)) : both(t => t.rivals[r.bot])}</b><span></span></div>`).join('');
   }
   podiumFrame(t) {
     if (!this.pod || !this.w) return; const r = this.r, cam = this.cams[0]; cam.near = 0.1; r.info.reset(); const spots = this.pod.draw(cam, this.w, this.h, t, 0.9); r.setScissorTest(false); r.setViewport(0, 0, this.w, this.h); r.render(this.world.scene, cam); this.count();

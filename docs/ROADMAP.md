@@ -20,6 +20,24 @@ Passing automated checks. Not yet tried on a real phone.
 | Feel | Sounds with a switch, a clear message when a phone cannot show 3D |
 | Big screen | A computer joins a room only to watch, for a television in the living room: TV view or split screen (`docs/BIG-SCREEN.md`) |
 
+## Done: version 3 (`docs/SPEC-3.md`)
+Passing automated checks. Not yet tried on real phones or a real television. Balance and difficulty were left as they were, until people have played this version together.
+
+| Area | What |
+|---|---|
+| Names | Every runner has a jockey and a horse, each with a name of its own. The player's name comes first on every screen |
+| Jackets | Eight colours, a cap and pattern colour, six patterns, kept on the phone and worn in every race |
+| Ride or watch | A spectator picks a runner before each race, follows the running order on the phone and earns the runner's points |
+| Race caller | On the big screen, in Cantonese or English, with the browser's own voice (Microsoft Edge for Cantonese) |
+| Photo finish | For any win by 0.12 s or less, one photo at most |
+
+## Next, in this order
+| Step | What | Decided |
+|---|---|---|
+| 1 | Acted voice clips for the caller | Made with an AI voice service, whose key must never be in this repository. The owner will be guided through the key when this starts. Open: how a clip says a name that a player typed |
+| 2 | Jockey career | Saved on each phone: name, colours, trophy shelf, favourite kind of horse, career statistics, and a description of how the person rides. Design it in depth first |
+| 3 | Weather | **Do more research and design before building it.** The owner wants more realism and depth. The weather ideas under *Later* are a good start, not the finished design |
+
 ## Later: interesting, kept out to keep the design simple
 | Idea | Notes |
 |---|---|
@@ -30,5 +48,4 @@ Passing automated checks. Not yet tried on a real phone.
 | Weather forecast | Shown before the pick. Certain in Normal, a chance in Expert |
 | Sha Tin dirt track | Sheltering behind costs you because of flying dirt. Leaders were far too strong in the first trial (24 to 33% of wins each) |
 | Wet dirt | Leaders gain a lot. Needs the dirt track first |
-| Spoken commentary on the big screen | Phase 2 of `docs/BIG-SCREEN.md`. Waits until the owner has tried phase 1 |
-| Music, two new styles (runaway, late starter), your own named horse with colours and trophies, riders' names on their breeches | Ideas |
+| Music, two new styles (runaway, late starter), riders' names on their breeches | Ideas |

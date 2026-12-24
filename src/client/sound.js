@@ -35,28 +35,29 @@ export async function renderPeak(name, level) {
 
 export function makeSound() {
   let on = true; try { on = localStorage.getItem('hv-sound') !== '0'; } catch {}
-  let ctx = null, out = null, crowd = null, tapped = false, hushed = false; // hushed: a big screen in the room makes the sound instead
+  let ctx = null, out = null, under = null, dipped = false, crowd = null, tapped = false, hushed = false; // hushed: a big screen in the room makes the sound instead
   const played = { hoof: 0, bell: 0, clang: 0, crack: 0 };
   const beats = new Map(); // horse index -> last quarter of its stride heard
   function wake() { // phones allow sound only after a tap
     tapped = true; if (!on || document.hidden) return;
     try {
-      if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A(); const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -8; limit.connect(ctx.destination); out = ctx.createGain(); out.gain.value = 0.9; out.connect(limit); }
+      if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A(); const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -8; limit.connect(ctx.destination); out = ctx.createGain(); out.gain.value = 0.9; out.connect(limit); under = ctx.createGain(); under.gain.value = 1; under.connect(out); }
       if (ctx.state !== 'running') ctx.resume();
     } catch {}
   }
   const ready = () => on && !hushed && ctx && ctx.state === 'running' && !document.hidden;
-  const play = (name, loud, pan = 0) => { if (!ready()) return; let to = out; if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(out); to = p; } SOUNDS[name](ctx, to, ctx.currentTime + 0.01, loud); played[name]++; };
+  const play = (name, loud, pan = 0) => { if (!ready()) return; let to = name === 'bell' || name === 'clang' ? out : under; if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(to); to = p; } SOUNDS[name](ctx, to, ctx.currentTime + 0.01, loud); played[name]++; };
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) ctx?.suspend(); else if (tapped) wake(); });
   const quiet = () => { if (crowd) { try { crowd.gain.setTargetAtTime(0, ctx.currentTime, 0.2); const c = crowd; setTimeout(() => c.disconnect(), 1500); } catch {} crowd = null; } };
-  const hear = level => { if (!ready()) return; crowd ||= SOUNDS.crowd(ctx, out, ctx.currentTime, 0.001); crowd.gain.setTargetAtTime(level, ctx.currentTime, 0.25); };
+  const hear = level => { if (!ready()) return; crowd ||= SOUNDS.crowd(ctx, under, ctx.currentTime, 0.001); crowd.gain.setTargetAtTime(level, ctx.currentTime, 0.25); };
   return {
     get on() { return on; },
     set(v) { on = v; try { localStorage.setItem('hv-sound', v ? '1' : '0'); } catch {} if (on) wake(); else { quiet(); ctx?.suspend(); } },
     get tapped() { return tapped && ctx?.state === 'running'; },
+    dip(v) { if (dipped === v || !under) return; dipped = v; under.gain.setTargetAtTime(v ? 0.33 : 1, ctx.currentTime, v ? 0.06 : 0.13); }, // the crowd and the hooves make room for the race caller
     hush(v) { if (hushed === v) return; hushed = v; if (v) quiet(); },
-    state: () => ({ on, tapped, hushed, context: ctx?.state ?? 'none', played: { ...played }, crowd: crowd ? crowd.gain.value : 0 }),
+    state: () => ({ on, tapped, hushed, context: ctx?.state ?? 'none', played: { ...played }, crowd: crowd ? crowd.gain.value : 0, under: under ? under.gain.value : 1 }),
     gate() { play('bell', 1); play('clang', 1); },
     whip() { play('crack', 1); },
     quiet, hear,

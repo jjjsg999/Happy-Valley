@@ -1,7 +1,7 @@
 // Four phones play a whole cup of three, at the real speed. Picks stay secret, the points match cup.js,
 // every phone shows the same podium, and Another cup works.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, pick, toPick, fast, atPodium, errors } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, pick, toPick, fast, atPodium, entries, errors } from './lib.mjs';
 import { POINTS, standings } from '../../src/shared/cup.js';
 
 const stop = await server(), b = await browser();
@@ -33,8 +33,8 @@ try {
     assert.equal(await dee.locator('#friendsleft li').count(), 3); assert.equal(await dee.locator('#friendsleft .state', { hasText: 'picked' }).count(), 3);
     if (race === 1) { await shot(a, 'cup-pick'); await shot(dee, 'cup-pick-landscape'); }
     await pick(dee, chosen[3]);
-    await Promise.all(all.map(p => onScreen(p, 'countdown'))); if (!race) await shot(a, 'cup-reveal');
-    assert.equal(await a.locator('#entries li .pts').count(), 10, 'each rider’s points on the entry list');
+    for (const list of await Promise.all(all.map(entries))) assert.deepEqual([list.rows, list.people, list.points], [10, 4, 4], 'each person’s points on the entry list'); if (!race) await shot(a, 'cup-reveal');
+    // the computer's runners have one short line, as in the approved mock-up
     const shown = await state(a); all.forEach((p, i) => ran[i].push(chosen[i]));
     for (const [i, n] of names.entries()) assert.equal(shown.roster.find(q => q.human && q.name === n).style, chosen[i], `${n} rides what they picked`);
     await Promise.all(all.map(p => onScreen(p, 'race', 40000))); await Promise.all(all.map((p, i) => drive(p, [2, 3, 2, 1][i])));

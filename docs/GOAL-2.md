@@ -17,7 +17,7 @@ Rules while working:
 - Every bend turns right. Races always run in real time. The white line appears only in the photo. Nothing spans the track.
 - Do not change the numbers or behaviour of the rules copied from next/. Do not edit prototype/, next/ or acceptance/. Do not build anything listed under Later in docs/ROADMAP.md, including rain.
 - All text for players goes in src/client/text.js in English and Traditional Chinese, using docs/GLOSSARY.md. It says what to do next, never what the player did wrong.
-- Do not create accounts, use paid services, add sound files, use any racing club's name or emblem, or put secrets or personal details in this public repository.
+- Do not create accounts, use paid services, add sound files (allowed since 24 December 2026 for the big screen's commentary only: see `CLAUDE.md`), use any racing club's name or emblem, or put secrets or personal details in this public repository.
 - Do not stop to ask me questions. Take the simplest choice that fits the spec and record it in docs/PROGRESS.md.
 - Never report something as tested on a real phone, or as sounding or feeling good. Only I can judge that.
 - If a check fails three times for the same reason, write down what you know, try a different approach, and keep the other work moving.
