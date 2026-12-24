@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { build } from 'vite';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, errors, sleep, URL_ } from './lib.mjs';
+import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, errors, sleep, URL_, choose } from './lib.mjs';
 
 const small = { width: 360, height: 640 }, pass = t => console.log('  ok:', t);
 const stop = await server(), b = await browser();
@@ -38,7 +38,7 @@ try {
   // drop and return in mid-race, and a late arrival
   const late = await phone(b, 'Hal', small); // opened before the race: on a slow machine a race can be over before a page has loaded
   const gus = await phone(b, 'Gus', small); await joinByCode(gus, 'Gus', code);
-  await readyAll([ben, gus]); await ben.click('#start');
+  await choose(ben, { course: 'valley1650' }); await readyAll([ben, gus]); await ben.click('#start'); // the longest race: much has to happen before it is over
   await Promise.all([ben, gus].map(p => onScreen(p, 'race', 40000))); await drive(ben, 2); await drive(gus, 2);
   const before = await until(gus, s => s.me.s > 60, 'the race under way', 60000);
 
@@ -87,6 +87,7 @@ try {
   await old.waitForFunction(() => document.querySelector('#riders')?.textContent.includes('Reload the page'), null, { timeout: 20000 });
   assert.equal(await old.locator('#start, #ready').count(), 0); await shot(old, 'trouble-old-page'); pass('a version 1 page left open is told to reload');
   // and from now on a page that the server calls old reloads itself, once
+  for (const c of b.contexts()) await c.close(); // the phones that are done: they go on drawing, and on a slow machine leave no time for this one
   const stale = await phone(b, 'Stale', small); let loads = 0; stale.on('load', () => loads++);
   await stale.routeWebSocket(/\/ws\//, ws => ws.onMessage(() => ws.send('{"k":"old"}'))); await stale.reload(); await stale.waitForSelector('#create'); loads = 0;
   await stale.click('#create'); await stale.waitForFunction(() => sessionStorage.getItem('hv-reloaded') === '1'); await stale.waitForSelector('#create'); await sleep(1000); assert.equal(loads, 1, 'reloaded once');
