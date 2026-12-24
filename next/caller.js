@@ -57,8 +57,7 @@ export class Caller {
     if (R.finished < 4) return null; this.four ??= t; // a moment later the first four have the server's own times, not this screen's forecast
     if (t - this.four >= 0.4 && this.contest === undefined) {
       const order = home(R.horses), contest = contested(order), then = () => { this.contest = contest; };
-      // The two names go in gate order, so that the order gives nothing away. When only a place is in doubt, the winner is known: say who won if nobody has yet.
-      if (contest) return { then, key: 'photo', who: [...[contest.first, contest.second].sort((p, q) => p - q), order[0].i], n: contest.place, m: contest.place > 1 && this.open ? 1 : 0, level: 2 };
+      if (contest) return { ...this.doubt(contest, order[0].i), then };
       return { then, key: this.open ? 'winsAfter' : 'placed', who: order.slice(0, 3).map(o => o.i), level: 2 };
     }
     return null;
@@ -94,6 +93,9 @@ export class Caller {
     list.sort((a, b) => b.score - a.score); const best = list[0]; if (!best || (level === 1 && !this.hush && best.score < 14)) return null;
     const { score, ...call } = best; return { ...call, level: Math.max(level, best.key === 'moves' ? 2 : 1), once: false };
   }
+  // A photo will decide. The two names go in gate order, so that the order gives nothing away. When only a place is in doubt, the winner is known: say who won if nobody has yet.
+  // (Also for the screen to use, if its replay starts before there was a moment to say it.)
+  doubt(contest, winner) { return { key: 'photo', who: [...[contest.first, contest.second].sort((p, q) => p - q), winner], n: contest.place, m: contest.place > 1 && this.open ? 1 : 0, level: 2 }; }
   // After the photo has been shown, with the result, and in a cup. order: [{ i, time }] from first to last. leader, champion: a gate number, or a name put in its place by the speaker.
   settled(contest) { return { key: 'settled', who: [contest.first, contest.second], n: contest.place, margin: contest.margin, level: 2, cut: false }; }
   result(order) { return { key: 'result', who: order.slice(0, 3).map(o => o.i), time: order[0].time, level: 1, cut: false }; }
