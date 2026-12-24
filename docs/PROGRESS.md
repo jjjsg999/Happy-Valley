@@ -31,8 +31,20 @@ Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse
 - No real phone, television or home network. Frame rate with the new jackets, and heat and battery on a spectator's phone.
 - Four people in one room of whom several watch: covered by unit tests, and by one spectator in the browser tests.
 
-## Version 3: known gap
-- **In a cup final the caller does not greet the riders by name.** The welcome (「跑馬地盃決賽！跑馬地夜馬，草地一千六百五十米。」) takes about 4.7 s in Cantonese and 4.5 s in English, and the greeting must start by 4.6 s to be over before the off. In other races there is room for a voice that starts 0.4 to 1.7 s late; if it starts later than that, the greeting is skipped there too. The caller's judgement and words are fixed, so this waits for the owner: a countdown two seconds longer in the final, or a shorter welcome.
+## Version 3.1 (24 December 2026)
+| Part | State | Proof |
+|---|---|---|
+| The ambulance and the van follow the ground | Done | They were one stiff piece that never tilted. Each now stands on its own wheels. Looked at on the way down, in the dip, on the way up and on a bend: tilted by 6.2°, 0.9° and 6.2°, the same as the road |
+| A call about twice as fast, with more in it | Done | `acceptance/caller.test.mjs`, raised to the new standard, on 384 races; section 5 of `docs/SPEC-3.md` |
+| The greeting by name in the cup final | Done | Solved by the speed: the welcome takes 2.6 s instead of 4.7 s. In the same test, for every kind of race |
+| The speed of the call, on the big screen | Done | `tests/browser/caller.mjs`. Not asked for: added because only the owner can hear which speed is right |
+
+**Verify, 24 December 2026.** All 22 checks have passed on this version: 18 of them in one full run, and 7, 10, 15 and 19 after their tests were changed. No game code changed after the full run. In that run those four looked for something in a race, a replay or a page and came too late. The machine had been restarted and was slower than before: the version that was live, which had passed 7 and 15 the same morning, now failed them in the same places, and both versions drew 5.3 pictures a second. So:
+- 7 (trouble) and 19 (names) use the longest race, 7 also closes phones that are done: eight idle pages left none of the drawing time to the ninth.
+- 15 (feel) slows the race clock whenever it looks around.
+- 10 (budget): the page itself keeps the dearest frame of each screen.
+
+Not tested: how the faster voice sounds, and whether Edge's voices accept twice their ordinary speed on that computer. If a voice is slower than asked, the caller waits for it and says less.
 
 ## Version 3: the full verify on 24 December 2026
 19 of 22 passed in one run. The other three:

@@ -14,7 +14,7 @@ try {
   await p.reload(); await p.waitForSelector('#sound'); assert.equal((await state(p)).sound.on, false, 'remembered'); await p.click('#sound');
 
   // a race: sounds play after the first tap, stop when hidden, and Heart shows
-  await p.click('#alone'); await p.click('#start'); await onScreen(p, 'countdown', 60000); assert.match(await p.locator('#job').textContent(), /3rd to 5th/, 'the coach gives the job'); await onScreen(p, 'race', 60000); await drive(p, 1); // settled in the pack, where a Stalker is happy
+  await p.click('#alone'); await p.click('#start'); await onScreen(p, 'countdown', 60000); assert.match(await p.locator('#job').textContent(), /3rd to 5th/, 'the coach gives the job'); await onScreen(p, 'race', 60000); await drive(p, 1); await until(p, s => s.sound.played.clang === 1, 'the off', 60000); await fast(p, 0.25); // settled in the pack, where a Stalker is happy. The clock is slowed whenever this test looks around, so that a slow machine does not miss the race
   await until(p, s => s.sound.context === 'running' && s.sound.played.bell === 1 && s.sound.played.clang === 1 && s.sound.played.hoof > 3, 'the bell, the clang and hooves', 60000);
   await p.click('#snd'); assert.equal((await state(p)).sound.on, false); const quiet = (await state(p)).sound.played.hoof; await sleep(800); assert.equal((await state(p)).sound.played.hoof, quiet, 'silent when off'); await p.click('#snd');
   await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -28,10 +28,10 @@ try {
   if (s.me.happy) assert.match(h.cls, /happy/, 'the bar glows while happy'); else if (s.me.near) assert.match(h.cls, /near/, 'more gently when nearly happy');
   await shot(p, 'feel-heart-happy'); await fast(p, 3);
   await until(p, q => q.me.s > 830, 'near the sprint point', 90000); await fast(p, 1);
-  await until(p, q => q.me.s > 890, 'the sprint point', 90000); const at = await bar(); assert.match(at.banner, /(Big Heart!|Heart ready!|Let’s go!)/, 'the banner names the kick'); await shot(p, 'feel-sprint-banner');
-  await drive(p, 3); await until(p, q => q.me.effort === 3, 'Drive'); await sleep(900);
+  await until(p, q => q.me.s > 890, 'the sprint point', 90000); await fast(p, 0.1); const at = await bar(); assert.match(at.banner, /(Big Heart!|Heart ready!|Let’s go!)/, 'the banner names the kick'); await shot(p, 'feel-sprint-banner');
+  await drive(p, 3); await until(p, q => q.me.effort === 3, 'Drive'); await fast(p, 1); await sleep(900); await fast(p, 0.1);
   const burn = await state(p); if (burn.me.heart > 0) { const v = await bar(); assert.ok(v.streaks > 0.2 && /burn/.test(v.cls), `streaks while Heart burns: ${JSON.stringify(v)}`); await shot(p, 'feel-heart-burning'); }
-  await p.click('#wh'); await until(p, q => q.sound.played.crack === 1, 'the whip crack'); await fast(p, 3);
+  await p.click('#wh'); await until(p, q => q.sound.played.crack === 1, 'the whip crack'); await fast(p, 3); // back to a quick finish
   await until(p, q => q.me.heart <= 0 || q.me.done, 'Heart to run out', 90000); await sleep(900);
   if (!(await state(p)).me.done) { assert.equal((await bar()).streaks, 0, 'no streaks with an empty Heart'); await shot(p, 'feel-heart-empty'); }
   assert.ok((await state(p)).sound.crowd > 0.1, 'the crowd swells');

@@ -36,11 +36,14 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 - A hill at its true height cannot be seen from behind the horse. `next/track.js` draws it steeper; see `next/README.md` for the camera and the ground around a dip.
 - `renderer.info` counts one pass unless `autoReset` is off. Count the shadow and big-screen passes too.
 - This machine can freeze a test phone for over 1.6 s in mid-race. The room then treats it as dropped and moves the host role. Tests must press Start on whichever phone is host.
+- Phones that a test has finished with go on drawing. Close them: with eight open, a ninth page may never be drawn, and Playwright's waits hang although the page is fine.
+- If checks that used to pass start to come too late, run the same checks on `main` in a second worktree before blaming the change or the machine.
 - A test that finds a server already running reuses it. Stop your own `wrangler dev` before running the browser or network tests.
 - Never draw anything for the first time in mid-race: on a phone that stops the picture for up to a second. Add it to `View.warm`, and do not switch shadows or lights on or off during a race, because that remakes every shader.
 - Buildings are blocks in one mesh with windows drawn by a shader (`surround.js`). Add to it rather than adding meshes: each mesh costs a draw call in the race and another on the big screen.
 - Anything new that is drawn at random in the room (horses, jockeys) uses `looks`, never `rnd`: one more number from `rnd` changes every race after it.
 - Jackets are painted by the shader in `horseMaterial` (`scene.js`), so a new pattern costs no mesh and no draw call. Every horse must use that one material, or a second program is prepared in mid-race.
 - Our Chinese display font has only the game's own words. A name typed by a player goes in the device's own letters (class `han`).
+- The caller's lines mention people and rivals in long runs. A test that looks for the winner's announcement must look at the start of the sentence (`^頭馬`): 「離頭馬三個馬位」 is about distance.
 - On the big screen a browser's voice may never start, never finish or arrive late. Ask `Voice.busy`, never the browser.
 - Do not run the horses' AI on phones. Phones replay the rules with each rival's last known steering and effort.

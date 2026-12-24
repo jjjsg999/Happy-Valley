@@ -60,21 +60,27 @@ A voice that calls the race as Hong Kong broadcasts do: it picks the story, spea
 
 **The judgement is already written and tested: `next/caller.js`. The words are in `next/calls.js`.** Copy them to `src/shared/caller.js` and `src/client/tv/calls.js`. `node next/call-race.mjs zh valley1200 44` prints a whole race. Do not change the judgement. `acceptance/caller.test.mjs` proves it on 384 races.
 
-- **The words are the owner's.** Cantonese is spoken Cantonese, on purpose, and English is written separately: neither translates the other. These lines are spoken, never shown, so they stay out of `text.js`, the glossary and the display font. The owner has approved them (24 December 2026): do not reword them. Give each race's speaker the number of races called before it (`turn`), so that lines heard once in a race vary from race to race.
-- It calls **jockeys** by name: "Ben", "電車伯". The horse's name is said once, for the winner. In a name that a player typed, leave out emoji and symbols for speech; if nothing is left, say the gate number (`三號` / `number three`).
+- **The words are the owner's.** Cantonese is spoken Cantonese, on purpose, and English is written separately: neither translates the other. These lines are spoken, never shown, so they stay out of `text.js`, the glossary and the display font. The owner approved the first set (24 December 2026): do not reword them. Version 3.1 added more, see the end of this section. Give each race's speaker the number of races called before it (`turn`), so that lines heard once in a race vary from race to race.
+- It calls **jockeys** by name: "Ben", "電車伯". The horse's name is said for the winner, and once in a race for each person (version 3.1). In a name that a player typed, leave out emoji and symbols for speech; if nothing is left, say the gate number (`三號` / `number three`).
 - One language in a race. The **C** key and a button change it: Cantonese, English, off. Cantonese at first; remembered on that computer; a change counts from the next race, and *off* at once.
 
 **The voice** (`src/client/tv/voice.js`, never downloaded by phones) uses the browser's own speech, `speechSynthesis`: free, no key, no sound files.
 - Cantonese: a voice whose language is `zh-HK`, `yue` or `yue-HK`. In Microsoft Edge prefer WanLung, then HiuGaai, then HiuMaan. **Never read Cantonese with a Mandarin voice** (`zh-CN`, `zh-TW`, or plain `zh`). English: prefer a natural `en-GB` voice, then any `en`.
-- The list of voices may arrive late: wait for `voiceschanged`. Edge's natural voices ignore pitch, so excitement comes from speed: about 1.0, 1.12 and 1.25 for the caller's three levels.
+- The list of voices may arrive late: wait for `voiceschanged`. Edge's natural voices ignore pitch, so excitement comes from speed: `RATE` in `calls.js`, for the caller's three levels.
 - Ask `caller.look()` about ten times a second. *Busy* lasts from asking for a sentence until its `end` or `error`. If a sentence has not started within 1.5 seconds, drop it: it would be out of date. If `end` never comes, stop waiting after `seconds()` and a bit. Three failures in a row: no voice for the rest of that race.
 - A call marked `cut` stops the sentence being spoken (`speechSynthesis.cancel()`).
 - Only the server decides who has crossed the line. The caller already waits a moment before it names the places.
 - **After a close finish:** nothing during the replay; `settled()` once the photo has been up for about two seconds; `result()` with the board. Without a photo, `result()` with the board. In a cup, `table()` with the standings and `champion()` as the winner steps up. Nothing it says may name a winner before the picture does.
-- The crowd and hooves dip to about a third while it speaks, and come back in under half a second. The bell and the gate do not dip. The sound key (**M**) silences the voice too. It is quiet when the page is hidden.
+- The crowd and hooves dip to half while it speaks, and come back slowly, because his pauses are short. The bell and the gate do not dip. The sound key (**M**) silences the voice too. It is quiet when the page is hidden.
 - **No Cantonese voice on that computer:** the race carries on with its usual sounds, and the waiting screen says, in both languages, *To hear the caller, open this page in Microsoft Edge.*
 
 Keep the voice behind a small interface (`speak(text, level)`, `stop()`, `busy`), so that the next version can replace it with acted clips without touching the caller.
+
+**Version 3.1 (24 December 2026).** The owner heard the first version: it touched on the right points, but a real caller speaks about twice as fast.
+- Cantonese is spoken at 1.7, 1.85 and 2 times the voice's ordinary speed, English at 1.35, 1.48 and 1.62. **S** or a button changes it on the spot: relaxed (0.65 of that, close to the first version), race, flat out (1.2). Remembered on that computer.
+- Speed alone would leave him silent more than half of the time, so there is more to say: a run through the whole field in three or four parts, twice or three times in a race; how far a person is behind the leader; two horses side by side; which horse a person rides; the last fifty metres; the name in front right up to the line. He talks for about 75% of a race instead of 61%, in about 45 sentences instead of 27, and is never silent for as long as four seconds. Every runner is named in practically every race.
+- The greeting by name now fits before every race, the cup final too.
+- "Last 200 metres" and "last 100 metres" are only said within about 30 metres of the mark.
 
 ## 6. Chinese for the screens
 Standard written style, like the rest of the game. Add these to `docs/GLOSSARY.md` and `text.js`.
