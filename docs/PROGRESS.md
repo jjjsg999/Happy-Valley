@@ -37,7 +37,7 @@ Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse
 ## Version 3: the full verify on 24 December 2026
 19 of 22 passed in one run. The other three:
 - 6 (four phones) and 8 (controls): the tests read the page after the moment they had waited for. The list of runners is up for four seconds, and the first phone had gone on to the race before the slowest one had shown it; the whip's label follows one picture after the whip. Both now read at the right moment, with the same requirements, and so does 12 (cup). Run again after that.
-- 21 (caller), first run: the greeting by name was skipped, because this machine was slow to start the race. The check now allows that only if its own log shows that the welcome began late.
+- 21 (caller), first run: the greeting by name was skipped, because this machine was slow to start the race. Measured apart from the test: the big screen draws one or two pictures a second here, so the greeting's two-second slot holds two or three chances, and one slow picture can miss it. It was said in all five races measured. The check allows it to be missing only if the welcome really ended less than 3.6 s before the off.
 - 21, second run without a change: the greeting was there, but with a voice that never reports its end there was one sentence in 14 s, not two. That race was started at five times its speed. Measured apart from the test, at both speeds and in five races, the caller went on after 7 to 10 s every time. The check now runs that race at its real speed, with the same requirement.
 
 ## Version 3: choices made
