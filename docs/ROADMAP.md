@@ -20,6 +20,17 @@ Passing automated checks. Not yet tried on a real phone.
 | Feel | Sounds with a switch, a clear message when a phone cannot show 3D |
 | Big screen | A computer joins a room only to watch, for a television in the living room: TV view or split screen (`docs/BIG-SCREEN.md`) |
 
+## Next, in this order (agreed 24 December 2026)
+Balance and difficulty stay as they are until people have played this version together.
+
+| Step | What | Decided |
+|---|---|---|
+| 1 | Jockey or spectator | Everyone who opens the link chooses; riding is the default. A spectator picks a runner before each race and earns points for how it finishes. Four people in a room at most, for now; the big screen is not one of them. Keep it simple: this will not be used in a big way |
+| 2 | Jockey colours, and names kept apart | With your name you choose the colours and the pattern of your jacket, and wear them in every race. Every runner has a jockey and a horse, each with a name of its own, on phones and the big screen. Today the horse's name and the jacket both go with the gate number |
+| 3 | Spoken commentary on the big screen | Cantonese first. The kind of voice is still being discussed |
+| 4 | Jockey career | Saved on each phone: name, colours, trophy shelf, favourite kind of horse, career statistics, and a description of how the person rides. Design it in depth first |
+| 5 | Weather | **Do more research and design before building it.** The owner wants more realism and depth. The weather ideas under *Later* are a good start, not the finished design |
+
 ## Later: interesting, kept out to keep the design simple
 | Idea | Notes |
 |---|---|
@@ -30,5 +41,4 @@ Passing automated checks. Not yet tried on a real phone.
 | Weather forecast | Shown before the pick. Certain in Normal, a chance in Expert |
 | Sha Tin dirt track | Sheltering behind costs you because of flying dirt. Leaders were far too strong in the first trial (24 to 33% of wins each) |
 | Wet dirt | Leaders gain a lot. Needs the dirt track first |
-| Spoken commentary on the big screen | Phase 2 of `docs/BIG-SCREEN.md`. Waits until the owner has tried phase 1 |
-| Music, two new styles (runaway, late starter), your own named horse with colours and trophies, riders' names on their breeches | Ideas |
+| Music, two new styles (runaway, late starter), riders' names on their breeches | Ideas |
