@@ -19,7 +19,7 @@ try {
   // a fifth person is refused
   const more = [];
   for (const n of ['Dee', 'Eve']) { const p = await phone(b, n, small); await joinByCode(p, n, code); more.push(p); }
-  const fifth = await phone(b, 'Fay', small); await fifth.fill('#name', 'Fay'); await fifth.click('#join'); await fifth.fill('#code', code); await fifth.click('#joingo');
+  const fifth = await phone(b, 'Fay', small); await fifth.fill('#name', 'Fay'); await fifth.click('#join'); await fifth.fill('#code', code); await fifth.click('#joingo'); await fifth.click('#joinrace');
   await fifth.waitForFunction(() => document.querySelector('#note').textContent.includes('full'), null, { timeout: 20000 });
   assert.equal((await state(fifth)).screen, 'home'); assert.equal((await state(ben)).riders.length, 4); pass('a fifth person is told the race is full');
   await shot(fifth, 'trouble-full');
@@ -109,6 +109,6 @@ try {
 } finally { await b.close(); stop(); }
 
 async function joinCodeFails(p, code) {
-  await p.reload(); await p.waitForSelector('#create'); await p.click('#join'); await p.fill('#code', code); await p.click('#joingo');
+  await p.reload(); await p.waitForSelector('#create'); await p.click('#join'); await p.fill('#code', code); await p.click('#joingo'); await p.click('#joinrace');
   await p.waitForFunction(() => document.querySelector('#note').textContent.includes('no race'), null, { timeout: 20000 });
 }

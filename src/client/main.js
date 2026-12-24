@@ -140,7 +140,7 @@ function received(m) {
   if (m.k === 'full') return home(T.full);
   if (m.k === 'none') return home(T.noRace);
   if (m.k === 'taken') { net.close(); return enter(makeCode(), { create: true }); }
-  if (m.k === 'old') { if (!stored(sessionStorage, 'hv-reloaded')) { store(sessionStorage, 'hv-reloaded', '1'); return location.reload(); } return home(T.reload); }
+  if (m.k === 'old') { if (!stored(sessionStorage, 'hv-reloaded')) { store(sessionStorage, 'hv-reloaded', '1'); store(sessionStorage, 'hv-in', net?.code || ''); return location.reload(); } return home(T.reload); }
   if (m.k === 'lobby') return lobbyNews(m);
   if (m.k === 'start') { opened = true; cup = null; const at_ = now(); session = solo() ? new Alone(m, net.room.race, at_) : m.fan ? new Watched(m, at_) : new Shared(m, net.rtt, at_); session.cup = m.cup; session.final = m.final; if (m.fan) return beginWatching(m); net.pace(500); return beginRace(m); }
   if (m.k === 'wait') { if (session) session.goAt = now() + m.wait / (session.speed || 1); return; }
