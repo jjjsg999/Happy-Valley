@@ -1,7 +1,7 @@
 // Puts the caller to work on the big screen: what it sees (shared/caller.js), its words (calls.js) and its voice (voice.js), in time with the pictures.
 import { Caller } from '../../shared/caller.js';
 import { Speaker } from './calls.js';
-import { Voice } from './voice.js';
+import { Voice, SPEEDS } from './voice.js';
 const now = () => performance.now() / 1000, EVERY = 0.1, DIGITS = '一二三四五六七八九十', NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const VOICES = ['zh', 'en', 'off'];
 const kept = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -11,11 +11,13 @@ export function aloud(name, gate, language) { const s = String(name ?? '').repla
 export class Commentator {
   // sound: the page's sounds, which dip while it speaks. changed(): something about the voices is different, so show the waiting room again.
   constructor({ sound, changed }) {
-    const was = kept('hv-caller'); this.choice = VOICES.includes(was) ? was : 'zh'; this.sound = sound; this.voice = new Voice({ changed }); this.log = []; this.reset();
+    const was = kept('hv-caller'); this.choice = VOICES.includes(was) ? was : 'zh'; this.sound = sound; this.voice = new Voice({ changed }); this.log = []; this.hurry(kept('hv-pace') in SPEEDS ? kept('hv-pace') : 'race'); this.reset();
   }
   reset() { this.caller = this.speaker = null; this.live = false; this.settled = this.told = false; this.next = null; this.asked = 0; this.talking = false; this.quietAt = 0; }
   // Cantonese, English, off. A change counts from the next race, and off at once.
   choose(k = VOICES[(VOICES.indexOf(this.choice) + 1) % VOICES.length]) { this.choice = k; keep('hv-caller', k); if (k === 'off') this.silence(); }
+  // How fast it speaks. A change counts from the next sentence.
+  hurry(k = Object.keys(SPEEDS)[(Object.keys(SPEEDS).indexOf(this.pace) + 1) % 3]) { this.pace = k; this.voice.speed = SPEEDS[k]; keep('hv-pace', k); }
   get language() { return this.choice === 'off' ? kept('hv-caller-last') === 'en' ? 'en' : 'zh' : this.choice; } // for names on the screen, which need a language also when nobody speaks
   get lacks() { return this.choice !== 'off' && this.voice.missing && !this.voice.has(this.choice); }
   get may() { return this.live && this.voice.able && this.sound.on && this.sound.tapped && !document.hidden; }
@@ -50,5 +52,5 @@ export class Commentator {
     if (this.next && !this.voice.busy) { const { call, until } = this.next; this.next = null; if (now() < until) this.say(call); }
     this.sound.dip(this.voice.busy);
   }
-  state() { return { choice: this.choice, live: this.live, able: this.voice.able, voice: this.voice.voice?.name ?? null, lacks: this.lacks, log: this.log }; }
+  state() { return { choice: this.choice, pace: this.pace, live: this.live, able: this.voice.able, voice: this.voice.voice?.name ?? null, lacks: this.lacks, log: this.log }; }
 }

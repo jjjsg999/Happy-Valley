@@ -63,8 +63,8 @@ const en = {
   screenTip: 'Big screen: open this page on a computer, choose “Watch on this screen” and type the code.', screenOn: 'The big screen is on. The sound comes from there.', screensFull: 'This race already has four big screens. Close one to add this one.',
   tv: {
     join: 'Join the race', scan: 'Scan with your phone, or open', code: 'Race code', room: 'Room for one more', preparing: 'Getting ready', ready: 'Ready', starts: who => `${who} starts the race`, first: 'The first phone to join starts the race',
-    off: 'Off!', view: 'TV view', split: 'Split screen', full: 'Full screen', leave: 'Leave', keys: 'V changes the view · C the caller · F full screen · M sound',
-    caller: 'Caller', voices: { zh: 'Cantonese', en: 'English', off: 'Off' }, edge: 'To hear the caller, open this page in Microsoft Edge.',
+    off: 'Off!', view: 'TV view', split: 'Split screen', full: 'Full screen', leave: 'Leave', keys: 'V changes the view · C the caller · S the speed of the call · F full screen · M sound',
+    caller: 'Caller', voices: { zh: 'Cantonese', en: 'English', off: 'Off' }, pace: 'Speed of the call', paces: { easy: 'Relaxed', race: 'Race', flat: 'Flat out' }, edge: 'To hear the caller, open this page in Microsoft Edge.',
     picking: 'Riders are picking their horses', clock: 'Time to pick', sound: 'Press any key for sound', resting: 'Resting. Press any key to open the race again.', hurry: 'Riders tap Next race on their phones', hurryLast: 'Riders tap To the podium on their phones',
   },
 };
@@ -128,8 +128,8 @@ const zh = {
   screenTip: '大螢幕：在電腦打開此網頁，選擇「在此螢幕觀看」，然後輸入代碼。', screenOn: '大螢幕已連接，聲音由大螢幕播放。', screensFull: '這場賽事已有四個大螢幕，請先關閉一個。',
   tv: {
     join: '加入賽事', scan: '用手機掃描，或打開網址', code: '賽事代碼', room: '還有空位', preparing: '準備中', ready: '已準備', starts: who => `由${who}開始比賽`, first: '最先加入的手機負責開始比賽',
-    off: '開閘！', view: '電視畫面', split: '分割畫面', full: '全螢幕', leave: '離開', keys: 'V 鍵轉換畫面 · C 鍵評述 · F 鍵全螢幕 · M 鍵聲音',
-    caller: '評述', voices: { zh: '粵語', en: '英語', off: '關' }, edge: '用 Microsoft Edge 開啟此頁，即可聽到評述。',
+    off: '開閘！', view: '電視畫面', split: '分割畫面', full: '全螢幕', leave: '離開', keys: 'V 鍵轉換畫面 · C 鍵評述 · S 鍵評述速度 · F 鍵全螢幕 · M 鍵聲音',
+    caller: '評述', voices: { zh: '粵語', en: '英語', off: '關' }, pace: '評述速度', paces: { easy: '從容', race: '賽馬', flat: '極速' }, edge: '用 Microsoft Edge 開啟此頁，即可聽到評述。',
     picking: '騎師選馬中', clock: '選馬時間', sound: '按任何鍵開啟聲音', resting: '休息中，按任何鍵重新打開賽事。', hurry: '請在手機點按「下一場」', hurryLast: '請在手機點按「前往頒獎台」',
   },
 };

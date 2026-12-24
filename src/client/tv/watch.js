@@ -139,18 +139,18 @@ export class Watch {
   // ---- the computer's own keys and buttons. They change what this screen shows, never the race. ----
   controls() {
     const b = (id, f) => el('button', { type: 'button', id: `tv-${id}`, onclick: () => { f(); this.buttons(); this.stir(); } });
-    this.bar = el('div', { className: 'keys' }, this.bTv = b('tv', () => this.view('tv')), this.bSplit = b('split', () => this.view('split')), this.bCaller = b('caller', () => this.callerNext()), this.bSound = b('sound', () => this.sound.set(!this.sound.on)), this.bFull = b('full', () => fullScreen(this.root)), this.bLeave = b('leave', () => this.stop()));
+    this.bar = el('div', { className: 'keys' }, this.bTv = b('tv', () => this.view('tv')), this.bSplit = b('split', () => this.view('split')), this.bCaller = b('caller', () => this.callerNext()), this.bPace = b('pace', () => this.caller.hurry()), this.bSound = b('sound', () => this.sound.set(!this.sound.on)), this.bFull = b('full', () => fullScreen(this.root)), this.bLeave = b('leave', () => this.stop()));
     this.hint = el('p', { className: 'hint' }); this.root.append(this.bar, this.hint); this.buttons();
   }
   buttons() {
     if (!this.bar) return; const mode = this.big.mode, set = (e, text, on) => { e.textContent = text; if (on !== undefined) e.setAttribute('aria-pressed', String(on)); };
-    set(this.bTv, T.tv.view, mode === 'tv'); set(this.bSplit, T.tv.split, mode === 'split'); set(this.bSound, this.sound.on ? T.soundOn : T.soundOff, this.sound.on); set(this.bCaller, `${T.tv.caller}: ${T.tv.voices[this.caller.choice]}`, this.caller.choice !== 'off'); set(this.bFull, T.tv.full, !!document.fullscreenElement); set(this.bLeave, T.tv.leave); this.bar.title = T.tv.keys;
+    set(this.bTv, T.tv.view, mode === 'tv'); set(this.bSplit, T.tv.split, mode === 'split'); set(this.bSound, this.sound.on ? T.soundOn : T.soundOff, this.sound.on); set(this.bCaller, `${T.tv.caller}: ${T.tv.voices[this.caller.choice]}`, this.caller.choice !== 'off'); set(this.bPace, `${T.tv.pace}: ${T.tv.paces[this.caller.pace]}`); this.bPace.hidden = this.caller.choice === 'off'; set(this.bFull, T.tv.full, !!document.fullscreenElement); set(this.bLeave, T.tv.leave); this.bar.title = T.tv.keys;
   }
   callerNext() { this.caller.choose(); if (this.at !== 'race') { this.big.lang = this.caller.language; if (this.at === 'wait') this.wait(); } }
   view(mode) { this.big.show(mode); this.buttons(); }
   key(e) {
     if (this.at === 'rest') return this.wake(); if (!this.big || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
-    if (k === 'v') this.view(this.big.mode === 'tv' ? 'split' : 'tv'); else if (k === 'f') fullScreen(this.root); else if (k === 'm') { this.sound.set(!this.sound.on); this.caller.mind(); this.buttons(); } else if (k === 'c') { this.callerNext(); this.buttons(); this.stir(); } else return;
+    if (k === 'v') this.view(this.big.mode === 'tv' ? 'split' : 'tv'); else if (k === 'f') fullScreen(this.root); else if (k === 'm') { this.sound.set(!this.sound.on); this.caller.mind(); this.buttons(); } else if (k === 'c') { this.callerNext(); this.buttons(); this.stir(); } else if (k === 's') { this.caller.hurry(); this.buttons(); this.stir(); } else return;
     e.preventDefault();
   }
   stir(seconds = 3) { this.root.classList.remove('calm'); this.awakeTill = Math.max(this.awakeTill || 0, now() + seconds); } // the mouse has moved: show the buttons for a moment

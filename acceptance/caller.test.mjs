@@ -15,12 +15,17 @@ const live = r => r.lines.filter(l => !l.after), running = r => live(r).filter(l
 test('every call is true when it is made', () => each((r, lines) => {
   for (const l of lines) {
     const { key, who, n } = l.call, say = `${r.at}: ${l.t.toFixed(1)} s "${l.text}"`, at = i => l.order.indexOf(i), ahead = (l.s[l.order[0]] - l.s[l.order[1]]) / 2.4;
-    if (['early', 'takes', 'pass', 'clear', 'half', 'bend', 'straight', 'two', 'one', 'holds', 'duel', 'order', 'wins'].includes(key)) assert.equal(who[0], l.order[0], `leads? ${say}`);
-    if (['early', 'straight', 'two', 'duel', 'order'].includes(key)) assert.equal(who[1], l.order[1], `second? ${say}`);
-    if (key === 'order') assert.equal(who[2], l.order[2], `third? ${say}`);
-    if (['sits', 'cover', 'rail', 'wide', 'back', 'moves', 'charge', 'other'].includes(key)) { assert.equal(at(who[0]) + 1, n, `place? ${say}`); assert.ok(at(who[0]) > 0, `the leader is called as the leader. ${say}`); }
-    if (['clear', 'straight', 'two', 'holds'].includes(key)) assert.ok(Math.abs(n - ahead) < 0.05, `how far clear? ${say}`);
-    if (key === 'two') assert.ok(l.left <= 205 && l.left > 130, say); if (key === 'one') assert.ok(l.left <= 105 && l.left > 45, say); if (key === 'half') assert.ok(Math.abs(l.left - l.call.m) <= 40, say);
+    if (['early', 'takes', 'pass', 'clear', 'half', 'bend', 'straight', 'two', 'one', 'holds', 'duel', 'order', 'run', 'fifty', 'last', 'wins'].includes(key)) assert.equal(who[0], l.order[0], `leads? ${say}`);
+    if (['early', 'straight', 'two', 'duel', 'order', 'run'].includes(key)) assert.equal(who[1], l.order[1], `second? ${say}`);
+    if (['order', 'run'].includes(key)) assert.equal(who[2], l.order[2], `third? ${say}`); if (key === 'third') assert.equal(who[0], l.order[2], `third? ${say}`);
+    if (['then', 'tail'].includes(key)) { assert.equal(at(who[0]) + 1, n, say); assert.ok(at(who[0]) >= 3, `the first three have been called. ${say}`); assert.deepEqual(who, [...who].sort((p, q) => at(p) - at(q)), `in running order? ${say}`); if (key === 'tail') assert.ok(who.length <= 4 && who.length > 0, say); }
+    if (key === 'chase') { assert.equal(who[0], l.order[1], say); assert.equal(who[1], l.order[0], say); }
+    if (key === 'pair') { assert.equal(at(who[0]) + 1, n, say); assert.equal(at(who[1]), at(who[0]) + 1, say); assert.ok(l.s[who[0]] - l.s[who[1]] < 0.6, `side by side? ${say}`); }
+    if (key === 'behind') assert.ok(Math.abs(l.call.m - (l.s[l.order[0]] - l.s[who[0]]) / 2.4) < 0.05, `how far from the leader? ${say}`);
+    if (key === 'fifty') assert.ok(l.left <= 56 && l.left > 34, say); if (key === 'last') assert.ok(l.left < 26 && l.left > 7, say);
+    if (['sits', 'cover', 'rail', 'wide', 'back', 'moves', 'charge', 'other', 'behind', 'mount'].includes(key)) { assert.equal(at(who[0]) + 1, n, `place? ${say}`); assert.ok(at(who[0]) > 0, `the leader is called as the leader. ${say}`); }
+    if (['clear', 'straight', 'two', 'chase'].includes(key) || (key === 'holds' && l.call.level === 3)) assert.ok(Math.abs(n - ahead) < 0.05, `how far clear? ${say}`);
+    if (key === 'two') assert.ok(l.left <= 205 && l.left > 172, say); if (key === 'one') assert.ok(l.left <= 105 && l.left > 78, say); if (key === 'half') assert.ok(Math.abs(l.left - l.call.m) <= 40, say);
     if (key === 'straight') assert.ok(Math.abs(l.left - r.course.sprint) < 4, say);
     if (['wins', 'tight'].includes(key)) assert.ok(l.t - r.end[0].time < 0.2, `late at the line. ${say}`);
     for (const i of who) assert.ok(key !== 'whip' || l.person[i], `the whip is called for people only. ${say}`);
@@ -31,12 +36,15 @@ test('it never talks over itself: only the off, the straight and the line may cu
 }));
 test('it knows when to talk and when to stop', () => {
   let talk = 0; each(r => { const L = running(r);
-    L.forEach((l, k) => { const end = l.cut ?? l.t + l.took; talk += end - l.t; if (L[k + 1]) assert.ok(L[k + 1].t - end < 8, `${r.at}: ${(L[k + 1].t - end).toFixed(1)} s of silence after "${l.text}"`); });
-    for (const key of ['off', 'early', 'straight', 'two', 'one']) assert.equal(L.filter(l => l.call.key === key).length, 1, `${r.at}: "${key}" is called once`);
+    L.forEach((l, k) => { const end = l.cut ?? l.t + l.took; talk += end - l.t; if (L[k + 1]) assert.ok(L[k + 1].t - end < 4, `${r.at}: ${(L[k + 1].t - end).toFixed(1)} s of silence after "${l.text}"`); });
+    for (const key of ['off', 'early', 'straight', 'two', 'one', 'fifty']) assert.equal(L.filter(l => l.call.key === key).length, 1, `${r.at}: "${key}" is called once`);
     assert.equal(live(r).filter(l => ['wins', 'tight'].includes(l.call.key)).length, 1, `${r.at}: the line is called once`); });
-  const share = talk / races.reduce((a, r) => a + r.end[0].time, 0); assert.ok(share > 0.45 && share < 0.75, `it talks for ${(100 * share).toFixed(0)}% of a race`);
+  const share = talk / races.reduce((a, r) => a + r.end[0].time, 0); assert.ok(share > 0.68 && share < 0.85, `it talks for ${(100 * share).toFixed(0)}% of a race`);
 });
-test('sentences are short, and shorter near the line', () => each((r, lines) => { for (const l of lines) { assert.ok(l.took < 5.2, `${r.at}: "${l.text}" takes ${l.took.toFixed(1)} s`); if (l.left < 200 && l.left > 0) assert.ok(l.took < 3.4, `${r.at}: too long near the line: "${l.text}"`); } }));
+test('it runs through the whole field, and every runner is named in the race', () => { let all = 0; each(r => { const L = running(r), runs = L.filter(l => l.call.key === 'run').length; assert.ok(runs >= 1, `${r.at}: no run through the field`); assert.ok(runs <= 4, `${r.at}: ${runs} runs`); const named = new Set(L.flatMap(l => l.call.who)).size; assert.ok(named >= 9, `${r.at}: only ${named} are named`); if (named === 10) all++; }); assert.ok(all / races.length > 0.98, `all ten are named in ${all} of ${races.length} races`); });
+test('it speaks as fast as a race caller: about 8 characters a second when calm and 9 or more when shouting', () => { const text = '馬群落斜個個順勢放馬群落斜個個順勢放馬群', pace = level => text.length / (seconds(text, level) - 0.15); assert.ok(pace(1) >= 8 && pace(3) >= 9 && pace(3) <= 11, `${pace(1).toFixed(1)}, ${pace(3).toFixed(1)}`); });
+test('there is time to greet the riders by name before every race, the cup final too', () => { for (const language of ['zh', 'en']) for (const [key, night] of [['valley1650', true], ['shatin1000', false], ['shatin1600', true]]) for (const info of [{}, { no: 2, of: 5 }, { no: 5, of: 5, final: true }]) { const r = called({ language, key, seed: 9, people: PEOPLE[3], info: { night, ...info }, make }), hello = r.lines.find(l => l.call.key === 'people'), off = r.lines.find(l => l.call.key === 'off'); assert.ok(hello, `${language} ${key} ${JSON.stringify(info)}`); assert.ok(!hello.cut, 'and it is over before the off'); assert.ok(off.t < 0.2); } });
+test('sentences are short, and shorter near the line', () => each((r, lines) => { for (const l of lines) { assert.ok(l.took < 5, `${r.at}: "${l.text}" takes ${l.took.toFixed(1)} s`); if (l.left < 200 && l.left > 0) assert.ok(l.took < 2.5, `${r.at}: too long near the line: "${l.text}"`); } }));
 test('it does not repeat itself', () => each(r => { const L = running(r); L.forEach((l, k) => { for (const q of L.slice(k + 1)) if (q.t - l.t < 10) assert.notEqual(q.text, l.text, `${r.at}: "${l.text}" at ${l.t.toFixed(0)} s and ${q.t.toFixed(0)} s`); }); }));
 test('everyone who rides is named before the race, and again during it', () => each(r => { const hello = r.lines.find(l => l.call.key === 'people'); for (const h of r.R.horses) if (h.person) { assert.ok(hello.call.who.includes(h.i), r.at); assert.ok(running(r).some(l => l.call.who.includes(h.i)), `${r.at}: ${h.name} is never mentioned`); } }));
 test('while a photo decides, it gives nothing away', () => {
@@ -53,7 +61,7 @@ test('a screen that comes in late goes on from there', () => { for (const [from,
 test('it only watches: the same race runs the same with and without it', () => { for (const key of COURSES) { const a = called({ key, seed: 44, make }), b = called({ key, seed: 44, make, listen: false }); assert.deepEqual(a.end, b.end); assert.equal(b.lines.length, 0); } });
 test('every call has words in both languages, and none of them is unkind', () => {
   const unkind = /落後|包尾|最尾|最後一名|第尾|跑得差|好差|失誤|錯|攰|冇力|\b(last|worst|poor|bad|badly|mistake|wrong|tired|beaten|struggling|weak|slow)\b/i, race = { place: 'valley', night: true, len: 1200, straight: false, no: 2, of: 3, final: false };
-  assert.deepEqual(Object.keys(CALLS.zh).sort(), Object.keys(CALLS.en).sort()); const need = ['welcome', 'people', 'off', 'early', 'takes', 'clear', 'order', 'sits', 'cover', 'rail', 'wide', 'back', 'moves', 'field', 'other', 'dip', 'rise', 'half', 'bend', 'straight', 'pass', 'two', 'one', 'duel', 'holds', 'charge', 'whip', 'wins', 'tight', 'placed', 'winsAfter', 'photo', 'home', 'settled', 'result', 'table', 'level', 'champion']; for (const k of need) assert.ok(KEYS.includes(k), k);
+  assert.deepEqual(Object.keys(CALLS.zh).sort(), Object.keys(CALLS.en).sort()); const need = ['welcome', 'people', 'off', 'early', 'takes', 'clear', 'order', 'sits', 'cover', 'rail', 'wide', 'back', 'moves', 'field', 'other', 'dip', 'rise', 'half', 'bend', 'straight', 'pass', 'two', 'one', 'fifty', 'last', 'run', 'then', 'tail', 'behind', 'pair', 'mount', 'chase', 'third', 'duel', 'holds', 'charge', 'whip', 'wins', 'tight', 'placed', 'winsAfter', 'photo', 'home', 'settled', 'result', 'table', 'level', 'champion']; for (const k of need) assert.ok(KEYS.includes(k), k);
   for (const language of ['zh', 'en']) for (const key of KEYS) for (const n of [1, 2, 3, 6, 10]) for (let v = 0; v < CALLS[language][key].length; v++) for (const margin of ['nose', 'shortHead', 'head', 'neck', 'halfLength', 'threeQuarters', 'length', 'oneAndHalf', 'two']) {
     const voice = new Speaker(language, { names: ['Ann', 'Ben', 'Cat'], horses: ['H1', 'H2', 'H3'], race }); let text; for (let k = 0; k <= v; k++) text = voice.say({ key, who: [0, 1, 2], names: ['table', 'level', 'champion'].includes(key) ? ['Ann', 'Ben'] : undefined, n, m: ['table', 'level', 'champion'].includes(key) ? 45 : 600, margin, time: 74.11 });
     assert.ok(text.length > 1 && !/undefined|NaN|null/.test(text), `${language} ${key} ${n}: ${text}`); const words = text.replace(/Ann|Ben|Cat|H\d/g, ''); assert.ok(!unkind.test(words), text); if (language === 'zh') assert.ok(!/[a-z]/i.test(words), text); else assert.ok(!/[\u4e00-\u9fff]/.test(words), text); assert.ok(seconds(text) > 0);
