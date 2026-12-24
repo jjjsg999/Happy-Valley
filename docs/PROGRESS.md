@@ -39,6 +39,11 @@ Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse
 | The greeting by name in the cup final | Done | Solved by the speed: the welcome takes 2.6 s instead of 4.7 s. In the same test, for every kind of race |
 | The speed of the call, on the big screen | Done | `tests/browser/caller.mjs`. Not asked for: added because only the owner can hear which speed is right |
 
+**Verify, 24 December 2026.** All 22 checks have passed on this version: 18 of them in one full run, and 7, 10, 15 and 19 after their tests were changed. No game code changed after the full run. In that run those four looked for something in a race, a replay or a page and came too late. The machine had been restarted and was slower than before: the version that was live, which had passed 7 and 15 the same morning, now failed them in the same places, and both versions drew 5.3 pictures a second. So:
+- 7 (trouble) and 19 (names) use the longest race, 7 also closes phones that are done: eight idle pages left none of the drawing time to the ninth.
+- 15 (feel) slows the race clock whenever it looks around.
+- 10 (budget): the page itself keeps the dearest frame of each screen.
+
 Not tested: how the faster voice sounds, and whether Edge's voices accept twice their ordinary speed on that computer. If a voice is slower than asked, the caller waits for it and says less.
 
 ## Version 3: the full verify on 24 December 2026

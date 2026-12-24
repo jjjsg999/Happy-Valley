@@ -13,7 +13,7 @@ async function measure(b, key, tag, width, height) {
   await until(p, s => s.me.s > len - 460, 'the home straight', 300000);
   // The page keeps the dearest frame of each screen itself: on a slow machine this test may notice the replay only when it is over.
   await p.evaluate(() => { window.__top = {}; window.__hv.peak(); const f = () => { if (!window.__top) return; const q = window.__hv.peak(), k = document.body.dataset.screen, t = window.__top[k] ??= { calls: 0, triangles: 0 }; t.calls = Math.max(t.calls, q.calls); t.triangles = Math.max(t.triangles, q.triangles); requestAnimationFrame(f); }; f(); });
-  await onScreen(p, 'result', 400000); for (const [what, k] of [['home straight', 'race'], ['replay', 'replay'], ['photo', 'photo']]) seen.push(within(what, await top(k))); await p.evaluate(() => { window.__top = null; });
+  await onScreen(p, 'result', 400000); for (const [what, k] of [['home straight', 'race'], ['replay, and drawing the photo', 'replay'], ['photo on show', 'photo']]) seen.push(within(what, await top(k))); await p.evaluate(() => { window.__top = null; });
   await p.evaluate(k => window.__hv.podium(k), key); seen.push(within('podium', await peak()));
   console.log(`  ${key} ${tag} ${width}x${height}, draw calls/triangles: ${seen.join(', ')} (limits ${MAX_CALLS}/${MAX_TRIS / 1e6}M)`);
   await p.context().close();
