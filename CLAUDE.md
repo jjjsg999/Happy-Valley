@@ -42,5 +42,6 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 - Anything new that is drawn at random in the room (horses, jockeys) uses `looks`, never `rnd`: one more number from `rnd` changes every race after it.
 - Jackets are painted by the shader in `horseMaterial` (`scene.js`), so a new pattern costs no mesh and no draw call. Every horse must use that one material, or a second program is prepared in mid-race.
 - Our Chinese display font has only the game's own words. A name typed by a player goes in the device's own letters (class `han`).
+- The caller's lines mention people and rivals in long runs. A test that looks for the winner's announcement must look at the start of the sentence (`^頭馬`): 「離頭馬三個馬位」 is about distance.
 - On the big screen a browser's voice may never start, never finish or arrive late. Ask `Voice.busy`, never the browser.
 - Do not run the horses' AI on phones. Phones replay the rules with each rival's last known steering and effort.

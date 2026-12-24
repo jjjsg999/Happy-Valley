@@ -31,10 +31,12 @@ Passing automated checks. Not yet tried on real phones or a real television. Bal
 | Race caller | On the big screen, in Cantonese or English, with the browser's own voice (Microsoft Edge for Cantonese) |
 | Photo finish | For any win by 0.12 s or less, one photo at most |
 
+**Version 3.1** (24 December 2026): the ambulance follows the ground, and the call is about twice as fast with more in it. See section 5 of `docs/SPEC-3.md`.
+
 ## Next, in this order
 | Step | What | Decided |
 |---|---|---|
-| 1 | Acted voice clips for the caller | Made with an AI voice service, whose key must never be in this repository. The owner will be guided through the key when this starts. Open: how a clip says a name that a player typed |
+| 1 | A recorded voice for the caller | Made on the owner's laptop with VoxCPM2 (open, free, no key), from a written description and never from a real person's voice. **First a trial:** `docs/VOICE-TRIAL.md`, ten lines in three voices, and the owner decides by ear. Then the whole set from the version 3.1 script, a few hundred common names, and the horse's name for anybody whose name is not in it |
 | 2 | Jockey career | Saved on each phone: name, colours, trophy shelf, favourite kind of horse, career statistics, and a description of how the person rides. Design it in depth first |
 | 3 | Weather | **Do more research and design before building it.** The owner wants more realism and depth. The weather ideas under *Later* are a good start, not the finished design |
 
