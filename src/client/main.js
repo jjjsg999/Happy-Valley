@@ -182,7 +182,7 @@ function cupNews(m) {
 const HAN = /[\u2e80-\uffef]/, bigName = text => h('b', { className: `who big${HAN.test(text) ? ' han' : ''}`, textContent: text });
 function fitNames() { // a long name is made smaller to fit, before anything is cut off
   const all = [...panel.querySelectorAll('.who.big')]; for (const e of all) e.style.fontSize = '';
-  const sizes = all.map(e => [e, e.clientWidth, e.scrollWidth, parseFloat(getComputedStyle(e).fontSize)]); for (const [e, room, wide, size] of sizes) if (wide > room + 1 && room) e.style.fontSize = `${Math.max(11.5, size * room / wide * 0.985).toFixed(1)}px`;
+  const sizes = all.map(e => [e, e.clientWidth, e.scrollWidth, parseFloat(getComputedStyle(e).fontSize)]); for (const [e, room, wide, size] of sizes) if (wide > room + 1 && room) e.style.fontSize = `${Math.max(10, size * room / wide * 0.985).toFixed(1)}px`;
 }
 addEventListener('resize', () => setTimeout(fitNames, 60));
 const picture = (look, line, cls = 'jk') => { const e = h('span', { className: cls }); e.innerHTML = icon(look, line); return e; }; // drawn by us, from colours we chose
@@ -263,10 +263,10 @@ function showLobby() {
   for (let k = 0; k < 4; k++) {
     const r = lobby.riders[k];
     if (!r) { riders.append(h('li', { className: 'open', textContent: T.empty })); continue; }
-    const tags = [r.id === lobby.you && T.you, r.host && T.host].filter(Boolean).join(T.comma), tail = text => text && h('span', { className: 'tail', textContent: text });
+    const tags = r.host ? T.host : r.id === lobby.you ? T.you : '', tail = text => text && h('span', { className: 'tail', textContent: text });
     const doing = r.role === 'spectator' ? T.watching : r.away ? T.isAway : r.racing ? T.isRacing : r.ready ? `✓ ${T.isReady}` : T.choosing;
     if (r.role === 'spectator') riders.append(h('li', { className: 'fan', 'data-id': String(r.id) }, bigName(r.name || T.defaultName), tail(tags), tail(doing)));
-    else riders.append(personRow(wears(r), r.name || T.defaultName, { data: { 'data-id': String(r.id) }, mine: r.id === lobby.you, horse: r.id === lobby.you && !lobby.racing && T.changeJacket, tails: [tags, [lobby.game === 'single' && T.styles[r.style][0], doing].filter(Boolean).join(' · ')] }));
+    else riders.append(personRow(wears(r), r.name || T.defaultName, { data: { 'data-id': String(r.id) }, mine: r.id === lobby.you, horse: r.id === lobby.you && !lobby.racing ? T.changeJacket : lobby.game === 'single' && T.styles[r.style][0], tails: [tags, doing] }));
   }
   const own = riders.querySelector(`[data-id="${lobby.you}"]`); // your own row leads to your jacket, and to riding or watching
   if (own && !lobby.racing) { if (!rides) own.querySelector('.who').after(h('span', { className: 'tail link', textContent: T.roleLabel })); else own.querySelector('.horse').classList.add('link'); Object.assign(own, { id: 'dress', onclick: changeJacket, tabIndex: 0, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); changeJacket(); } } }); own.setAttribute('role', 'button'); }
@@ -603,7 +603,7 @@ addEventListener('pagehide', () => controls.release());
 })();
 
 if (testing) window.__hv = { // read-only game state for the browser tests, plus a way to cut the line
-  state: () => ({ screen, solo: solo(), code: lobby?.code, you: lobby?.you, role, jacket, riders: lobby?.riders, fan: session?.fan ?? null, looks: view.looks, racing: lobby?.racing, game: lobby?.game, lobbyCourse: lobby?.course, lobbyTime: lobby?.time, lobbyMode: lobby?.mode,
+  state: () => ({ screen, note: $('note').textContent, solo: solo(), code: lobby?.code, you: lobby?.you, role, jacket, riders: lobby?.riders, fan: session?.fan ?? null, looks: view.looks, racing: lobby?.racing, game: lobby?.game, lobbyCourse: lobby?.course, lobbyTime: lobby?.time, lobbyMode: lobby?.mode,
     index: session?.index, result: session?.result?.map(o => o.i), order: session?.result, raceT: session?.p?.race.t ?? session?.race?.t, course: session?.key, time: session?.time, mode: session?.p?.race.mode ?? session?.race?.mode, roster: session?.roster,
     me: session?.me && (({ s, x, vx, effort, steer, whips, stamina, done, rank, heart, happy, near, tired, max }) => ({ s, x, vx, effort, steer, whips, stamina, done, rank, heart, happy, near, tired, max }))(session.me), info: view.info, size: { w: view.w, h: view.h },
     cup, photo: photo && { phase: photo.phase, pair: [photo.shot.first, photo.shot.second], place: photo.shot.place, margin: photo.shot.margin, line: photo.line, box: photo.box }, sound: sound.state(), bubble: run?.said ?? '', coach: coach ? run?.key ?? null : undefined, coaching: !!coach, report: session?.report, railGap: session?.me && screen === 'race' && !view.dead ? view.railGap(session.me) : null }),
