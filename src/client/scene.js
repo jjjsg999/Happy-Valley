@@ -21,7 +21,7 @@ export const SILKS = [ // jacket, cap, cloth
   ['#6a4bd1', '#ffb62e', '#ffffff'], ['#e2483d', '#ffffff', '#ffd23f'], ['#1f9e78', '#ffffff', '#1f4fa3'], ['#2f7fe0', '#ffd23f', '#e2483d'], ['#ff8a2a', '#26303f', '#26303f'],
   ['#ef6fae', '#ffffff', '#6a4bd1'], ['#ffd23f', '#e2483d', '#1f9e78'], ['#26303f', '#ff8a2a', '#ff8a2a'], ['#ffffff', '#2f7fe0', '#ef6fae'], ['#7fc93f', '#6a4bd1', '#2f7fe0']];
 // Which stripes of the silks take the cap's colour: 0 to 5 run up the back, 8 to 13 down the sleeves (the shoulder, 4, 5, 8 and 9, stays plain). The jacket's own colour covers most of it, so that a horse is still known by it.
-const STRIPES = [[1, 3, 10, 12], [2], [10, 11, 12, 13], [1, 3], [2, 11], [11, 12, 13], [1, 3, 11], [0, 1, 11], [1, 3, 10, 12], [2, 3]];
+export const STRIPES = [[1, 3, 10, 12], [2], [10, 11, 12, 13], [1, 3], [2, 11], [11, 12, 13], [1, 3, 11], [0, 1, 11], [1, 3, 10, 12], [2, 3]];
 const HOODS = [1, 7]; // horses that race in a black hood
 const COATS = [['#a2602f', '#3a2115', '#ffffff'], ['#5b3520', '#1d1412', '#5b3520'], ['#d9d4cc', '#a7a29b', '#d9d4cc'], ['#3a3233', '#171415', '#ffffff'], ['#c98746', '#f3dfb8', '#ffffff'],
   ['#7a4526', '#24150f', '#ffffff'], ['#8e8b8c', '#55525a', '#8e8b8c'], ['#6b3a22', '#2a1710', '#6b3a22'], ['#b8723a', '#5b3218', '#ffffff'], ['#2b2627', '#111013', '#2b2627']];
@@ -113,9 +113,9 @@ const HERO = {
 };
 
 export class World {
-  // course: one of COURSES. time: 'day' or 'night'. final: the last race of a cup. words: { sprint } in the player's language.
-  constructor(renderer, course, { time = course.place === 'valley' ? 'night' : 'day', final = false, words = { sprint: 'SPRINT' } } = {}) {
-    showing(course, time === 'night'); this.course = course; this.time = time; this.r = renderer; this.final = final; this.words = words; const L = this.L = LOOKS[course.place][time], S = this.scene = new THREE.Scene();
+  // tv: the finish and the rails as the big screen films them. course: one of COURSES. time: 'day' or 'night'. final: the last race of a cup. words: { sprint } in the player's language.
+  constructor(renderer, course, { time = course.place === 'valley' ? 'night' : 'day', final = false, tv = false, words = { sprint: 'SPRINT' } } = {}) {
+    this.tv = tv; showing(course, time === 'night'); this.course = course; this.time = time; this.r = renderer; this.final = final; this.words = words; const L = this.L = LOOKS[course.place][time], S = this.scene = new THREE.Scene();
     let seed = 11; const R = this.R = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     S.fog = new THREE.Fog(L.fog[0], L.fog[1], L.fog[2]); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = L.exposure;
     this.hemi = new THREE.HemisphereLight(L.hemi[0], L.hemi[1], L.hemi[2]); S.add(this.hemi);
@@ -167,11 +167,13 @@ export class World {
     const S = this.scene, F = TRACK.len, a = rail(F).a, o = at(F, 1).sub(at(F, 0)), out = Math.atan2(o.x, o.z), put = (m, s, x, y, ry = out) => { m.position.copy(at(s, x, y)); m.rotation.y = ry; S.add(m); return m; };
     const c = this.final ? ['#1d2f63', '#ffffff', '#16244d'] : ['#ffcf1f', '#1d2f6b', '#24408e'], words = ARCH[this.final ? 'final' : CO.place];
     // One arch, beside the rail on the riders' right, turned part of the way towards them. Nothing spans the track.
-    this.gate = put(this.arch(5.9, 1.75, 1.2, ...words, ...c), F - 3, -9, 0, out + 0.8);
-    const post = put(new THREE.Mesh(new THREE.BoxGeometry(1.15, 5.7, 1.15), this.mat({ color: '#6d3d35', roughness: 0.5 })), F, -7.4, 2.85); post.castShadow = true; put(new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.7, 0.1), this.mat({ color: '#17120f' })), F, -6.8, 2.8);
+    // On the big screen it is smaller, faces the stands and stands behind the winning post.
+    this.gate = this.tv ? put(this.arch(4.1, 1.3, 0.9, ...words, ...c), F, -8.8, 0, out) : put(this.arch(5.9, 1.75, 1.2, ...words, ...c), F - 3, -9, 0, out + 0.8);
+    if (this.tv) this.tvFinish(R, F, out, put); else {
+    const post = put(new THREE.Mesh(new THREE.BoxGeometry(1.15, 5.7, 1.15), this.mat({ color: '#6d3d35', roughness: 0.5 })), F, -7.4, 2.85); post.castShadow = true; put(new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.7, 0.1), this.mat({ color: '#17120f' })), F, -6.8, 2.8); }
     const lamp = []; for (const k of [-1.5, -0.7, 0.7, 1.5]) lamp.push({ p: at(F + k, -7.2, 5.95), ry: out }); this.inst(new THREE.BoxGeometry(0.62, 0.34, 0.5), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: NIGHT ? 2.6 : 0.3 }), lamp);
-    const cols = HV ? ['#4f7df0', '#6d93ff', '#ffd23f', '#ef6fae', '#5b86f5'] : ['#e8352f', '#ffd23f', '#ff8a2a', '#e8352f', '#ef6fae'], fl = [], leaf = []; for (let s = F - 18.5; s < F + 0.5; s += 0.33) for (let k = 0; k < 9; k++) { const q = Math.floor((s - F + 18.5) / 3.8), x = -1.7 - k * 0.31, y = 0.24 + k * 0.13; if (R() < 0.86) fl.push({ p: at(s + R() * 0.3, x, y), k: 0.6 + R() * 0.45, c: cols[(q + (k > 4 ? 1 : 0)) % 5] }); }
-    this.inst(new THREE.IcosahedronGeometry(0.24, 0), this.mat({ color: '#ffffff', flatShading: true }), fl, false); for (let s = F - 60; s < F + 60; s += 0.62) for (let k = 0; k < 3; k++) leaf.push({ p: at(s + R() * 0.4, -7.4 - R() * 0.5, 0.45 + k * 0.52 + R() * 0.2), k: 0.75 + R() * 0.35, c: NIGHT ? ['#3c6b33', '#4d8040', '#2f5a2c'][k] : ['#4f8a3a', '#64a048', '#417a34'][k] });
+    const cols = HV ? ['#4f7df0', '#6d93ff', '#ffd23f', '#ef6fae', '#5b86f5'] : ['#e8352f', '#ffd23f', '#ff8a2a', '#e8352f', '#ef6fae'], fl = [], leaf = []; if (!this.tv) for (let s = F - 18.5; s < F + 0.5; s += 0.33) for (let k = 0; k < 9; k++) { const q = Math.floor((s - F + 18.5) / 3.8), x = -1.7 - k * 0.31, y = 0.24 + k * 0.13; if (R() < 0.86) fl.push({ p: at(s + R() * 0.3, x, y), k: 0.6 + R() * 0.45, c: cols[(q + (k > 4 ? 1 : 0)) % 5] }); }
+    this.inst(new THREE.IcosahedronGeometry(0.24, 0), this.mat({ color: '#ffffff', flatShading: true }), fl, false); for (let s = F - 60; s < F + 60; s += 0.62) for (let k = 0; k < 3; k++) if (!this.tv || Math.abs(s - F) > 5.7) leaf.push({ p: at(s + R() * 0.4, -7.4 - R() * 0.5, 0.45 + k * 0.52 + R() * 0.2), k: 0.75 + R() * 0.35, c: NIGHT ? ['#3c6b33', '#4d8040', '#2f5a2c'][k] : ['#4f8a3a', '#64a048', '#417a34'][k] });
     this.inst(new THREE.IcosahedronGeometry(0.62, 0), this.mat({ color: '#ffffff', flatShading: true, roughness: 0.95 }), leaf, false);
     // the big screen shows this race
     const board = document.createElement('canvas'); board.width = 420; board.height = 560; const x = board.getContext('2d'); x.fillStyle = '#10182e'; x.fillRect(0, 0, 420, 560); x.fillStyle = '#2f5fd0'; x.fillRect(0, 0, 420, 78); x.fillStyle = '#fff'; x.font = '700 46px "Titan One"'; x.fillText('ORDER', 28, 56); this.board = { x, t: new THREE.CanvasTexture(board) }; this.board.t.colorSpace = THREE.SRGBColorSpace;
@@ -226,6 +228,21 @@ export class World {
     for (const o of list) { const m = this.horses[o.i], h = horses[o.i], was = m.root.parent; keep.push([m, was]); m.root.visible = true; m.pose({ ...h, done: 0, vx: 0, effort: 3 }, 1); const nose = m.nose(); P.add(m.root); m.root.rotation.set(0, -Math.PI / 2, 0); m.root.position.set(o.d + nose, 0, h.x); }
     this.r.render(P, cam); for (const [m, was] of keep) was.add(m.root); st.dispose(); bt.dispose(); return { line, list };
   }
+  // ---- the finish as television shows it: the winning post behind the line, with flowers between the feet of the arch ----
+  tvFinish(R, F, out, put) {
+    const box = (w, h, d, color, s, x, y, glow = 0) => { const m = put(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.45, emissive: color, emissiveIntensity: glow })), s, x, y); m.castShadow = true; return m; };
+    box(1.0, 6.6, 0.5, '#8b917a', F, -2.1, 3.3); box(0.56, 3.1, 0.1, '#ff9c1a', F, -1.82, 4.75, NIGHT ? 0.75 : 0.25); box(0.56, 2.7, 0.1, '#17120f', F, -1.82, 1.65); box(1.25, 0.22, 0.7, '#e9ece8', F, -2.1, 6.7);
+    const cols = ['#e3242b', '#e3242b', '#f48fb1', '#f48fb1', '#5f7fe6', '#5f7fe6', '#f7a8c4', '#f7a8c4'], fl = []; for (let s = F - 3.6; s <= F + 3.6; s += 0.24) if (Math.abs(s - F) > 0.75) cols.forEach((c, k) => fl.push({ p: at(s + R() * 0.12, -7.1 - k * 0.17, 0.34 + k * 0.17 + R() * 0.05), k: 0.75 + R() * 0.35, c }));
+    this.inst(new THREE.IcosahedronGeometry(0.17, 0), this.mat({ color: '#ffffff', flatShading: true }), fl, false); for (const k of [-1, 1]) box(3.1, 0.34, 0.5, '#2c6b4a', F + k * 2.2, -6.95, 0.17);
+  }
+  // The line across the turf, the metres painted before it, and the last 100 m of the rail in light blue.
+  tvTurf() {
+    const F = TRACK.len, W = TRACK.width, a = rail(F).a, S = this.scene, white = this.mat({ color: '#f4f7ee', roughness: 0.9 }), flat = (w, l, m, s, x, y = 0.014) => { const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); const q = new THREE.Mesh(g, m); q.position.copy(at(s, x, y)); q.rotation.y = rail(s).a; q.receiveShadow = true; S.add(q); return q; };
+    flat(W + 0.6, 0.3, white, F, W / 2 + 0.1); const marks = [200, 150, 100, 50], c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 800 112px Nunito, sans-serif'; marks.forEach((m, k) => { x.save(); x.translate(256, k * 128 + 66); x.scale(1.5, 1); x.fillText(`${m}m`, 0, 0); x.restore(); x.fillRect(0, k * 128, 512, 7); });
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 8; const P = [], U = [], I = [], v = new THREE.Vector3(); marks.forEach((m, k) => { const s = F - m, n = k * 4; for (const [ds, X, u, w] of [[4.6, 4.5, 0, k + 1], [4.6, W, 1, k + 1], [0, W, 1, k], [0, 4.5, 0, k]]) { at(s + ds, X, 0.016, v); P.push(v.x, v.y, v.z); U.push(u, 1 - w / 4); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); S.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#eef4e2', alphaMap: null, map: t, transparent: true, opacity: 0.8, roughness: 0.95, side: THREE.DoubleSide, depthWrite: false })));
+    const pts = []; for (let s = F - 100; s <= F - 0.6; s += 4) pts.push(at(s, -0.2, 1.05)); S.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.078, 6), this.mat({ color: '#7fd8f2', roughness: 0.35 })));
+  }
   // One mesh for many copies. offTV: things the big screen can do without.
   inst(geo, mat, list, cast = true) { const m = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(); list.forEach((q, i) => { o.position.copy(q.p); o.rotation.set(q.rx || 0, q.ry || 0, 0, 'YXZ'); const k = q.k || 1; Array.isArray(k) ? o.scale.set(...k) : o.scale.setScalar(k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (q.c) m.setColorAt(i, new THREE.Color(q.c)); }); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; this.scene.add(m); return m; }
   build(R) {
@@ -242,7 +259,7 @@ export class World {
     // running rails
     const post = [], cap = []; for (let s = START; s < END; s += 2.5) { post.push({ p: V(s, -0.2, 0.5), ry: a(s) }); post.push({ p: V(s, W + 0.6, 0.5), ry: a(s) }); }
     if (!HV) for (let s = START; s < END; s += 6) for (const x of [-16.2, -30.2]) post.push({ p: V(s, x, 0.5), ry: a(s) });
-    const rm = this.mat({ color: L.rail, roughness: 0.35 }); this.inst(new THREE.CylinderGeometry(0.035, 0.045, 1.05, 5, 1, true), rm, post);
+    const rm = this.mat({ color: L.rail, roughness: 0.35 }); this.inst(this.tv ? new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.34, -0.53], [-0.31, 0], [-0.12, 0.42], [0, 0.53]].map(([x, y]) => new THREE.Vector3(x, y, 0))), 4, 0.045, 5) : new THREE.CylinderGeometry(0.035, 0.045, 1.05, 5, 1, true), rm, post);
     for (const x of HV ? [-0.2, W + 0.6] : [-0.2, W + 0.6, -16.2, -30.2]) { const pts = []; for (let s = START; s <= END; s += 5) pts.push(V(s, x, 1.05)); const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), x < -1 ? 160 : 320, 0.06, x < -1 ? 4 : 6), rm); t.castShadow = x > -1; S.add(t); }
     // distance poles
     const pole = [], ball = []; for (let s = TRACK.len - 800; s < TRACK.len; s += 200) for (let k = 0; k < 6; k++) pole.push({ p: V(s, -1.1, 0.35 + k * 0.5), c: k % 2 ? '#ffffff' : '#e2483d' }); this.inst(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 10), this.mat({ color: '#ffffff' }), pole);
@@ -252,7 +269,7 @@ export class World {
     this.sprintFace = new THREE.MeshStandardMaterial({ map: sign(this.words.sprint, '#ff8a2a', '#ffffff'), roughness: 0.5, emissive: '#ff8a2a', emissiveIntensity: L.glow * 0.4 }); const om = this.mat({ color: '#ff8a2a' }), bd = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.5, 0.3), om), lettering = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.5), this.sprintFace); lettering.position.set(0, 6.1, -0.16); lettering.rotation.y = Math.PI; bd.position.set(0, 6.1, 0); bd.castShadow = true; G.add(stem, bd, lettering);
     const ball2 = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), om); ball2.position.y = 7.3; G.add(ball2); G.position.copy(V(TRACK.len - TRACK.sprint, -3.6)); G.rotation.y = a(TRACK.len - TRACK.sprint) + 0.18; S.add(G);
     // finish line squares
-    const sq = []; for (let i = 0; i < 30; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) sq.push({ p: V(TRACK.len + j * 0.5, 0.05 + i * 0.5, 0.012), ry: a(TRACK.len) }); const pg = new THREE.PlaneGeometry(0.5, 0.5); pg.rotateX(-Math.PI / 2); this.inst(pg, this.mat({ color: '#ffffff' }), sq, false);
+    if (this.tv) this.tvTurf(); else { const sq = []; for (let i = 0; i < 30; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) sq.push({ p: V(TRACK.len + j * 0.5, 0.05 + i * 0.5, 0.012), ry: a(TRACK.len) }); const pg = new THREE.PlaneGeometry(0.5, 0.5); pg.rotateX(-Math.PI / 2); this.inst(pg, this.mat({ color: '#ffffff' }), sq, false); }
     // the crowd on the lower terraces. The rows higher up are drawn as part of the grandstand
     const body = [], head = [], cols = ['#e2483d', '#2f7fe0', '#ffd23f', '#1f9e78', '#ef6fae', '#ffffff', '#ff8a2a', '#6a4bd1', '#26303f'], skin = ['#f1c39b', '#c98d62', '#8a5a3c', '#f6d2b0'];
     for (const q of seats) for (let d = q.to + 2; d < q.from - 1; d += HV ? 1.15 : 1.35) if (R() < 0.8) { const zz = TRACK.len - d + R() * 0.4; body.push({ p: V(zz, q.x, 0).setY(q.y + 0.45), c: cols[R() * 9 | 0] }); head.push({ p: V(zz, q.x, 0).setY(q.y + 1.08), c: skin[R() * 4 | 0] }); }

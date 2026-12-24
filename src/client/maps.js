@@ -7,7 +7,7 @@ const NS = 'http://www.w3.org/2000/svg';
 function svg(box, inner, cls) { const e = document.createElementNS(NS, 'svg'); e.setAttribute('viewBox', box); e.setAttribute('class', cls); e.setAttribute('aria-hidden', 'true'); e.innerHTML = inner; return e; } // our own numbers only
 const f = v => v.toFixed(1);
 
-function mapPath(c) { // seen from above, fitted into 100 x 60
+export function mapPath(c) { // seen from above, fitted into 100 x 60
   const pts = []; for (let s = 0; s <= c.len; s += 10) pts.push(rail(c, s));
   const xs = pts.map(p => p.Z), ys = pts.map(p => -p.X), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
   const k = Math.min(90 / Math.max(1, w), 48 / Math.max(1, h)), X = p => 5 + (90 - w * k) / 2 + (p.Z - x0) * k, Y = p => 6 + (48 - h * k) / 2 + (-p.X - y0) * k; // seen from above, a right-hand bend turns clockwise

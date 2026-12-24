@@ -1,0 +1,5 @@
+// Builds the mock-up as one HTML file. Usage: node mock/bigscreen/build.mjs <out.html>
+import { build } from 'vite'; import { readFileSync, writeFileSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { mkdtempSync } from 'node:fs';
+const out = mkdtempSync(join(tmpdir(), 'hv-mock-')); await build({ root: 'mock/bigscreen', base: './', configFile: false, logLevel: 'warn', build: { outDir: out, emptyOutDir: true, assetsInlineLimit: 1e8, cssCodeSplit: false, chunkSizeWarningLimit: 4000, modulePreload: false } });
+const files = readdirSync(join(out, 'assets')), get = e => readFileSync(join(out, 'assets', files.find(f => f.endsWith(e))), 'utf8'); let html = readFileSync(join(out, 'index.html'), 'utf8').replace(/<script type="module"[^>]*><\/script>\s*/, '').replace(/<link rel="stylesheet"[^>]*>/, '');
+html = html.replace('</head>', () => `<style>${get('.css')}</style>\n</head>`).replace('</body>', () => `<script type="module">${get('.js').replace(/<\/script/g, '<\\/script')}</script>\n</body>`); writeFileSync(process.argv[2], html); console.log(process.argv[2], (html.length / 1e6).toFixed(2), 'MB');

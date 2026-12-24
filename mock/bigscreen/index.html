@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy Valley big screen</title>
+<meta name="claude:search" content="A moving mock-up of the big screen for a phone horse-racing game. A simulated ten-horse race plays as a television broadcast with changing cameras, a running clock, a track map and the order along the bottom, or as a split screen with one view for each rider. Buttons change the course, day or night, the number of riders and the moment of the race.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#fff8ec;color:#2b1f3f;font:800 16px/1.4 Nunito,"PingFang TC","Noto Sans TC",sans-serif}
+main{display:grid;justify-items:center;gap:14px;padding-bottom:20px}
+#stage{width:min(100%,calc((100dvh - 190px) * 16 / 9));min-width:min(100%,640px);aspect-ratio:16/9}
+#stage:fullscreen{width:100vw;height:min(100vh,56.25vw);min-width:0;margin:auto}#stage::backdrop{background:#0b1524}
+#stage.full{position:fixed;inset:0;margin:auto;z-index:9;width:min(100vw,177.78dvh);min-width:0}
+#panel{display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:center;padding:0 14px;max-width:1240px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#f1e4cc;border-radius:14px;padding:4px}
+legend{float:left;padding:0 8px;font-size:14px}
+button{font:inherit;font-size:15px;color:inherit;border:0;border-radius:11px;background:none;min-height:44px;padding:4px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#2b1f3f;color:#fff}button:focus-visible{outline:3px solid #ff8a2a;outline-offset:1px}
+#full{background:#e2483d;color:#fff}#note{margin:0;padding:0 16px;max-width:75ch;text-align:center;font-weight:600;font-size:14px}
+#busy{position:absolute;inset:0;display:grid;place-items:center;background:#0b1524;color:#fff;z-index:5;font-size:18px}#busy[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<div id="stage"></div>
+<div id="panel"></div>
+<p id="note">A mock-up with pretend riders. The race is simulated with the game’s real rules, courses and horses. Press V to change the view and F for full screen. <b id="fps"></b></p>
+</main>
+<script type="module" src="./mock.js"></script>
+</body>
+</html>
