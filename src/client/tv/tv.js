@@ -58,7 +58,9 @@ export class BigScreen {
     const w = this.world; if (!w || !this.w) return; const r = this.r; r.info.reset(); this.slow = this.slow * 0.96 + Math.min(dt, 0.2) * 0.04;
     if (this.auto !== false && this.slow > 0.042 && this.ratio > 0.55) { this.ratio *= 0.85; this.slow = 0.02; this.size(); } // a laptop that struggles gets a coarser picture, not a slower race
     w.update(race, dt, null); this.gate.update(wait > 0 ? -wait : race.t, race.order[0].s); if (wait > 0) this.fidget(race, wait);
-    if (this.mode === 'tv') this.tv(race, dt, wait); else this.split(race, dt, wait);
+    if (this.mode === 'split' && !this.dir.over) { const mine = this.riders.map(q => race.horses[q.index].done); if (mine.every(Boolean) && race.t > Math.max(...mine) + 2.5) this.dir.over = true; } // the riders have seen their finish: show the result to everybody
+    const view = this.mode === 'tv' || this.dir.over ? 'tv' : 'split'; if (this.root.dataset.mode !== view) this.root.dataset.mode = view;
+    if (view === 'tv') this.tv(race, dt, wait); else this.split(race, dt, wait);
     this.graphics(race, wait); this.info = { calls: r.info.render.calls, triangles: r.info.render.triangles, ratio: this.ratio };
   }
   fidget(race, wait) { race.horses.forEach((h, i) => { const b = this.world.horses[i].b, q = Math.sin(wait * 1.7 + i * 2.1); b.neck.rotation.x = 0.1 + 0.09 * q; b.head.rotation.x = 0.07 * Math.sin(wait * 2.3 + i); b.tail.rotation.z = 0.25 * Math.sin(wait * 2.9 + i * 1.3); }); }
@@ -84,16 +86,16 @@ export class BigScreen {
       this.$.secs.insertAdjacentHTML('beforeend', `<p><small>${k ? this.marks[k - 1] + ' m' : 'Start'} to ${this.marks[k]} m</small><b>${now.toFixed(2)}</b><i class="${d > 0 ? 'late' : 'early'}">${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}</i></p>`); }
   }
   graphics(race, wait) {
-    const G = this.$, c = this.c, L = race.order[0], left = Math.max(0, c.len - L.s), tv = this.mode === 'tv', set = this.boardAt ? 'result' : tv ? this.dir.shot === 'runin' && left < CLEAN ? '' : GRAPHICS[this.dir.shot] ?? '' : '', on = set.split(' ');
+    const G = this.$, c = this.c, L = race.order[0], left = Math.max(0, c.len - L.s), tv = this.root.dataset.mode === 'tv', set = this.boardAt ? 'result' : tv ? this.dir.shot === 'runin' && left < CLEAN ? '' : GRAPHICS[this.dir.shot] ?? '' : '', on = set.split(' ');
     this.time(race);
-    if (this.shown !== set + this.mode) { this.shown = set + this.mode; for (const k of ['title', 'tag', 'clock', 'secs', 'map', 'strip', 'board']) G[k].classList.toggle('on', on.includes(k === 'secs' ? 'clock' : k === 'board' ? 'result' : k)); G.tag.classList.toggle('on', on.includes('tag') || on.includes('clock')); }
+    if (this.shown !== set + tv) { this.shown = set + tv; for (const k of ['title', 'tag', 'clock', 'secs', 'map', 'strip', 'board']) G[k].classList.toggle('on', on.includes(k === 'secs' ? 'clock' : k === 'board' ? 'result' : k)); G.tag.classList.toggle('on', on.includes('tag') || on.includes('clock')); }
     const text = clock(race.t); if (this.text !== text) { this.text = text; G.clock.innerHTML = [...text].map(q => `<s class="${/\d/.test(q) ? '' : 'dot'}">${q}</s>`).join(''); }
     G.count.textContent = wait > 0 && wait <= 3 ? Math.ceil(wait) : wait <= 0 && race.t < 1.1 ? 'Off!' : '';
     // the order, or before the start the gates
     const started = wait <= 0 && race.t > 0.5, order = started ? race.order : race.horses; order.forEach((h, k) => { const e = this.tiles[h.i ?? race.horses.indexOf(h)], v = started ? Math.min(k, 4) : 4; e.style.transform = `translateX(${k * 100}%)`; if (e.dataset.k !== String(v)) e.dataset.k = v; });
     const to = Math.round(left / 10) * 10; this.out.textContent = to; this.speed.textContent = (L.v * 3.6).toFixed(1);
     const a = Math.min(this.pts.length - 1, Math.max(0, L.s / 10)), i = Math.floor(a), p = this.pts[i], q = this.pts[Math.min(i + 1, this.pts.length - 1)], x = p[0] + (q[0] - p[0]) * (a - i), y = p[1] + (q[1] - p[1]) * (a - i), svg = G.map.querySelector('svg'); svg.querySelector('.left').setAttribute('d', `M${x} ${y}` + this.pts.slice(i + 1).map(z => `L${z[0]} ${z[1]}`).join('')); svg.querySelector('.lead').setAttribute('cx', x); svg.querySelector('.lead').setAttribute('cy', y);
-    if (!tv) { G.bar.innerHTML = `<b>${text}</b><span>${to} m to go</span>`; this.riders.forEach((q, k) => { const h = race.horses[q.index], e = this.cells[k], rank = EN.ord(race.order.indexOf(h) + 1); if (e.rank.textContent !== rank) e.rank.textContent = rank; e.sta.style.width = 100 * h.stamina / h.max + '%'; e.hea.style.width = Math.max(0, h.heart) + '%'; e.e.classList.toggle('happy', !!h.happy && !h.done); }); }
+    if (!tv) { G.bar.innerHTML = `<b>${text}</b><span>${to} m to go</span>`; this.riders.forEach((q, k) => { const h = race.horses[q.index], e = this.cells[k], rank = started ? EN.ord(race.order.indexOf(h) + 1) : ''; if (e.rank.textContent !== rank) e.rank.textContent = rank; e.sta.style.width = 100 * h.stamina / h.max + '%'; e.hea.style.width = Math.max(0, h.heart) + '%'; e.e.classList.toggle('happy', !!h.happy && !h.done); }); }
     if (this.dir.pick(race, wait) === 'after') this.finish(race);
   }
   finish(race) { // the result, as the server sends it

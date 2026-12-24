@@ -12,6 +12,7 @@ export class Director {
   // Returns the name of the shot for this moment. wait: seconds until the off.
   pick(race, wait) {
     const c = this.c, L = race.order[0].s, left = c.len - L, t = race.t, now = this.shot, held = t - this.since, first = race.order[0].done, last = Math.max(...race.horses.map(h => h.done));
+    if (this.over) return 'after'; // set by the split screen, once every person is home
     if (wait > 5.6) return 'parade'; if (wait > 2.4) return 'stalls'; if (wait > 0 || t < 3.4) return 'off'; if (t < 7.5) return 'jump';
     if (first && (race.finished >= race.horses.length ? t > last + 1.4 : t > first + 13)) return 'after'; // every horse runs past the fixed camera first
     if (left < RUN_IN) return 'runin';
