@@ -32,7 +32,7 @@ For Claude Code on the owner's Windows laptop. It makes ten lines in three voice
    | 2 | building | Ann、Ben，準備好未？ |
    | 3 | shouting | 開閘喇！ |
    | 4 | building | 一出閘，Ann 快放，Ben 跟住上。 |
-   | 5 | calm | Ann 帶頭，Ben 第二，梅姨第三，跟住係電車伯、錦鯉船長、點心博士，包尾係老船錨。 |
+   | 5 | calm | Ann 帶頭，Ben 第二，梅姨第三，跟住係電車伯、錦鯉船長、點心博士，後面仲有老船錨。 |
    | 6 | calm | Ben 匿喺馬後面，慳緊力。 |
    | 7 | building | 轉入最後一個彎，馬群開始埋堆喇！ |
    | 8 | shouting | 入直路喇！Ann 帶頭，Ben 跟到實！ |
