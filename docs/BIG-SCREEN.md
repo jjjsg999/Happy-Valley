@@ -1,6 +1,6 @@
 # The big screen
 
-A computer, usually a laptop connected to a television, that only watches, so that people in the same room can follow the race. Phase 1 is described here. Phase 2 is spoken commentary: do not build it yet.
+A computer, usually a laptop connected to a television, that only watches, so that people in the same room can follow the race. Phase 1 is described here. Phase 2, spoken commentary, is at the end: agreed in outline, not to be built until the owner says so.
 
 ## How it joins
 - On a computer the front page has **Watch on this screen**. Phones are not offered it.
@@ -36,3 +36,11 @@ While a screen is on, the race's sound comes only from it: phones go quiet and h
 - After 30 minutes with nobody riding, the screen closes its line, because an open one uses up the free allowance. Any key opens it again.
 - `mock/bigscreen/` plays a race by itself, without a room, for looking at cameras.
 - Tests: `tests/unit/screen.test.mjs`, `tests/browser/screen.mjs`.
+
+## Phase 2: spoken commentary (agreed in outline on 24 December 2026, not built)
+1. **A good caller, with the browser's own voice.** It picks the story worth telling, speaks in short lines, speeds up near the line, does not repeat itself, and knows when to stay quiet. In a photo finish it does not give the winner away. Free, no sound files, and it can say any name. Best in Microsoft Edge, which has Cantonese voices.
+2. **Then acted clips**, made in advance in a calm, a building and a shouting version, which the same caller joins together. These are sound files, loaded only by the big screen.
+
+Keep what the caller decides to say apart from how it is spoken, so that the second step replaces only the voice. Keep the words of each language in a table of their own: Cantonese is written first and is not a translation of English. One language in a race, chosen on the computer.
+
+Still open: whether English is built at the same time as Cantonese; the service that makes the clips, and its key, which must never be in this repository; how clips say a name that a player has typed.

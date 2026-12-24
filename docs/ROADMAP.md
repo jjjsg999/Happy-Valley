@@ -26,8 +26,8 @@ Balance and difficulty stay as they are until people have played this version to
 | Step | What | Decided |
 |---|---|---|
 | 1 | Jockey or spectator | Everyone who opens the link chooses; riding is the default. A spectator picks a runner before each race and earns points for how it finishes. Four people in a room at most, for now; the big screen is not one of them. Keep it simple: this will not be used in a big way |
-| 2 | Jockey colours, and names kept apart | With your name you choose the colours and the pattern of your jacket, and wear them in every race. Every runner has a jockey and a horse, each with a name of its own, on phones and the big screen. Today the horse's name and the jacket both go with the gate number |
-| 3 | Spoken commentary on the big screen | Cantonese first. The kind of voice is still being discussed |
+| 2 | Jockey colours, and names kept apart | With your name you choose the colours and the pattern of your jacket, and wear them in every race. Every runner has a jockey and a horse, each with a name of its own, on phones and the big screen. **The player's name comes first and the horse's name is secondary**, so that screens stay easy to read; mock-ups are with the owner. Today the horse's name and the jacket both go with the gate number |
+| 3 | Spoken commentary on the big screen | Cantonese first. A good caller with the browser's own voice, then acted clips. Sound files are allowed for this alone. See the end of `docs/BIG-SCREEN.md` |
 | 4 | Jockey career | Saved on each phone: name, colours, trophy shelf, favourite kind of horse, career statistics, and a description of how the person rides. Design it in depth first |
 | 5 | Weather | **Do more research and design before building it.** The owner wants more realism and depth. The weather ideas under *Later* are a good start, not the finished design |
 

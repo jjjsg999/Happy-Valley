@@ -46,7 +46,7 @@ Adds to `docs/SPEC.md`. Where the two differ, this file wins. Everything not men
 ## 2. Feel
 **Heart you can see.** The Heart bar glows and beats while the horse is happy, more gently when it is nearly happy (`h.near`), and is still otherwise. At the sprint point a banner names the kick waiting: *Big Heart!* from 70, *Heart ready!* from 35, *Let's go!* below that. While Heart burns at Drive, streaks of speed, a wider view and a stronger gallop show it, in proportion to `h.kick`; they stop when it runs out.
 
-**Sound.** Made in code with Web Audio, with no sound files.
+**Sound.** Made in code with Web Audio, with no sound files. (Since 24 December 2026 the big screen's spoken commentary may use them: see `docs/BIG-SCREEN.md`.)
 - Hooves: your own horse in time with its legs (`h.ph`), the nearest three quieter and to their side.
 - Crowd: a murmur that swells over the last 400 m and roars at the finish. Starting gate: a bell and a clang at the off. Whip: a crack.
 - Starts after the first tap, as phones require. Stops when the page is hidden. A sound switch on the home screen and in the race is remembered on the phone.

@@ -9,6 +9,7 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 - **Every bend turns right**, as in Hong Kong. The rail is on the rider's right. The rules steer by distance from the rail: use `STEER` from `track.js`.
 - Races run in real time, always. The replay and the photo come afterwards, and the white line is only in the photo.
 - What the game says to a player tells them what to do next, never what they did wrong.
+- **Sound files are allowed for the big screen's spoken commentary only** (decided 24 December 2026; before that there were none). Only the big screen loads them, never a phone. Every file is made for this game: no broadcaster's or racing club's recordings, and no real person's voice without their consent. All other sounds stay made in code (`src/client/sound.js`).
 - The repository is public. No keys, tokens, personal names or private data in files or commits.
 - Free services only. **`main` is the live game:** Cloudflare publishes every push to it (`docs/DEPLOY.md`). Work on the branch `version-2` until everything passes.
 
