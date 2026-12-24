@@ -96,5 +96,18 @@ Standard written style, like the rest of the game. Add these to `docs/GLOSSARY.m
 | Caller: Cantonese / English / Off | 評述：粵語 / 英語 / 關 |
 | To hear the caller, open this page in Microsoft Edge. | 用 Microsoft Edge 開啟此頁，即可聽到評述。 |
 
+## 7. A photo more often (added 24 December 2026)
+A win by 0.10 s had no photo, and the owner asked for a more relaxed limit, but not in more than about 40% of races. Measured over 3,200 simulated races with 1 to 4 people:
+
+| Limit for the win | Races with a photo |
+|---|---|
+| 0.075 s (before) | 30% |
+| **0.12 s (chosen by the owner)** | **39%** (49% with four people) |
+| 0.15 s | 46% |
+| 0.3 s (first asked for) | 71% |
+
+- 1st place: 0.12 s, whoever is in it. 2nd or 3rd: a short head (0.014 s), and only when a person is involved. **One photo at most**, however many horses finish together, with all of them in it.
+- The first number of `CLOSE` in `src/shared/photo.js` is the one to change after more playtests (and the same line in `next/photo.js`). Margins up to 0.3 s have names, and the photo widens to keep both horses in it.
+
 ## Not in this version
 Acted voice clips and anything that needs a key, the jockey career, weather, cheering or chat for spectators, more than four people, and any change to difficulty. See `docs/ROADMAP.md`.

@@ -20,17 +20,18 @@ Passing automated checks. Not yet tried on a real phone.
 | Feel | Sounds with a switch, a clear message when a phone cannot show 3D |
 | Big screen | A computer joins a room only to watch, for a television in the living room: TV view or split screen (`docs/BIG-SCREEN.md`) |
 
-## Next build: version 3 (planned 24 December 2026, `docs/SPEC-3.md`)
-Balance and difficulty stay as they are until people have played this version together.
+## Done: version 3 (`docs/SPEC-3.md`)
+Passing automated checks. Not yet tried on real phones or a real television. Balance and difficulty were left as they were, until people have played this version together.
 
-| What | Decided |
+| Area | What |
 |---|---|
-| Names kept apart | Every runner has a jockey and a horse, each with a name of its own. The player's name comes first and the horse's name is secondary, so that screens stay easy to read. Mock-ups approved |
-| Jackets | You choose the colours and the pattern with your name, and wear them in every race. Two players may choose the same |
-| Ride or watch | Everyone who joins chooses; riding is the default. A spectator picks a runner before each race and earns its points. Four people in a room at most, for now; the big screen is not one of them. Kept simple: this will not be used in a big way |
-| Race caller on the big screen | Cantonese and English, with the browser's own voice. The judgement and the words are written and tested in `next/caller.js` and `next/calls.js` |
+| Names | Every runner has a jockey and a horse, each with a name of its own. The player's name comes first on every screen |
+| Jackets | Eight colours, a cap and pattern colour, six patterns, kept on the phone and worn in every race |
+| Ride or watch | A spectator picks a runner before each race, follows the running order on the phone and earns the runner's points |
+| Race caller | On the big screen, in Cantonese or English, with the browser's own voice (Microsoft Edge for Cantonese) |
+| Photo finish | For any win by 0.12 s or less, one photo at most |
 
-## After that, in this order
+## Next, in this order
 | Step | What | Decided |
 |---|---|---|
 | 1 | Acted voice clips for the caller | Made with an AI voice service, whose key must never be in this repository. The owner will be guided through the key when this starts. Open: how a clip says a name that a player typed |

@@ -38,7 +38,7 @@ While a screen is on, the race's sound comes only from it: phones go quiet and h
 - Tests: `tests/unit/screen.test.mjs`, `tests/browser/screen.mjs`.
 
 ## Phase 2: spoken commentary
-1. **A good caller, with the browser's own voice:** part of version 3, in both languages. See section 5 of `docs/SPEC-3.md`.
+1. **A good caller, with the browser's own voice:** built in version 3, in both languages. See section 5 of `docs/SPEC-3.md`. `src/shared/caller.js` decides what to say and when, `src/client/tv/calls.js` has the words, `voice.js` speaks them, and `commentator.js` keeps them in time with the pictures. **C** changes the caller: Cantonese, English, off.
 2. **Then acted clips**, made in advance in a calm, a building and a shouting version, which the same caller joins together. These are sound files, loaded only by the big screen. A later build: they need a voice service and its key, which must never be in this repository.
 
 Still open for the clips: how they say a name that a player has typed.

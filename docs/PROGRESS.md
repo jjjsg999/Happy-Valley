@@ -15,9 +15,34 @@
 | Polish after the first real-phone playtest | Done on branch `polish-1` | See below |
 | Big screen, phase 1 | Done on branch `big-screen` | `tests/unit/screen.test.mjs`, `tests/browser/screen.mjs`; every wide and close camera photographed all the way round the four courses |
 
-`npm run verify` runs the 15 checks listed in `docs/PLAN-2.md`, `tests/browser/smooth.mjs` and `tests/browser/screen.mjs`. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
+| T1 a jockey and a horse for every runner | Done | `acceptance/results.test.mjs`: 28 races and cups give the same results as the game that was live on 24 December 2026; `tests/unit/names.test.mjs` |
+| T2 jackets | Done | All six patterns looked at in 3D from behind, from the side, by day and at night; `tests/browser/names.mjs`; budget and smoothness checks |
+| T3 the new screens | Done | `node scripts/shots-names.mjs [en or zh] [long]` photographs them at four sizes, with the longest names; compared with `docs/reference/names-*.jpg` |
+| T4 ride or watch | Done | `tests/unit/names.test.mjs` (results are the same with and without spectators); `tests/browser/spectator.mjs` |
+| T5, T6 the race caller | Done | `acceptance/caller.test.mjs` on 384 races; `tests/browser/caller.mjs` with a stand-in voice |
+| A photo for any win by 0.12 s | Done, asked for on 24 December | `acceptance/rules2.test.mjs`, `tests/unit/photo.test.mjs`; section 7 of `docs/SPEC-3.md` |
+
+`npm run verify` runs 22 checks: the 15 listed in `docs/PLAN-2.md`, `smooth.mjs`, `screen.mjs`, and the five added in `docs/PLAN-3.md`. `npm run verify -- 20 21` runs only those. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
 Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
+
+## Version 3: not tested
+- **Nobody has heard the caller.** The tests replace the browser's voice with one that writes down each sentence and when it was said. Whether Microsoft Edge offers its Cantonese voices on the laptop that will be used, how they sound, how they say typed names, and how long they take to start can only be found out there.
+- No real phone, television or home network. Frame rate with the new jackets, and heat and battery on a spectator's phone.
+- Four people in one room of whom several watch: covered by unit tests, and by one spectator in the browser tests.
+
+## Version 3: choices made
+- The horses are a stable of twelve, four for each style, with two new names: Dragon Boat 龍舟 and Firecracker 炮仗.
+- Your own row in the waiting room leads to your jacket, and to *Ride or watch*. That keeps the buttons that matter in view.
+- *Join a race* and a shared link lead to the screen with your name and jacket. A reload during a race does not: it goes straight back in.
+- Typed Chinese names are shown in the device's own letters, because the display font has only the game's own words.
+- The list of runners shows cup points for people only: with a jockey and a horse on one line there was no room for the computer's runners. The standings show everybody's.
+- The result on the big screen shows the English name with the Chinese one under it.
+- The main red became `#c9342a`, as in the approved mock-ups.
+- The first sentence of a race may take three seconds to start instead of 1.5, because Edge may have to fetch the voice first.
+- If the replay starts before there was a moment to ask who won, the caller asks it over the start of the replay.
+- If the last rider leaves a cup, any spectators return to the waiting room.
+- A spectator may change the pick until the off.
 
 ## After the first real-phone playtest (one player, iPhone, sound off)
 - **The picture stopped for half a second to a second, twice, in the first race.** The big screen, the finish and the replay were drawn for the first time in mid-race, and the phone had to prepare about ten shaders at 400 m to go. Now everything is prepared behind the menu (`View.prepare`, `View.warm`). `tests/browser/smooth.mjs` fails if anything is prepared between the gates and the line.

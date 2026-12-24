@@ -2,7 +2,7 @@
 
 A horse racing game for 1 to 4 phones. Everyone opens the same link, picks a horse, and rides in one shared race of ten horses, each seen from right behind their own horse on their own phone.
 
-**Status:** version 2 is built and passes its automated checks: Happy Valley and Sha Tin, a cup of three or five, coaching and a photo finish. Not yet tried on real phones. English and Traditional Chinese. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
+**Status:** version 3 is built and passes its automated checks: your own jacket, riding or watching, a race caller in Cantonese and English on the big screen, Happy Valley and Sha Tin, a cup of three or five, coaching and a photo finish. Not yet tried on real phones. English and Traditional Chinese. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAYTEST.md](docs/PLAYTEST.md).
 
 ## Run it
 
@@ -18,6 +18,7 @@ npm run verify   # every check; needs Chromium for Playwright
 | [docs/PLAN.md](docs/PLAN.md) | Milestones and what must be proven |
 | [docs/GOAL.md](docs/GOAL.md) | The prompt that built version 1 |
 | [docs/SPEC-2.md](docs/SPEC-2.md), [docs/PLAN-2.md](docs/PLAN-2.md) | Version 2: Hong Kong's courses, the cup, coaching and the photo finish |
+| [docs/SPEC-3.md](docs/SPEC-3.md), [docs/PLAN-3.md](docs/PLAN-3.md) | Version 3: names, jackets, spectators and the race caller |
 | [docs/BIG-SCREEN.md](docs/BIG-SCREEN.md) | A computer that only watches, for a television in the same room |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What is done, next and later |
 | [docs/GOAL-2.md](docs/GOAL-2.md) | The prompt that builds version 2 |

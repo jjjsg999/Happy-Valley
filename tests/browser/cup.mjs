@@ -34,7 +34,7 @@ try {
     if (race === 1) { await shot(a, 'cup-pick'); await shot(dee, 'cup-pick-landscape'); }
     await pick(dee, chosen[3]);
     await Promise.all(all.map(p => onScreen(p, 'countdown'))); if (!race) await shot(a, 'cup-reveal');
-    assert.equal(await a.locator('#entries li .pts').count(), 10, 'each rider’s points on the entry list');
+    assert.deepEqual(await a.locator('#entries li.rider .pts').count(), 4, 'each person’s points on the entry list'); // the computer's runners have one short line, as in the approved mock-up
     const shown = await state(a); all.forEach((p, i) => ran[i].push(chosen[i]));
     for (const [i, n] of names.entries()) assert.equal(shown.roster.find(q => q.human && q.name === n).style, chosen[i], `${n} rides what they picked`);
     await Promise.all(all.map(p => onScreen(p, 'race', 40000))); await Promise.all(all.map((p, i) => drive(p, [2, 3, 2, 1][i])));

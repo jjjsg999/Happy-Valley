@@ -1,11 +1,11 @@
 # Happy Valley: working notes
 
-A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their own phone. Version 2 and the big screen are live (`docs/SPEC.md`, `docs/SPEC-2.md`, `docs/BIG-SCREEN.md`). **Version 3 is next:** read `docs/SPEC-3.md` for what to build and `docs/PLAN-3.md` for the order and the proof required. `docs/ROADMAP.md` lists what waits: do not build it.
+A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their own phone. Version 3 is built (`docs/SPEC.md`, `docs/SPEC-2.md`, `docs/BIG-SCREEN.md`, `docs/SPEC-3.md`; what was proven is in `docs/PLAN-3.md` and `docs/PROGRESS.md`). `docs/ROADMAP.md` lists what waits: do not build it.
 
 ## Fixed
 - `prototype/`, `next/` and `acceptance/` are frozen. Never edit them. `sha256sum -c acceptance/checksums.txt` must stay OK.
 - Version 1's race rules are `prototype/race.js`, proven by `acceptance/rules.test.mjs`. Version 2 replaces them with the tuned rules in `next/`, proven by `acceptance/rules2.test.mjs`. Copy them into `src/shared/`; do not change their numbers or behaviour.
-- Version 3 adds two frozen things: the race caller's judgement (`next/caller.js`, proven by `acceptance/caller.test.mjs`), and race results recorded from the live game (`acceptance/results.test.mjs`), which names, jackets and spectators must not change.
+- Version 3 adds two frozen things: the race caller's judgement and words (`next/caller.js`, `next/calls.js`; `src/shared/caller.js` and `src/client/tv/calls.js` are exact copies, proven by `acceptance/caller.test.mjs`), and race results recorded from the live game (`acceptance/results.test.mjs`), which names, jackets and spectators must not change.
 - **The player's name comes first, the horse's name second**, on every screen and in the caller's words.
 - The Arcade look is the only look.
 - **Every bend turns right**, as in Hong Kong. The rail is on the rider's right. The rules steer by distance from the rail: use `STEER` from `track.js`.
@@ -13,7 +13,7 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 - What the game says to a player tells them what to do next, never what they did wrong.
 - **Sound files are allowed for the big screen's spoken commentary only** (decided 24 December 2026; before that there were none). Only the big screen loads them, never a phone. Every file is made for this game: no broadcaster's or racing club's recordings, and no real person's voice without their consent. All other sounds stay made in code (`src/client/sound.js`).
 - The repository is public. No keys, tokens, personal names or private data in files or commits.
-- Free services only. **`main` is the live game:** Cloudflare publishes every push to it (`docs/DEPLOY.md`). Work on the branch `version-3` until everything passes. Never change or delete the backups `backup-2026-12-24` and `version-1`.
+- Free services only. **`main` is the live game:** Cloudflare publishes every push to it (`docs/DEPLOY.md`). Work on a branch until everything passes. Never change or delete the backups `backup-2026-12-24` and `version-1`.
 
 ## Shape of the code
 - `src/shared/`: rules, room and prediction. Plain JavaScript with no browser, Three.js or Cloudflare code, so Node can test it.
@@ -39,4 +39,8 @@ A phone web game. 1 to 4 people ride in one shared ten-horse race, each on their
 - A test that finds a server already running reuses it. Stop your own `wrangler dev` before running the browser or network tests.
 - Never draw anything for the first time in mid-race: on a phone that stops the picture for up to a second. Add it to `View.warm`, and do not switch shadows or lights on or off during a race, because that remakes every shader.
 - Buildings are blocks in one mesh with windows drawn by a shader (`surround.js`). Add to it rather than adding meshes: each mesh costs a draw call in the race and another on the big screen.
+- Anything new that is drawn at random in the room (horses, jockeys) uses `looks`, never `rnd`: one more number from `rnd` changes every race after it.
+- Jackets are painted by the shader in `horseMaterial` (`scene.js`), so a new pattern costs no mesh and no draw call. Every horse must use that one material, or a second program is prepared in mid-race.
+- Our Chinese display font has only the game's own words. A name typed by a player goes in the device's own letters (class `han`).
+- On the big screen a browser's voice may never start, never finish or arrive late. Ask `Voice.busy`, never the browser.
 - Do not run the horses' AI on phones. Phones replay the rules with each rival's last known steering and effort.

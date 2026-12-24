@@ -140,7 +140,7 @@ function received(m) {
   if (m.k === 'full') return home(T.full);
   if (m.k === 'none') return home(T.noRace);
   if (m.k === 'taken') { net.close(); return enter(makeCode(), { create: true }); }
-  if (m.k === 'old') { if (!stored(sessionStorage, 'hv-reloaded')) { store(sessionStorage, 'hv-reloaded', '1'); store(sessionStorage, 'hv-in', net?.code || ''); return location.reload(); } return home(T.reload); }
+  if (m.k === 'old') { if (!stored(sessionStorage, 'hv-reloaded')) { store(sessionStorage, 'hv-reloaded', '1'); store(sessionStorage, 'hv-in', net?.code || ''); net?.close(); return location.reload(); } return home(T.reload); }
   if (m.k === 'lobby') return lobbyNews(m);
   if (m.k === 'start') { opened = true; cup = null; const at_ = now(); session = solo() ? new Alone(m, net.room.race, at_) : m.fan ? new Watched(m, at_) : new Shared(m, net.rtt, at_); session.cup = m.cup; session.final = m.final; if (m.fan) return beginWatching(m); net.pace(500); return beginRace(m); }
   if (m.k === 'wait') { if (session) session.goAt = now() + m.wait / (session.speed || 1); return; }
@@ -341,7 +341,7 @@ function beginRace(m) {
 // How many good races this phone has had with a style: the coach says less once the lesson is learnt.
 const goodRuns = style => +stored(localStorage, `hv-good-${style}`) || 0;
 function entryList() {
-  return h('ol', { className: 'list', id: 'entries' }, ...session.roster.map((e, i) => runnerRow(e, { num: i + 1, mine: i === session.index, tails: [T.styles[e.style][0]] })));
+  return h('ol', { className: 'list', id: 'entries' }, ...session.roster.map((e, i) => runnerRow(e, { num: i + 1, mine: i === session.index, tails: [T.styles[e.style][0], e.human && session.cup && h('span', { className: 'tail pts', textContent: T.points(session.cup.points[e.id]) })] })));
 }
 function banner(text, secondsUp = 1.6, sub = '') { $('banner').replaceChildren(text, ...(sub ? [h('small', { textContent: sub })] : [])); $('banner').style.opacity = 1; run.banner = secondsUp; }
 // The horse's speech bubble: the coach's line, or else one of the five things a horse says. Empty means no bubble.
