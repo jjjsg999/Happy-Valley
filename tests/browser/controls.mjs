@@ -43,7 +43,7 @@ async function ride(b, tag, width, height) {
   }
   await until(p, s => s.me.s > 700, 'the sprint', 120000);
   const d = { ...await centre('#eff span', 0), id: 3 }; await touch('touchStart', d); await touch('touchEnd');
-  await tap('#wh'); await until(p, s => s.me.whips === 2, 'the whip'); assert.match(await p.locator('#wh small').textContent(), /2 left/);
+  await tap('#wh'); await until(p, s => s.me.whips === 2, 'the whip'); await p.locator('#wh small', { hasText: '2 left' }).waitFor({ timeout: 10000 }); // the label follows with the next picture, which is slow here
   const end = await onScreen(p, 'result', 150000);
   assert.equal(end.result.length, 10); assert.ok(end.me.done > 0); console.log(`  ${tag} ${width}x${height}: finished in ${end.me.done.toFixed(2)} s; steer+effort together, whip, result shown`);
   assert.equal(await p.evaluate(() => [scrollX, scrollY, visualViewport.scale].join()), '0,0,1', 'no scroll or zoom');

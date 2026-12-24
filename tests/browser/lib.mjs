@@ -45,6 +45,11 @@ export const until = async (p, fn, what, timeout = 30000) => {
   assert.fail(`${p.label}: timed out waiting for ${what}; last state ${JSON.stringify(s)}`);
 };
 export const onScreen = (p, name, timeout) => until(p, s => s.screen === name, `the ${name} screen`, timeout);
+// What a phone's list of runners shows, read in the same moment as the list is up: it is there for only four seconds, and a slow machine may bring the other phones to it later.
+export const entries = async p => (await p.waitForFunction(() => {
+  const all = q => [...document.querySelectorAll(q)]; if (document.body.dataset.screen !== 'countdown' || !all('#entries li').length) return null;
+  return { rows: all('#entries li').length, people: all('#entries li.rider').length, points: all('#entries li.rider .pts').length, mode: document.querySelector('#modeline').textContent, job: all('#job').length };
+}, null, { timeout: 30000, polling: 50 })).jsonValue();
 export const shot = (p, name) => p.screenshot({ path: `test-results/shots/${name}.png`, timeout: 60000 });
 
 export async function createRace(p, name) { await p.fill('#name', name); await p.click('#create'); const s = await onScreen(p, 'lobby'); return s.code; }

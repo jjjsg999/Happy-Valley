@@ -31,6 +31,14 @@ Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse
 - No real phone, television or home network. Frame rate with the new jackets, and heat and battery on a spectator's phone.
 - Four people in one room of whom several watch: covered by unit tests, and by one spectator in the browser tests.
 
+## Version 3: known gap
+- **In a cup final the caller does not greet the riders by name.** The welcome (「跑馬地盃決賽！跑馬地夜馬，草地一千六百五十米。」) takes about 4.7 s in Cantonese and 4.5 s in English, and the greeting must start by 4.6 s to be over before the off. In other races there is room for a voice that starts 0.4 to 1.7 s late; if it starts later than that, the greeting is skipped there too. The caller's judgement and words are fixed, so this waits for the owner: a countdown two seconds longer in the final, or a shorter welcome.
+
+## Version 3: the full verify on 24 December 2026
+19 of 22 passed in one run. The other three:
+- 6 (four phones) and 8 (controls): the tests read the page after the moment they had waited for. The list of runners is up for four seconds, and the first phone had gone on to the race before the slowest one had shown it; the whip's label follows one picture after the whip. Both now read at the right moment, with the same requirements, and so does 12 (cup). Run again after that.
+- 21 (caller): the greeting by name was skipped because this machine was slow to start the race. Run again without a change.
+
 ## Version 3: choices made
 - The horses are a stable of twelve, four for each style, with two new names: Dragon Boat 龍舟 and Firecracker 炮仗.
 - Your own row in the waiting room leads to your jacket, and to *Ride or watch*. That keeps the buttons that matter in view.

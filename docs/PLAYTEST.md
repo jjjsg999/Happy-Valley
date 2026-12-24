@@ -58,6 +58,7 @@ Untried on any real phone or television. The caller's voice has never been heard
 
 - [ ] **The voice:** open the big screen in Microsoft Edge on the laptop. Does the Cantonese sound natural? Is it fast and loud enough at the finish, and is the crowd low enough under it?
 - [ ] **Names:** does it say your names well, both Chinese and English ones?
+- [ ] **Greeting:** before each race it should ask 「Ann、Ben，準備好未？」. If it often does not, the voice starts too late on that laptop. In a cup final it never does (see `docs/PROGRESS.md`).
 - [ ] **In time:** does it name the right horse at the right moment, or does it lag behind the picture?
 - [ ] **After ten races:** still a pleasure, or too much? Does it repeat itself?
 - [ ] **English**, with the C key.
