@@ -1,7 +1,7 @@
 // What only the big screen shows around the race: the starting gate with its people, and the ambulance and van that follow the field on the inside road.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rail, at } from '../scene.js';
+import { rail, at, ground } from '../scene.js';
 const PITCH = 1.35, FIRST = 1.2, N = 10, GREEN = '#1c5c43', WHITE = '#f1f3f2', CREAM = '#efe6cf'; // PITCH and FIRST: where the rules line the horses up, in metres from the rail
 
 // Coloured blocks and rounded shapes, all in one mesh.
@@ -38,12 +38,14 @@ export class Gate {
     for (const [x, ry] of [[x0 - 0.7, -Math.PI / 2], [x1 + 0.7, Math.PI / 2]]) { const s = plate((q, W, H) => { q.fillStyle = '#1d3fa5'; q.fillRect(0, 0, W, H); q.strokeStyle = '#ffffff'; q.lineWidth = 8; q.strokeRect(8, 8, W - 16, H - 16); q.fillStyle = '#ffd84a'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '400 78px "Titan One", sans-serif'; q.fillText(words[0], W / 2, 66); q.font = '700 64px "Happy Valley TC", "PingFang TC", "Noto Sans TC", sans-serif'; q.fillText(words[1], W / 2, 142); }, 3.1, 0.64, 960, 198, glow); s.position.set(x, 3.18, -0.1); s.rotation.y = ry; G.add(s); }
     world.scene.add(G);
     // the ambulance and a van, on the road inside the track
-    const V = new Kit(), car = (z, amb) => { V.box(2.05, 1.75, 3.7, '#f7f8f8', 0, 1.65, z - 0.75).box(2.0, 1.05, 1.5, '#f7f8f8', 0, 1.05, z + 1.75).box(1.9, 0.72, 0.9, '#1b2430', 0, 1.85, z + 1.42, -0.42).box(1.7, 0.4, 0.06, '#1b2430', 0, 0.85, z + 2.52).box(2.07, 0.2, 5.0, '#3a4048', 0, 0.5, z); for (const x of [-0.75, 0.75]) V.box(0.36, 0.2, 0.06, '#fff6cf', x, 1.12, z + 2.52); for (const x of [-0.95, 0.95]) V.wheel(x, 0.36, z - 1.5, 0.36, 0.26).wheel(x, 0.36, z + 1.55, 0.36, 0.26);
-      if (amb) { for (let i = 0; i < 9; i++) for (const y of [0, 1]) for (const x of [-1.035, 1.035]) V.box(0.03, 0.26, 0.4, (i + y) % 2 ? '#d9f03a' : '#1f8a4c', x, 1.12 + y * 0.26, z - 2.4 + i * 0.4); V.box(1.9, 0.26, 0.05, '#d9f03a', 0, 1.36, z + 2.53).box(1.5, 0.2, 0.4, '#2f6fe8', 0, 2.62, z + 0.5); } else for (const x of [-1.035, 1.035]) V.box(0.03, 0.6, 2.6, '#1b2430', x, 2.0, z - 0.9); };
-    car(0, true); car(-9, false); this.cars = new THREE.Mesh(V.geometry(), paint()); this.cars.castShadow = true; world.scene.add(this.cars); this.road = world.course.place === 'valley' ? -12.4 : -20;
+    this.cars = [true, false].map(amb => { const V = new Kit(), z = 0; V.box(2.05, 1.75, 3.7, '#f7f8f8', 0, 1.65, z - 0.75).box(2.0, 1.05, 1.5, '#f7f8f8', 0, 1.05, z + 1.75).box(1.9, 0.72, 0.9, '#1b2430', 0, 1.85, z + 1.42, -0.42).box(1.7, 0.4, 0.06, '#1b2430', 0, 0.85, z + 2.52).box(2.07, 0.2, 5.0, '#3a4048', 0, 0.5, z); for (const x of [-0.75, 0.75]) V.box(0.36, 0.2, 0.06, '#fff6cf', x, 1.12, z + 2.52); for (const x of [-0.95, 0.95]) V.wheel(x, 0.36, z - 1.5, 0.36, 0.26).wheel(x, 0.36, z + 1.55, 0.36, 0.26);
+      if (amb) { for (let i = 0; i < 9; i++) for (const y of [0, 1]) for (const x of [-1.035, 1.035]) V.box(0.03, 0.26, 0.4, (i + y) % 2 ? '#d9f03a' : '#1f8a4c', x, 1.12 + y * 0.26, z - 2.4 + i * 0.4); V.box(1.9, 0.26, 0.05, '#d9f03a', 0, 1.36, z + 2.53).box(1.5, 0.2, 0.4, '#2f6fe8', 0, 2.62, z + 0.5); } else for (const x of [-1.035, 1.035]) V.box(0.03, 0.6, 2.6, '#1b2430', x, 2.0, z - 0.9);
+      const m = new THREE.Mesh(V.geometry(), paint()); m.rotation.order = 'YXZ'; m.castShadow = true; world.scene.add(m); return m; }); this.road = world.course.place === 'valley' ? -12.4 : -20;
   }
   open(k) { const o = new THREE.Object3D(), x0 = FIRST - PITCH / 2; for (let i = 0; i < N; i++) for (const s of [0, 1]) { o.position.set(x0 + i * PITCH + (s ? PITCH - 0.08 : 0.08), 1.08, 1.7); o.rotation.set(0, s ? Math.PI + k * 1.75 : -k * 1.75, 0); o.updateMatrix(); this.doors.setMatrixAt(i * 2 + s, o.matrix); } this.doors.instanceMatrix.needsUpdate = true; }
   update(t, lead = 0) { // t: seconds since the off, below 0 before it. The course may come past the gate again, so it is towed away
-    this.root.visible = t < 14; this.open(Math.max(0, Math.min(1, t / 0.28))); this.at = Math.max(-26, lead - 26 - 14 * Math.exp(-Math.max(0, t) / 9)); this.cars.position.copy(at(this.at, this.road)); this.cars.rotation.y = rail(this.at).a; this.cars.visible = t > 1;
+    this.root.visible = t < 14; this.open(Math.max(0, Math.min(1, t / 0.28))); this.at = Math.max(-26, lead - 26 - 14 * Math.exp(-Math.max(0, t) / 9)); this.cars.forEach((m, i) => { m.visible = t > 1; this.stand(m, this.at - 9 * i); });
   }
+  // Each stands on its own wheels: the front and the back axle rest on the ground where they are, so it climbs, dips and turns with the road.
+  stand(m, s) { const [f, b] = [1.55, -1.5].map(z => { const p = at(s + z, this.road); p.y = ground(s + z, this.road); return p; }), d = f.clone().sub(b); m.rotation.set(-Math.atan2(d.y, Math.hypot(d.x, d.z)), Math.atan2(d.x, d.z), 0); m.position.copy(b).addScaledVector(d, 1.5 / 3.05); }
 }
