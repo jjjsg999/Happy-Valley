@@ -15,8 +15,8 @@ export const CALLS = {
   zh: {
     welcome: [d => `${d.final ? '跑馬地盃決賽！' : d.of > 1 ? `第${zh(d.no)}場，` : ''}${d.place === 'valley' ? '跑馬地' : '沙田'}${d.night ? '夜馬' : '日馬'}，草地${metres(d.len)}${d.straight ? '直路' : ''}。`],
     people: [d => `${d.names.join('、')}，準備好未？`],
-    off: [() => '開閘！'],
-    early: [d => `${d.a} 快放，${d.b} 跟住上。`, d => `${d.a} 出閘最快，${d.b} 跟實。`],
+    off: [() => '開閘！', () => '開閘喇！'],
+    early: [d => `一出閘，${d.a} 快放，${d.b} 跟住上。`, d => `${d.a} 出閘最快，${d.b} 跟實。`, d => `一出閘，${d.a} 即刻搶放，${d.b} 跟住。`],
     takes: [d => `${d.a} 過咗頭，而家佢帶住跑。`, d => `轉咗 ${d.a} 帶頭。`, d => `又有變化，${d.a} 走上前。`],
     clear: [d => `${d.a} 一馬當先，拋離${lengths(d.n)}。`, d => `${d.a} 放到好前，有${lengths(d.n)}咁多。`],
     order: [d => `${d.a} 帶頭，${d.b} 第二，${d.c} 第三。`, d => `前面係 ${d.a}，跟住係 ${d.b}，再嚟就係 ${d.c}。`],
@@ -52,7 +52,7 @@ export const CALLS = {
     welcome: [d => `${d.final ? 'The cup final! ' : d.of > 1 ? `Race ${NUM[d.no]}. ` : ''}${d.night ? 'Night racing' : 'Racing'} at ${d.place === 'valley' ? 'Happy Valley' : 'Sha Tin'}, ${EN_LEN[d.len]} metres${d.straight ? ', straight' : ''}.`],
     people: [d => `${listed(d.names)}, ready to go.`],
     off: [() => "And they're off!"],
-    early: [d => `${d.a} shows early speed, ${d.b} goes with it.`, d => `${d.a} jumps best, ${d.b} close up.`],
+    early: [d => `Out of the gates, ${d.a} shows early speed, ${d.b} goes too.`, d => `${d.a} jumps best, ${d.b} close up.`, d => `Straight from the gates, ${d.a} goes forward, then ${d.b}.`],
     takes: [d => `${d.a} goes on and takes the lead.`, d => `A new leader, and it's ${d.a}.`, d => `They swap again, ${d.a} in front.`],
     clear: [d => `${d.a} has skipped ${long(d.n)} clear.`, d => `${d.a} leads by ${long(d.n)}.`],
     order: [d => `${d.a} leads from ${d.b}, then ${d.c}.`, d => `${d.a} in front, ${d.b} second, ${d.c} third.`],
@@ -86,14 +86,14 @@ export const CALLS = {
   },
 };
 export const KEYS = Object.keys(CALLS.zh);
-// Turns calls into sentences, taking the versions in turn. names: how each jockey is called aloud, and horses, both in gate order; race as above.
+// Turns calls into sentences, taking the versions in turn. turn: how many races were called before this one, so that lines heard once in a race also vary. names: how each jockey is called aloud, and horses, both in gate order; race as above.
 export class Speaker {
-  constructor(language, { names, horses, race }) { Object.assign(this, { language, names, horses, race, used: {}, heard: [] }); }
+  constructor(language, { names, horses, race, turn = 0 }) { Object.assign(this, { language, names, horses, race, turn, used: {}, heard: [] }); }
   say(call) {
     const said = call.names ?? call.who.map(i => this.names[i]), [a, b, c] = said, list = CALLS[this.language][call.key];
     const words = { ...this.race, a, b, c, names: said, horse: this.horses[call.who[0]], n: call.n, m: call.m, margin: call.margin, time: call.time }; let text;
     for (let tries = 0; tries < list.length; tries++) { // the next version, unless it was heard a moment ago
-      const k = this.used[call.key] = (this.used[call.key] ?? -1) + 1; text = list[k % list.length](words);
+      const k = this.used[call.key] = (this.used[call.key] ?? this.turn - 1) + 1; text = list[k % list.length](words);
       if (this.language === 'zh') text = text.replace(/([\u4e00-\u9fff，。！？、]) (?=[\u4e00-\u9fff])/g, '$1').replace(/([，。！？、]) /g, '$1'); // spaces only beside names in Latin letters
       if (!this.heard.includes(text)) break;
     }

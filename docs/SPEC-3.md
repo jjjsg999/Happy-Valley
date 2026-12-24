@@ -60,7 +60,7 @@ A voice that calls the race as Hong Kong broadcasts do: it picks the story, spea
 
 **The judgement is already written and tested: `next/caller.js`. The words are in `next/calls.js`.** Copy them to `src/shared/caller.js` and `src/client/tv/calls.js`. `node next/call-race.mjs zh valley1200 44` prints a whole race. Do not change the judgement. `acceptance/caller.test.mjs` proves it on 384 races.
 
-- **The words are the owner's.** Cantonese is spoken Cantonese, on purpose, and English is written separately: neither translates the other. These lines are spoken, never shown, so they stay out of `text.js`, the glossary and the display font. Do not reword them.
+- **The words are the owner's.** Cantonese is spoken Cantonese, on purpose, and English is written separately: neither translates the other. These lines are spoken, never shown, so they stay out of `text.js`, the glossary and the display font. The owner has approved them (24 December 2026): do not reword them. Give each race's speaker the number of races called before it (`turn`), so that lines heard once in a race vary from race to race.
 - It calls **jockeys** by name: "Ben", "電車伯". The horse's name is said once, for the winner. In a name that a player typed, leave out emoji and symbols for speech; if nothing is left, say the gate number (`三號` / `number three`).
 - One language in a race. The **C** key and a button change it: Cantonese, English, off. Cantonese at first; remembered on that computer; a change counts from the next race, and *off* at once.
 

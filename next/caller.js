@@ -6,7 +6,7 @@ import { gradeAt } from './race.js';
 
 export const LENGTH = 2.4;                                    // metres in one horse's length
 const QUIET = [0, 1.7, 0.9, 0.25];                            // seconds of silence between two calls: calm, building, shouting
-const AGAIN = { order: 15, clear: 13, sits: 11, cover: 14, rail: 16, wide: 14, back: 14, takes: 5, moves: 8, charge: 5, whip: 99, duel: 4.5, pass: 2, holds: 5, field: 25, other: 9 }; // seconds before the same kind of call comes back
+const AGAIN = { order: 15, clear: 21, sits: 11, cover: 14, rail: 16, wide: 14, back: 14, takes: 5, moves: 8, charge: 5, whip: 99, duel: 4.5, pass: 2, holds: 5, field: 25, other: 9 }; // seconds before the same kind of call comes back
 const NOSE = 1.6;                                             // metres: a finish closer than this might need a photo
 
 export class Caller {
@@ -48,7 +48,7 @@ export class Caller {
       if (this.bend && L.s >= this.bend.from && L.s < this.bend.from + 60 && !this.did('bend')) return { key: 'bend', who: [L.i], n: (L.s - O[5].s) / LENGTH, level: 2 };
       const g = gradeAt(c, L.s); if (g < 0 && !this.did('dip')) return { key: 'dip', level: 1 }; if (g > 0 && !this.did('rise')) return { key: 'rise', level: 1 };
       if (t > 8 && !this.did('early')) { this.once.add('early'); lead(); } // the screen came in late, or was hidden: go on from here
-      if (t > 3.6 && !this.did('early')) return { then: lead, key: 'early', who: [L.i, O[1].i], level: 1 };
+      if (t > 2.4 && !this.did('early')) return { then: lead, key: 'early', who: [L.i, O[1].i], level: 1 };
       if (left <= half && left > half - 40 && !this.did('half')) return { key: 'half', m: half, who: [L.i], level: 1 };
       return null;
     }
