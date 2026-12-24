@@ -20,16 +20,22 @@ Passing automated checks. Not yet tried on a real phone.
 | Feel | Sounds with a switch, a clear message when a phone cannot show 3D |
 | Big screen | A computer joins a room only to watch, for a television in the living room: TV view or split screen (`docs/BIG-SCREEN.md`) |
 
-## Next, in this order (agreed 24 December 2026)
+## Next build: version 3 (planned 24 December 2026, `docs/SPEC-3.md`)
 Balance and difficulty stay as they are until people have played this version together.
 
+| What | Decided |
+|---|---|
+| Names kept apart | Every runner has a jockey and a horse, each with a name of its own. The player's name comes first and the horse's name is secondary, so that screens stay easy to read. Mock-ups approved |
+| Jackets | You choose the colours and the pattern with your name, and wear them in every race. Two players may choose the same |
+| Ride or watch | Everyone who joins chooses; riding is the default. A spectator picks a runner before each race and earns its points. Four people in a room at most, for now; the big screen is not one of them. Kept simple: this will not be used in a big way |
+| Race caller on the big screen | Cantonese and English, with the browser's own voice. The judgement and the words are written and tested in `next/caller.js` and `next/calls.js` |
+
+## After that, in this order
 | Step | What | Decided |
 |---|---|---|
-| 1 | Jockey or spectator | Everyone who opens the link chooses; riding is the default. A spectator picks a runner before each race and earns points for how it finishes. Four people in a room at most, for now; the big screen is not one of them. Keep it simple: this will not be used in a big way |
-| 2 | Jockey colours, and names kept apart | With your name you choose the colours and the pattern of your jacket, and wear them in every race. Every runner has a jockey and a horse, each with a name of its own, on phones and the big screen. **The player's name comes first and the horse's name is secondary**, so that screens stay easy to read; mock-ups are with the owner. Today the horse's name and the jacket both go with the gate number |
-| 3 | Spoken commentary on the big screen | Cantonese first. A good caller with the browser's own voice, then acted clips. Sound files are allowed for this alone. See the end of `docs/BIG-SCREEN.md` |
-| 4 | Jockey career | Saved on each phone: name, colours, trophy shelf, favourite kind of horse, career statistics, and a description of how the person rides. Design it in depth first |
-| 5 | Weather | **Do more research and design before building it.** The owner wants more realism and depth. The weather ideas under *Later* are a good start, not the finished design |
+| 1 | Acted voice clips for the caller | Made with an AI voice service, whose key must never be in this repository. The owner will be guided through the key when this starts. Open: how a clip says a name that a player typed |
+| 2 | Jockey career | Saved on each phone: name, colours, trophy shelf, favourite kind of horse, career statistics, and a description of how the person rides. Design it in depth first |
+| 3 | Weather | **Do more research and design before building it.** The owner wants more realism and depth. The weather ideas under *Later* are a good start, not the finished design |
 
 ## Later: interesting, kept out to keep the design simple
 | Idea | Notes |
