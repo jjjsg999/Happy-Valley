@@ -1,31 +1,13 @@
-// Dresses the plain horse mesh once, at load: a bridle, reins and breastplate fitted to the horse's own shape, and clean stripes across the silks.
+// Dresses the plain horse mesh once, at load: a bridle, reins and breastplate fitted to the horse's own shape. (The jacket's pattern is painted by the shader in scene.js.)
 // Works on plain arrays, and everything stays part of the one skinned mesh, so it costs no extra draw calls.
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// m: { pos, nor, bi, bw, reg, idx } and names: { BONES, REGIONS }. Returns the same with `band` (which stripe a silk vertex is in) and one more region, `tack`.
+// m: { pos, nor, bi, bw, reg, idx } and names: { BONES, REGIONS }. Returns the same with one more region, `tack`.
 export function dress(m, { BONES, REGIONS }) {
-  const R = n => REGIONS.indexOf(n), B = n => BONES.indexOf(n), coat = R('coat'), silk = R('silk'), TACK = REGIONS.length;
-  const pos = Array.from(m.pos), nor = Array.from(m.nor), bi = Array.from(m.bi), bw = Array.from(m.bw), reg = Array.from(m.reg), idx = [], band = new Array(m.reg.length).fill(0);
-  const add = (p, n, b, w, r, k = 0) => { pos.push(...p); nor.push(...n); bi.push(...b); bw.push(...w); reg.push(r); band.push(k); return reg.length - 1; };
+  const R = n => REGIONS.indexOf(n), B = n => BONES.indexOf(n), coat = R('coat'), arms = B('jArms'), TACK = REGIONS.length;
+  const pos = Array.from(m.pos), nor = Array.from(m.nor), bi = Array.from(m.bi), bw = Array.from(m.bw), reg = Array.from(m.reg), idx = Array.from(m.idx);
+  const add = (p, n, b, w, r) => { pos.push(...p); nor.push(...n); bi.push(...b); bw.push(...w); reg.push(r); return reg.length - 1; };
   const P = i => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], N = i => [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]];
-
-  // ---- stripes: cut every silk triangle where one stripe ends and the next begins, so that the edges are straight ----
-  const arms = B('jArms'), along = i => { const [, y, z] = P(i); return bi[i * 4] === arms ? 8 + (0.62 * (z - 0.06) - 0.78 * (y - 2.0)) / 0.125 : (0.95 * (z + 0.49) + 0.31 * (y - 1.72)) / 0.135; }; // stripes across the back, and down the sleeves
-  const made = new Map(), vertex = (a, b, t, k) => { // the point t of the way from a to b, once for each stripe
-    if (t <= 1e-6) b = a; if (t >= 1 - 1e-6) a = b; if (a > b) [a, b, t] = [b, a, 1 - t]; const key = `${a},${b},${a === b ? 0 : t.toFixed(4)},${k}`; if (made.has(key)) return made.get(key);
-    const pa = P(a), pb = P(b), na = N(a), nb = N(b), q = t < 0.5 ? a : b, v = add(pa.map((x, i) => lerp(x, pb[i], t)), na.map((x, i) => lerp(x, nb[i], t)), bi.slice(q * 4, q * 4 + 4), bw.slice(q * 4, q * 4 + 4), silk, k); made.set(key, v); return v; };
-  for (let f = 0; f < m.idx.length; f += 3) {
-    const t = [m.idx[f], m.idx[f + 1], m.idx[f + 2]]; if (reg[t[0]] !== silk) { idx.push(...t); continue; }
-    const s = t.map(along), lo = Math.floor(Math.min(...s) + 1e-6), hi = Math.floor(Math.max(...s) - 1e-6);
-    if (Math.max(...s) - Math.min(...s) > 4) { idx.push(...t.map(i => vertex(i, i, 0, lo))); continue; } // where a sleeve joins the back
-    for (let k = lo; k <= Math.max(lo, hi); k++) { // the part of the triangle between k and k + 1
-      let poly = t.map((i, j) => ({ a: i, b: i, t: 0, s: s[j] }));
-      for (const [edge, sign] of [[k, 1], [k + 1, -1]]) { const out = []; poly.forEach((p, j) => { const q = poly[(j + 1) % poly.length], dp = (p.s - edge) * sign, dq = (q.s - edge) * sign; if (dp >= 0) out.push(p); if (dp * dq < 0) { const u = dp / (dp - dq); out.push({ mix: [p, q, u], s: edge }); } }); poly = out; }
-      const id = p => { if (!p.mix) return vertex(p.a, p.a, 0, k); const [p1, q1, u] = p.mix; if (!p1.mix && !q1.mix) return vertex(p1.a, q1.a, u, k); // a cut of a cut: place it directly
-        const v1 = id(p1), v2 = id(q1), key = `m${Math.min(v1, v2)},${Math.max(v1, v2)},${(v1 < v2 ? u : 1 - u).toFixed(4)},${k}`; if (made.has(key)) return made.get(key); const pa = P(v1), pb = P(v2), na = N(v1), nb = N(v2), v = add(pa.map((x, i) => lerp(x, pb[i], u)), na.map((x, i) => lerp(x, nb[i], u)), bi.slice(v1 * 4, v1 * 4 + 4), bw.slice(v1 * 4, v1 * 4 + 4), silk, k); made.set(key, v); return v; };
-      const v = poly.map(id); for (let j = 1; j + 1 < v.length; j++) idx.push(v[0], v[j], v[j + 1]);
-    }
-  }
 
   // ---- straps ----
   const skin = []; for (let f = 0; f < m.idx.length; f += 3) if (reg[m.idx[f]] === coat || reg[m.idx[f]] === R('cloth')) skin.push([m.idx[f], m.idx[f + 1], m.idx[f + 2]]);
@@ -62,5 +44,5 @@ export function dress(m, { BONES, REGIONS }) {
     const t = k / 16, y = lerp(1.5, 1.69, t), z = lerp(1.67, 0.57, t), x = Math.max(lerp(0.09, 0.1, t), t < 0.85 ? flank(y, z) + 0.022 : 0), head = Math.max(0, 1 - t / 0.25), hand = Math.max(0, (t - 0.72) / 0.28);
     row.push({ p: [q * x, y, z], out: [q, 0, 0], side: [0, 1, 0], w: mix(head, 1 - head - hand, hand) }); if (k === 16) { let n = 0; strap(row, 0.026, () => row[Math.floor(n++ / 2)].w); }
   }
-  return { pos: new Float32Array(pos), nor: new Float32Array(nor), bi: new Uint8Array(bi), bw: new Uint8Array(bw), reg: new Uint8Array(reg), idx: reg.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), band: new Uint8Array(band), TACK };
+  return { pos: new Float32Array(pos), nor: new Float32Array(nor), bi: new Uint8Array(bi), bw: new Uint8Array(bw), reg: new Uint8Array(reg), idx: reg.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), TACK };
 }

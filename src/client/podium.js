@@ -1,20 +1,20 @@
 // The podium after a cup: three blocks beside the finish line, a horse on each, and confetti. For phones and the big screen.
 import * as THREE from 'three';
-import { Horse, at } from './scene.js';
+import { Horse, horseMaterial, at } from './scene.js';
 const BLOCK = [1.8, 1.2, 0.8], PLACE_S = [0, -2.4, 2.4], PX = 5; // heights of 1st, 2nd and 3rd, and where each stands. PX: metres out from the rail, on the course, in front of the hedge
 export const RISE = [5.2, 2.8, 0.4], PODIUM_TIME = 12; // when each comes up, in seconds, and how long it all takes
 
 export class Podium {
-  constructor(world, course, riders) { // riders: [{colour}] for 1st, 2nd and 3rd
+  constructor(world, course, riders) { // riders: what 1st, 2nd and 3rd look like, as for Horse.wear
     const w = this.world = world, s = course.len - 14, g = new THREE.Group(), angle = Math.atan2(at(s, 1).x - at(s, 0).x, at(s, 1).z - at(s, 0).z);
     w.horses.forEach(h => { h.root.visible = false; }); w.screen.visible = false; // nothing is drawn on the course's own big screen here
     const mat = (colour, extra = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: 0.6, ...extra });
-    const hm = mat('#ffffff', { vertexColors: true, roughness: 0.5 });
+    const hm = horseMaterial();
     const numeral = n => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); x.fillStyle = '#fff8ec'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#2b1f3f'; x.font = '400 96px "Titan One", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 64, 70); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return mat('#ffffff', { map: t }); };
     this.horses = riders.map((r, k) => {
       const block = new THREE.Mesh(new THREE.BoxGeometry(2.2, BLOCK[k], 3.4), mat(['#ffc93c', '#d5dbe3', '#d39a6a'][k])); block.position.copy(at(s + PLACE_S[k], PX, BLOCK[k] / 2)); block.rotation.y = angle; block.castShadow = block.receiveShadow = true; g.add(block);
       const face = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), numeral(k + 1)); face.position.copy(at(s + PLACE_S[k], PX + 1.72, BLOCK[k] / 2)); face.rotation.y = angle; g.add(face);
-      const horse = new Horse('arcade', [1, 8, 4][k], hm, [r.colour, '#ffffff']); g.add(horse.root); return horse;
+      const horse = new Horse('arcade', k, hm, r, false); g.add(horse.root); return horse;
     });
     const n = 220, confetti = this.confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.16, 0.24), mat('#ffffff', { side: THREE.DoubleSide }), n), tints = ['#e2483d', '#2f7fe0', '#ffd23f', '#1f9e78', '#ef6fae', '#ff8a2a'];
     for (let i = 0; i < n; i++) confetti.setColorAt(i, new THREE.Color(tints[i % 6]));

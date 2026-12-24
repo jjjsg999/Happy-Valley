@@ -3,13 +3,12 @@
 import * as THREE from 'three';
 import { COURSES } from '../shared/race.js';
 import { usualTime } from '../shared/cup.js';
-import { World, SILKS, at } from './scene.js';
+import { World, at } from './scene.js';
+import { icon, usual } from './jackets.js';
 import { Podium } from './podium.js';
 import { makeStrip } from './maps.js';
 import { T } from './text.js';
 
-export const RIDER_COLOURS = ['#e2483d', '#2f7fe0', '#1f9e78', '#c2458a'];
-export const BOT_COLOURS = ['#6a4bd1', '#d9822b', '#5c6b73', '#8a5a3c', '#b9a21a', '#2b1f3f', '#0f8b9d', '#7a8f2a', '#9a3b6a'];
 const LINGER = 90, HERO_FPS = 30; // the moving picture behind a menu stops after this many seconds, to spare the battery
 export { RISE, PODIUM_TIME } from './podium.js';
 const SCREEN_FROM = 400, SCREEN_EVERY = 0.125; // the big screen is drawn over the last 400 m, about 8 times a second
@@ -19,7 +18,7 @@ export const burning = (course, h) => !h.done && course.len - h.s <= course.spri
 export class View {
   constructor(onBroken) { // onBroken(true) when 3D cannot be had, onBroken(false) if it comes back
     const cv = $('cv');
-    this.ratio = Math.min(window.devicePixelRatio || 1, 2); this.slow = 0; this.names = []; this.screenAt = 0; this.final = false; this.shot = null; this.info = { calls: 0, triangles: 0 }; this.peak = { calls: 0, triangles: 0 }; this.snap = true; this.still = null; this.dead = false; this.signs = null; this.past = null; this.heroT = 0; this.heavy = false;
+    this.ratio = Math.min(window.devicePixelRatio || 1, 2); this.slow = 0; this.names = []; this.screenAt = 0; this.final = false; this.shot = null; this.info = { calls: 0, triangles: 0 }; this.peak = { calls: 0, triangles: 0 }; this.snap = true; this.still = null; this.dead = false; this.signs = null; this.past = null; this.heroT = 0; this.heavy = false; this.looks = usual();
     try {
       this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     } catch { this.dead = true; onBroken(true); return; }
@@ -38,8 +37,10 @@ export class View {
     this.wanted = null;
     if (this.dead || (this.key === key && this.time === time && this.final === final)) return;
     this.endPodium(); this.past?.dispose(); this.past = this.world; this.still = null; // the old picture's course is gone: a resize must not bring it back
-    this.key = key; this.time = time; this.final = final; this.course = COURSES[key]; this.world = new World(this.r, this.course, { time, final, words: { sprint: T.signSprint } }); // the old world is let go once the new one is ready: they share most of their shaders
+    this.key = key; this.time = time; this.final = final; this.course = COURSES[key]; this.world = new World(this.r, this.course, { time, final, words: { sprint: T.signSprint } }); this.world.dress(this.looks); // the old world is let go once the new one is ready: they share most of their shaders
   }
+  // What the ten horses and riders look like, in gate order: see field3d in jackets.js.
+  wear(looks) { this.looks = looks; if (this.dead || !this.world) return; this.world.dress(looks); this.redraw(); }
   // ---- nothing may be prepared for the first time in mid-race: on a phone that is a freeze of up to a second. ----
   // While a menu is up, compile every shader the race, the big screen, the replay and the photo will need, without blocking the page.
   async prepare() {
@@ -57,7 +58,7 @@ export class View {
     const w = this.world, r = this.r; if (this.dead || !w || w.ready === 'yes') return; w.ready = 'yes';
     const race = this.stage(w), was = []; w.scene.traverse(o => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
     r.setScissorTest(true); r.setScissor(0, 0, 2, 2);
-    w.update(race, 0.016, { i: 0, k: 1 }); w.light(race.horses[0], true); w.aim(this.cam, race.horses[0], 0.016, true); r.render(w.scene, this.cam); w.drawScreen(race, this.names.length ? this.names : T.horses);
+    w.update(race, 0.016, { i: 0, k: 1 }); w.light(race.horses[0], true); w.aim(this.cam, race.horses[0], 0.016, true); r.render(w.scene, this.cam); w.drawScreen(race, this.names.length ? this.names : T.rivals.concat(T.defaultName));
     for (const [o, visible, culled] of was) { o.visible = visible; o.frustumCulled = culled; }
     r.setViewport(0, 0, 8, 6); w.photo({ w: 8, h: 6 }, { order: race.horses.map(h => ({ i: h.i, time: 60 + h.i * 0.1 })), photo: { first: 0, second: 1, time: 60 }, horses: race.horses, title: ['', ''] });
     r.setScissorTest(false); r.setViewport(0, 0, this.w, this.h); this.past?.dispose(); this.past = null; this.snap = true; this.cam.userData = {}; this.redraw();
@@ -72,18 +73,18 @@ export class View {
     if (this.still) this.redraw();
     else if (this.shot) this.onShot?.();
   }
-  // A new race: set colours and the friends strip. riders = [{index, name, colour}] for the other people.
-  begin(course, riders, mine, { time, final = false, names = [] } = {}) {
-    this.setCourse(course, { time, final }); this.snap = true; this.still = null; this.shot = null; this.names = names; if (this.dead) return;
+  // A new race: set jackets and the friends strip. riders = [{index, name}] for the other people, mine = { index }. looks: see wear().
+  begin(course, riders, mine, { time, final = false, names = [], looks } = {}) {
+    this.looks = looks; this.setCourse(course, { time, final }); if (!this.dead) this.world.dress(looks); this.snap = true; this.still = null; this.shot = null; this.names = names; if (this.dead) return;
     this.lighten(); this.warm();
     this.cam.userData = {}; this.riders = riders; this.mine = mine;
     this.world.horses.forEach(h => { h.root.visible = true; });
-    this.dots.forEach((d, i) => { const f = riders.find(q => q.index === i), own = i === mine.index; d.className = own ? 'me' : f ? 'friend' : ''; d.style.background = own ? RIDER_COLOURS[mine.colour] : f ? RIDER_COLOURS[f.colour] : SILKS[i][0]; });
+    this.dots.forEach((d, i) => { const f = riders.find(q => q.index === i), own = i === mine.index; d.className = own ? 'me' : f ? 'friend' : ''; d.style.background = looks[i].main; });
     $('tags').replaceChildren(); $('friends').replaceChildren(); this.strip = makeStrip($('strip'), this.course);
-    this.tags = riders.map(f => { const b = $('tags').appendChild(el('b')); b.textContent = f.name; b.style.background = RIDER_COLOURS[f.colour]; return b; });
+    this.tags = riders.map(f => { const b = $('tags').appendChild(el('b')); b.textContent = f.name; b.style.background = looks[f.index].main; b.style.color = looks[f.index].ink; return b; });
     this.rows = riders.map(f => {
-      const li = $('friends').appendChild(el('li')), top = li.appendChild(el('div')), name = top.appendChild(el('span')), place = top.appendChild(el('span')), bar = li.appendChild(el('u')).appendChild(el('s'));
-      li.style.borderLeftColor = RIDER_COLOURS[f.colour]; name.textContent = f.name; return { place, bar };
+      const li = $('friends').appendChild(el('li')), pic = li.appendChild(el('span', 'jk')), box = li.appendChild(el('div')), top = box.appendChild(el('p')), name = top.appendChild(el('span')), place = top.appendChild(el('span')), bar = box.appendChild(el('u')).appendChild(el('s'));
+      pic.innerHTML = icon(looks[f.index]); name.textContent = f.name; return { place, bar };
     });
   }
   paint(scene = this.world.scene, cam = this.cam) { this.r.render(scene, cam); this.count(); }
@@ -138,7 +139,7 @@ export class View {
     // the rail is on the rider's right, so it is on the right of the radar too
     race.horses.forEach((h, i) => { this.dots[i].style.transform = `translate(${36 - h.x * 2.2}px,${66 - Math.max(-24, Math.min(24, h.s - me.s)) * 2.5}px)`; });
     this.riders.forEach((f, q) => { const h = race.horses[f.index]; this.rows[q].place.textContent = place(h); this.rows[q].bar.style.width = 100 * h.stamina / h.max + '%'; });
-    this.strip.set([...this.riders.map(f => ({ s: race.horses[f.index].s, colour: RIDER_COLOURS[f.colour] })), { s: me.s, colour: RIDER_COLOURS[this.mine.colour], me: true }]);
+    this.strip.set([...this.riders.map(f => ({ s: race.horses[f.index].s, colour: this.looks[f.index].main })), { s: me.s, colour: this.looks[this.mine.index].main, me: true }]);
   }
   // How many pixels the rail is to the right of a horse, for the tests.
   railGap(h) { return this.project(at(h.s + 3, 0, 1)).x - this.project(at(h.s + 3, h.x, 1)).x; }
@@ -183,7 +184,7 @@ export class View {
 
   crest(cv) { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); this.world.crest(x, cv.width / 2, cv.height / 2, cv.width * 0.46); }
 
-  // ---- the podium: see podium.js. riders: [{colour}] for 1st, 2nd and 3rd. ----
+  // ---- the podium: see podium.js. riders: what 1st, 2nd and 3rd look like. ----
   startPodium(riders) {
     if (this.dead) return;
     this.endPodium(); this.still = null; this.shot = null;

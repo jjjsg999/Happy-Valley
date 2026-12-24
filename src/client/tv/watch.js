@@ -9,7 +9,7 @@ import { contested, home, replayTime } from '../../shared/photo.js';
 import { Net } from '../net.js';
 import { Watched } from '../sessions.js';
 import { T, TEXT } from '../text.js';
-import { BigScreen } from './tv.js';
+import { BigScreen, runnersOf } from './tv.js';
 import { RISE } from '../podium.js';
 
 const now = () => performance.now() / 1000, EN = TEXT.en, ZH = TEXT.zh;
@@ -46,6 +46,7 @@ export class Watch {
     if (!this.big) { if (m.k !== 'lobby') return; this.ready(); this.open(); if (!this.big) return; }
     if (m.k === 'lobby') return this.lobbyNews(m);
     if (m.k === 'start') return this.start(m);
+    if (m.k === 'wait') { if (this.session) this.session.goAt = now() + m.wait / this.session.speed; return; }
     if (m.k === 's') return this.session?.snapshot(now(), m);
     if (m.k === 'result') { if (this.session) { this.session.result = this.big.official = m.order; this.session.resultAt = now(); } return; }
     if (m.k === 'cup') return this.cupNews(m);
@@ -80,9 +81,7 @@ export class Watch {
   // ---- a race, and what follows it ----
   start(m) {
     clearTimeout(this.build); const s = this.session = new Watched(m, now()); s.cup = m.cup; s.time = m.time; s.course = COURSES[m.course]; this.seq = null; this.off = false; this.whips = 0; this.at = 'race'; this.order = undefined;
-    const others = m.roster.map((e, i) => m.cup && !e.human ? { en: EN.rivals[+e.id.slice(2)], zh: ZH.rivals[+e.id.slice(2)] } : { en: EN.horses[i], zh: ZH.horses[i] });
-    const riders = m.roster.map((e, index) => ({ index, name: e.name, colour: e.colour, human: e.human, points: m.cup?.points[e.id] })).filter(e => e.human).sort((a, b) => a.colour - b.colour);
-    this.big.open({ course: m.course, time: m.time, final: m.final, riders, others, race: { no: (m.cup?.race ?? 0) + 1, of: m.cup?.of ?? 1 } });
+    this.big.open({ course: m.course, time: m.time, final: m.final, runners: runnersOf(m.roster), race: { no: (m.cup?.race ?? 0) + 1, of: m.cup?.of ?? 1 } });
   }
   race(t, dt) {
     const s = this.session, big = this.big; if (!s.ready) return; const speed = s.speed, wait = (s.goAt - t) * speed;
