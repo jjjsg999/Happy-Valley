@@ -1,6 +1,6 @@
 /* The Chinese display letters: a small cut of Chiron GoRound TC (SIL Open Font License, fonts/LICENSE-Chiron.md), fetched only when needed. */
 @font-face{font-family:"Happy Valley TC";src:url(./fonts/happy-valley-tc.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+2026,U+3000-303F,U+4E00-9FFF,U+FF00-FFEF}
-:root{--big:"Titan One","Happy Valley TC","Arial Rounded MT Bold","PingFang TC","Noto Sans TC",sans-serif;--ink:#2b1f3f;--paper:#fff8ec;--coral:#e2483d;--orange:#ff8a2a;--sun:#ffc93c;--sand:#f1e4cc;--safe-t:env(safe-area-inset-top,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+:root{--big:"Titan One","Happy Valley TC","Arial Rounded MT Bold","PingFang TC","Noto Sans TC",sans-serif;--ink:#2b1f3f;--paper:#fff8ec;--coral:#c9342a;--orange:#ff8a2a;--sun:#ffc93c;--sand:#f1e4cc;--safe-t:env(safe-area-inset-top,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;background:var(--ink);color:var(--ink);font:600 16px/1.4 Nunito,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -22,7 +22,7 @@ button[disabled]{background:#b9a99a!important;color:#fff!important}
 #radar i.me{width:13px;height:13px;margin:-7px;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);z-index:2}
 #friends{position:absolute;right:calc(10px + var(--safe-r));top:calc(36px + var(--safe-t));list-style:none;margin:0;padding:0;display:grid;gap:5px;width:160px}
 #friends li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;background:rgba(43,31,63,.84);color:#fff;border-radius:12px;padding:4px 9px 4px 4px;font-weight:800;font-size:15px}
-#friends .jk{width:34px;height:34px}#friends p{display:flex;justify-content:space-between;gap:6px;line-height:1.15}#friends p span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#friends p span:last-child{white-space:nowrap}
+#friends .jk{width:34px;height:34px}#friends p{display:flex;justify-content:space-between;gap:6px;line-height:1.15}#friends p span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#friends p span:last-child{white-space:nowrap;flex:none}
 #friends u{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:2px}#friends s{display:block;height:100%;background:var(--orange)}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #tags b{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:1px 9px;border-radius:9px;font-size:14px;font-weight:800;white-space:nowrap;border:2px solid #fff}
@@ -55,7 +55,7 @@ li.rival.mine{box-shadow:inset 0 0 0 3px var(--ink)}
 .jk{flex:none;width:38px;height:38px;border-radius:9px;background:var(--paper);display:grid;place-items:center}.jk svg{width:28px;display:block}
 ul.riders li.fan{border:2px dashed #b9a88a;background:none}ul.riders li.fan .who{flex:1}li.fan .pts{font-size:15px;white-space:nowrap}
 ul.riders li.open{background:none;border:2px dashed #d8c7a8;color:#6d5f80;min-height:34px;font-size:15px}
-li .who{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:800}li .who.big{font-weight:400;line-height:1.15}li .tail{font-size:13px;color:#5b4d70;white-space:nowrap}
+li .who{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:800}li .who.big{font-weight:400;font-size:20px;line-height:1.15}.han.big,li .who.han{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",Nunito,sans-serif;font-weight:800}li .tail{font-size:13px;color:#5b4d70;white-space:nowrap}
 
 #pad{display:grid;grid-template-columns:1fr 1fr 1.5fr .9fr;grid-template-rows:auto 172px;gap:8px 10px;padding:10px calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));color:#fff;touch-action:none}
 #pad button{touch-action:none}
@@ -83,7 +83,7 @@ body.menu #pad,body.menu #bubble,body.menu #place,body.menu #radar,body.menu #fr
   #panel.lobby>.share,#panel.lobby>#namebox,#panel.lobby>h2,#panel.lobby>b,#panel.lobby>#back{grid-column:1}
   #panel.lobby>#riders,#panel.lobby>#actions{grid-column:2}
   #panel.lobby #choices .course{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:2px 6px}#panel.lobby #choices .course[data-time]{grid-template-columns:52px minmax(0,1fr) auto}#panel.lobby #choices .course .times{grid-auto-flow:column}#panel.lobby #choices .course b{font-size:14px}#panel.lobby #choices .course span{font-size:11px;line-height:1.2}
-  #panel.lobby>.share{grid-row:span 2;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px}
+  #panel.lobby>.share{grid-row:span 2;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px;align-content:start;align-self:start;position:sticky;top:0}
   #panel.lobby .styles button{padding:6px}
   /* riding alone there is nothing for a second column */
   #panel.lobby:not(:has(>.share)){max-width:600px;grid-template-columns:minmax(0,1fr)}#panel.lobby:not(:has(>.share))>#actions,#panel.lobby:not(:has(>.share))>*{grid-column:1}
@@ -193,9 +193,9 @@ body.hushed #snd{display:none}
 .me{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 .jacketbutton{background:#fff;border:2px solid var(--sand);padding:0;width:64px;height:56px;display:grid;place-items:center}.jacketbutton .jk{background:none;width:52px;height:52px}.jacketbutton svg{width:44px}
 #panel.dressing{inset:0;max-width:none;width:auto;height:100%;max-height:none;margin:0;border-radius:0;padding:0;gap:0;background:#cfe6f5;grid-template-rows:minmax(130px,1fr) auto;overflow:hidden}
-.preview{display:grid;align-content:center;justify-items:center;gap:8px;overflow:hidden;padding:calc(10px + var(--safe-t)) 10px 26px;min-height:0}.preview .worn{height:min(34vh,260px);min-height:86px}.preview .worn svg{height:100%;width:auto;display:block}.preview .glasses{height:auto;min-height:0;font-size:84px;line-height:1.1}
+.preview{display:grid;align-content:center;justify-items:center;gap:8px;overflow:hidden;padding:calc(10px + var(--safe-t)) 10px 10px;min-height:0}.preview .worn{height:min(34vh,260px);min-height:86px}.preview .worn svg{height:100%;width:auto;display:block}
 #worn{font-size:clamp(20px,7vw,34px);max-width:94vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
-.form{display:grid;gap:8px;background:var(--paper);border-radius:24px 24px 0 0;margin-top:-20px;padding:16px calc(16px + var(--safe-r)) calc(14px + var(--safe-b)) calc(16px + var(--safe-l));overflow-y:auto;max-height:100%;touch-action:pan-y}
+.form{display:grid;gap:8px;background:var(--paper);border-radius:24px 24px 0 0;padding:16px calc(16px + var(--safe-r)) calc(14px + var(--safe-b)) calc(16px + var(--safe-l));overflow-y:auto;max-height:100%;touch-action:pan-y}
 .form .line{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.swatches button{min-height:0;height:44px;border-radius:12px;padding:0;box-shadow:inset 0 0 0 1px #0002}.swatches button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 5px var(--paper)}
 .patterns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.patterns button{background:var(--sand);font-weight:800;font-size:15px;padding:0 4px}.patterns button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -211,3 +211,6 @@ body.hushed #snd{display:none}
 @media (max-height:480px) and (min-width:640px){.list li.rider{min-height:36px;padding-block:1px}.list .rider .jk{width:30px;height:30px}.list .rider .jk svg{width:22px}.list li.rival{min-height:26px}.list li.rival .jk{width:30px;height:24px}.list li.rival .jk svg{width:19px}li.rider .names .horse{font-size:12px}
   ul.list.picks{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto)}#panel.choose .picks li,#panel.choose .picks li.rival{min-height:36px}#panel.choose{max-width:760px;gap:6px}}
 .ptag{text-shadow:none!important}
+
+#riders #dress{cursor:pointer}#riders .link{text-decoration:underline;text-underline-offset:2px}ul.riders li.fan .tail{font-size:14px;font-weight:800}li.fan .link{color:var(--ink)}ul.riders li.fan{padding-left:12px}ul.riders li.fan .who+.link{flex:none}
+@media (max-height:480px) and (min-width:640px){#panel.running{gap:5px}#panel.running #sameas{display:none}.running li.rider{min-height:30px!important}.running .rider .jk{width:26px!important;height:26px!important}.running .rider .jk svg{width:19px!important}.running li.rival{min-height:24px!important}}

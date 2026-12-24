@@ -83,6 +83,7 @@ test('a spectator who drops comes back to the same runner, one who is away keeps
   t.room.close('Dee2', t.now); t.tell('Eve', { k: 'leave' }); t.until(() => t.count('Ann', 'result') === 1); const fans = t.last('Ann', 'cup').fans, place = t.last('Ann', 'result').order.findIndex(o => o.i === 4); assert.deepEqual(fans.map(f => [f.name, f.points]), [['Dee', POINTS[place]]]);
 });
 test('one who comes during a race picks from the next one', () => {
+  const early = open(8); early.join('Ann'); early.fan('Dee'); early.start(3); assert.equal(early.last('Dee', 'cup').phase, 'pick', 'a spectator follows the cup from its first pick'); assert.equal(early.last('Dee', 'cup').mine, null);
   const t = open(8); t.join('Ann'); t.start(3); pickAll(t, ['Ann']); t.run(10); t.fan('Dee'); assert.equal(t.count('Dee', 'start'), 0); assert.equal(t.last('Dee', 'lobby').racing, true);
   t.until(() => t.count('Ann', 'result') === 1); assert.equal(t.count('Dee', 'cup'), 0); t.tell('Ann', { k: 'next' }); pickAll(t, ['Ann']); assert.ok(t.last('Dee', 'start').fan); assert.equal(t.last('Ann', 'start').wait, CHOOSING);
 });

@@ -7,7 +7,7 @@ import { gradeAt } from './race.js';
 export const LENGTH = 2.4;                                    // metres in one horse's length
 const QUIET = [0, 1.7, 0.9, 0.25];                            // seconds of silence between two calls: calm, building, shouting
 const AGAIN = { order: 15, clear: 21, sits: 11, cover: 14, rail: 16, wide: 14, back: 14, takes: 5, moves: 8, charge: 5, whip: 99, duel: 4.5, pass: 2, holds: 5, field: 25, other: 9 }; // seconds before the same kind of call comes back
-const NOSE = 1.6;                                             // metres: a finish closer than this might need a photo
+const NOSE = 2.3;                                             // metres: a finish closer than this might need a photo (CLOSE in photo.js, and a little more)
 
 export class Caller {
   // course: from COURSES. runners: [{ person }] in gate order.

@@ -56,6 +56,7 @@ function show(name_, ...kids) {
   const same = screen === name_, top = panel.scrollTop;
   screen = name_; document.body.dataset.screen = name_;
   document.body.classList.toggle('menu', name_ !== 'race'); panel.replaceChildren(...kids.filter(Boolean)); panel.scrollTop = same ? top : 0; panel.className = name_;
+  fitNames();
   if (name_ !== 'race') { $('banner').style.opacity = 0; $('streaks').style.opacity = 0; }
   if (name_ !== 'podium') { $('podiumtags').replaceChildren(); podium = null; view.endPodium?.(); }
   if (name_ !== 'photo' && name_ !== 'replay') { photo = null; view.onShot = null; }
@@ -155,7 +156,7 @@ function lobbyNews(m) {
   const mine = m.riders.find(r => r.id === m.you); if (mine) { style = mine.style; if (screen !== 'dressing') role = mine.role; }
   if (sendPrefs && mine?.host) { sendPrefs = false; net.send({ k: 'setup', ...prefs() }); }
   if (cup && !m.cup) cup = null;
-  if (screen === 'home' || screen === 'lobby') showLobby();
+  if (screen === 'home' || screen === 'lobby' || (first && screen === 'dressing')) showLobby();
   else if (!m.racing && !session?.result && ['race', 'countdown', 'pick', 'opening', 'table', 'choose', 'running', 'between'].includes(screen)) { session = null; letSleep(); showLobby(); } // it ended while we were away
   if (screen === 'lobby') showBackdrop(nextRace());
 }
@@ -177,16 +178,17 @@ function cupNews(m) {
 }
 
 // ---- one row for everyone in a list. People have a full bar in their jacket's colour, computer runners one small plain line. The jockey always comes first. ----
-const em = text => [...text].reduce((a, c) => a + (c > '\u2e80' ? 1 : 0.64), 0);
-function bigName(text, extra = 0) { // shrinks a long name to the room there is, before anything is cut off. extra: how many letters stand beside it
-  const two = matchMedia('(max-height:480px) and (min-width:640px)').matches && screen !== 'dressing', room = (two ? Math.min(innerWidth, 760) / 2 : Math.min(innerWidth, 720)) - 118 - extra * 7.4;
-  return h('b', { className: 'who big', textContent: text, style: `font-size:${Math.max(13, Math.min(20, room / em(text))).toFixed(1)}px` });
+// Names that players type are in the phone's own letters if they are Chinese: our display font has only the characters of the game's own words.
+const HAN = /[\u2e80-\uffef]/, bigName = text => h('b', { className: `who big${HAN.test(text) ? ' han' : ''}`, textContent: text });
+function fitNames() { // a long name is made smaller to fit, before anything is cut off
+  const all = [...panel.querySelectorAll('.who.big')]; for (const e of all) e.style.fontSize = '';
+  const sizes = all.map(e => [e, e.clientWidth, e.scrollWidth, parseFloat(getComputedStyle(e).fontSize)]); for (const [e, room, wide, size] of sizes) if (wide > room + 1 && room) e.style.fontSize = `${Math.max(11.5, size * room / wide * 0.985).toFixed(1)}px`;
 }
+addEventListener('resize', () => setTimeout(fitNames, 60));
 const picture = (look, line, cls = 'jk') => { const e = h('span', { className: cls }); e.innerHTML = icon(look, line); return e; }; // drawn by us, from colours we chose
-const tailsOf = tails => (tails || []).filter(Boolean).map(t => typeof t === 'string' ? h('span', { className: 'tail', textContent: t }) : t), letters = tails => tails.reduce((a, t) => a + em(t.textContent) / 0.64 + 1.5, 0);
+const tailsOf = tails => (tails || []).filter(Boolean).map(t => typeof t === 'string' ? h('span', { className: 'tail', textContent: t }) : t);
 function personRow(look, name_, { num, horse, mine, tails, data = {} } = {}) {
-  const ends = tailsOf(tails), title = bigName(name_, letters(ends) + (num ? 3 : 0));
-  return h('li', { ...data, className: `rider${mine ? ' mine' : ''}`, style: `background:${look.main};color:${look.ink}` }, num && h('b', { className: 'num', textContent: num }), picture(look), h('span', { className: 'names' }, title, horse && h('span', { className: 'horse', textContent: horse })), ...ends);
+  return h('li', { ...data, className: `rider${mine ? ' mine' : ''}`, style: `background:${look.main};color:${look.ink}` }, num && h('b', { className: 'num', textContent: num }), picture(look), h('span', { className: 'names' }, bigName(name_), horse && h('span', { className: 'horse', textContent: horse })), ...tailsOf(tails));
 }
 function rivalRow(look, name_, { num, horse, mine, tails, data = {} } = {}) {
   return h('li', { ...data, className: `rival${mine ? ' mine' : ''}` }, num && h('b', { className: 'num', textContent: num }), picture(look, 5), h('span', { className: 'names' }, h('b', { className: 'who', textContent: name_ }), horse && h('span', { className: 'horse', textContent: horse })), ...tailsOf(tails));
@@ -194,6 +196,8 @@ function rivalRow(look, name_, { num, horse, mine, tails, data = {} } = {}) {
 const runnerRow = (e, about) => (e.human ? personRow : rivalRow)(wears(e), jockeyName(e), { horse: horseName(e), ...about });
 
 // ---- your name, your jacket, and whether you ride or watch ----
+const glasses = () => { const e = h('span', { className: 'worn' }), st = 'stroke="#0b1524" stroke-width="3" stroke-linejoin="round"'; // binoculars
+  e.innerHTML = `<svg viewBox="0 0 120 128" aria-hidden="true"><path d="M50 44H70V78H50Z" fill="#5d6773" ${st}/>${[1, -1].map(k => `<g transform="translate(60 0) scale(${k} 1)"><path d="M-46 100L-40 40Q-38 32-31 32H-21Q-14 32-12 40L-6 100Z" fill="#2b1f3f" ${st}/><path d="M-37 32V20H-15V32Z" fill="#ffc93c" ${st}/><ellipse cx="-26" cy="100" rx="21" ry="9" fill="#bfe3f5" ${st}/></g>`).join('')}</svg>`; return e; };
 function jacketButton(onclick) { const b = button('', 'jacketbutton', onclick, { id: 'dress', 'aria-label': T.changeJacket }); b.append(picture(person(jacket))); return b; }
 // then: what the button at the bottom does. joining: it joins a race. In the waiting room it goes back there.
 function dressing(then, { joining = false, inRoom = false, code = '' } = {}) {
@@ -203,10 +207,10 @@ function dressing(then, { joining = false, inRoom = false, code = '' } = {}) {
     const rides = chosen.role === 'jockey' || !(joining || inRoom), look = person(jacket), top = panel.querySelector('.form')?.scrollTop ?? 0;
     const pick = change => { jacket = cleanJacket(Object.assign([...jacket], change)); keepJacket(); draw(); };
     const swatches = (label, id, list, names, at, slot) => h('div', { className: 'swatches', id, role: 'group', 'aria-label': label }, ...list.map((c, i) => button('', '', () => pick({ [slot]: i }), { style: `background:${c}`, 'data-v': String(i), 'aria-label': T.colours[names[i]], title: T.colours[names[i]], 'aria-pressed': String(at === i) })));
-    const preview = h('div', { className: 'preview' }, rides ? picture(look, 3, 'worn') : h('span', { className: 'worn glasses', textContent: '🔭', 'aria-hidden': 'true' }), h('b', { className: 'big', id: 'worn', textContent: name || T.defaultName }));
+    const preview = h('div', { className: 'preview' }, rides ? picture(look, 3, 'worn') : glasses(), h('b', { className: `big${HAN.test(name) ? ' han' : ''}`, id: 'worn', textContent: name || T.defaultName }));
     show('dressing', preview, h('div', { className: 'form' },
       (joining || inRoom) && segments(T.roleLabel, 'roles', ROLES, chosen.role, k => T.roles[k], k => { chosen.role = k; draw(); }),
-      h('label', { className: 'line' }, h('b', { textContent: T.nameLabel }), nameInput(() => { $('worn').textContent = name || T.defaultName; })),
+      h('label', { className: 'line' }, h('b', { textContent: T.nameLabel }), nameInput(() => { $('worn').textContent = name || T.defaultName; $('worn').classList.toggle('han', HAN.test(name)); })),
       rides && h('b', { textContent: T.jacket }), rides && swatches(T.jacket, 'mains', MAIN, COLOUR_NAMES, jacket[0], 0),
       rides && h('b', { textContent: T.capPattern }), rides && swatches(T.capPattern, 'caps', CAP, CAP_NAMES, jacket[1], 1),
       rides && h('div', { className: 'patterns', id: 'patterns', role: 'group', 'aria-label': T.patternLabel }, ...PATTERN.map((k, i) => button(T.patterns[k], '', () => pick({ 2: i }), { 'data-v': String(i), 'aria-pressed': String(jacket[2] === i) }))),
@@ -262,20 +266,21 @@ function showLobby() {
     const tags = [r.id === lobby.you && T.you, r.host && T.host].filter(Boolean).join(T.comma), tail = text => text && h('span', { className: 'tail', textContent: text });
     const doing = r.role === 'spectator' ? T.watching : r.away ? T.isAway : r.racing ? T.isRacing : r.ready ? `✓ ${T.isReady}` : T.choosing;
     if (r.role === 'spectator') riders.append(h('li', { className: 'fan', 'data-id': String(r.id) }, bigName(r.name || T.defaultName), tail(tags), tail(doing)));
-    else riders.append(personRow(wears(r), r.name || T.defaultName, { data: { 'data-id': String(r.id) }, mine: r.id === lobby.you, tails: [tags, [lobby.game === 'single' && T.styles[r.style][0], doing].filter(Boolean).join(' · ')] }));
+    else riders.append(personRow(wears(r), r.name || T.defaultName, { data: { 'data-id': String(r.id) }, mine: r.id === lobby.you, horse: r.id === lobby.you && !lobby.racing && T.changeJacket, tails: [tags, [lobby.game === 'single' && T.styles[r.style][0], doing].filter(Boolean).join(' · ')] }));
   }
+  const own = riders.querySelector(`[data-id="${lobby.you}"]`); // your own row leads to your jacket, and to riding or watching
+  if (own && !lobby.racing) { if (!rides) own.querySelector('.who').after(h('span', { className: 'tail link', textContent: T.roleLabel })); else own.querySelector('.horse').classList.add('link'); Object.assign(own, { id: 'dress', onclick: changeJacket, tabIndex: 0, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); changeJacket(); } } }); own.setAttribute('role', 'button'); }
   const riding = lobby.riders.filter(r => r.role === 'jockey'), all = riding.length > 0 && riding.every(r => r.ready);
   const actions = lobby.racing ? [h('p', { id: 'running' }, h('b', { textContent: lobby.cup ? T.cupRunning(lobby.cup.race, lobby.cup.of) : T.running }))] : [
     choices(me.host),
     rides && lobby.game === 'single' && stylePicker(k => net.send({ k: 'style', style: k })),
-    button(rides ? T.changeJacket : T.roleLabel, 'btn', changeJacket, { id: 'dress' }),
     h('div', { className: 'row' }, rides && button(me.ready ? T.readyOn : T.ready, me.ready ? 'btn dark' : 'btn', () => net.send({ k: 'ready', ready: !me.ready }), { id: 'ready', 'aria-pressed': String(me.ready) }),
-      me.host && button(T.start, 'main', () => net.send({ k: 'start' }), { id: 'start', disabled: !all })),
+      me.host && button(lobby.game === 'single' ? T.start : T.startCup, 'main', () => net.send({ k: 'start' }), { id: 'start', disabled: !all })),
     (!me.host || !all) && h('p', { textContent: all ? T.waitHost : riding.length ? T.waitReady : T.needRider }),
   ];
   actions.push(h('p', { className: 'hint', id: 'screentip', textContent: `📺 ${lobby.screens ? T.screenOn : T.screenTip}` }));
   if (again) { // only the parts that change are redrawn, so a name being typed is not interrupted
-    $('riders').replaceWith(riders); $('actions').replaceChildren(...actions.filter(Boolean)); return;
+    $('riders').replaceWith(riders); $('actions').replaceChildren(...actions.filter(Boolean)); fitNames(); return;
   }
   // someone who came straight in by link has not been asked for a name yet
   const nameBox = !name && h('label', { id: 'namebox' }, h('b', { textContent: T.nameLabel }), nameInput(() => net.send({ k: 'name', name })));
@@ -314,7 +319,7 @@ function showPick() {
     button(picked ? T.rideOn : T.ride, picked ? 'btn dark' : 'main', () => net.send({ k: 'pick', style: choice.style, gate: choice.gate }), { id: 'ride', disabled: !choice.style }),
     h('p', { className: 'hint', textContent: T.secret }),
     friends.length > 0 && h('b', { textContent: T.others }),
-    friends.length > 0 && h('ul', { className: 'riders', id: 'friendsleft' }, ...friends.map(r => personRow(wears(r), riderName(r), { tails: [T.points(r.points), r.gone ? T.gone : r.away ? T.isAway : cup.picked.includes(r.id) ? `✓ ${T.hasPicked}` : T.choosingNow] }))),
+    friends.length > 0 && h('ul', { className: 'riders', id: 'friendsleft' }, ...friends.map(r => personRow(wears(r), riderName(r), { tails: [T.points(r.points), h('span', { className: 'tail state', textContent: r.gone ? T.gone : r.away ? T.isAway : cup.picked.includes(r.id) ? `✓ ${T.hasPicked}` : T.choosingNow })] }))),
     leaveButton());
   tick();
 }
@@ -336,7 +341,7 @@ function beginRace(m) {
 // How many good races this phone has had with a style: the coach says less once the lesson is learnt.
 const goodRuns = style => +stored(localStorage, `hv-good-${style}`) || 0;
 function entryList() {
-  return h('ol', { className: 'list', id: 'entries' }, ...session.roster.map((e, i) => runnerRow(e, { num: i + 1, mine: i === session.index, tails: [T.styles[e.style][0], session.cup && T.points(session.cup.points[e.id])] })));
+  return h('ol', { className: 'list', id: 'entries' }, ...session.roster.map((e, i) => runnerRow(e, { num: i + 1, mine: i === session.index, tails: [T.styles[e.style][0]] })));
 }
 function banner(text, secondsUp = 1.6, sub = '') { $('banner').replaceChildren(text, ...(sub ? [h('small', { textContent: sub })] : [])); $('banner').style.opacity = 1; run.banner = secondsUp; }
 // The horse's speech bubble: the coach's line, or else one of the five things a horse says. Empty means no bubble.
@@ -500,7 +505,7 @@ function standingsList(order, prev, gained) {
 // Spectators, under the riders' own table: who they are with, and what they have earned.
 function fansList() {
   return cup.fans.length > 0 && h('ul', { className: 'riders', id: 'fans' }, ...cup.fans.map(f => { const r = f.rider && cup.riders.find(q => f.rider.id !== undefined ? q.id === f.rider.id : q.bot === f.rider.bot);
-    return h('li', { className: `fan${f.id === cup.you ? ' mine' : ''}`, 'data-id': String(f.id) }, h('span', { className: 'tail', textContent: T.spectator }), bigName(f.name || T.defaultName), r && h('span', { className: 'tail', textContent: T.pickedWho(riderName(r)) }), h('b', { className: 'pts', textContent: T.points(f.points) })); }));
+    return h('li', { className: `fan${f.id === cup.you ? ' mine' : ''}`, 'data-id': String(f.id) }, h('span', { className: 'names' }, bigName(f.name || T.defaultName), h('span', { className: 'horse', textContent: r ? `${T.spectator} · ${T.pickedWho(riderName(r))}` : T.spectator })), h('b', { className: 'pts', textContent: T.points(f.points) })); }));
 }
 function showTable() {
   if (!cup) return;
@@ -511,8 +516,9 @@ function showTable() {
   show('table', h('div', { className: 'top' }, h('h2', { textContent: T.standings }), h('b', { className: 'hint', textContent: T.raceOf(cup.race, cup.of) })), list, fansList(),
     watching() ? h('p', { className: 'hint', textContent: over ? T.tv.hurryLast : T.tv.hurry }) : button(tapped ? T.waiting : over ? T.toPodium : T.nextRace, tapped ? 'btn dark' : 'main', () => net.send({ k: 'next' }), { id: 'nextrace', disabled: tapped }), leaveButton());
   if (!fresh || !cup.prev) return;
-  const rows = [...list.children], height = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 0;
-  const move = rows.map((li, k) => { const was = cup.prev.map(String).indexOf(li.dataset.id); return was < 0 ? 0 : (was - k) * height; });
+  const rows = [...list.children], gap = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop - rows[0].offsetHeight : 0, before = {}; let y = rows[0].offsetTop; // where each row stood in the old order. People's rows are taller
+  for (const id of cup.prev) { const li = rows.find(q => q.dataset.id === String(id)); if (li) { before[id] = y; y += li.offsetHeight + gap; } }
+  const oneColumn = rows.every((li, k) => !k || li.offsetTop > rows[k - 1].offsetTop), move = rows.map(li => oneColumn ? (before[li.dataset.id] ?? li.offsetTop) - li.offsetTop : 0);
   rows.forEach((li, k) => { li.style.transform = `translateY(${move[k]}px)`; });
   list.offsetHeight; // draw the old order first
   setTimeout(() => rows.forEach(li => { li.style.transition = 'transform 1.2s ease'; li.style.transform = ''; }), 500);

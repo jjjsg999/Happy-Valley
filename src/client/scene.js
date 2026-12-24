@@ -240,6 +240,7 @@ export class World {
   // The photo. A real one films only the line, so anything standing still smears into stripes and each horse is drawn as it crosses.
   // order: every finisher, first to last. photo: from contested(). horses: how each one was running as it reached the line. Draws into the current viewport.
   photo(cam2, { order, photo, horses, title, metres = 9.4, line = 0.36 }) {
+    const need = photo.gap * 17 + 1.6 || 0; if (metres * (1 - line) < need) { line = 0.2; metres = Math.max(metres, need / (1 - line)); } // both horses of the finish are in the picture, however wide it was
     const L = this.L, P = this.photoScene = new THREE.Scene(), list = strip(order, photo, metres, 3.2), high = metres * cam2.h / cam2.w, keep = [], band = Math.min(0.65, high * 0.14);
     P.add(new THREE.HemisphereLight('#ffffff', '#6d7a55', 1.5)); const sun = new THREE.DirectionalLight('#fff6e6', 2.6); sun.position.set(-3, 9, 7); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.1, far: 40 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.05; P.add(sun); P.environment = this.scene.environment; P.environmentIntensity = 0.35;
     // stripes: one colour for each distance from the rail, because the line itself never moves

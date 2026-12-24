@@ -214,7 +214,7 @@ export class Room {
     for (const q of this.members.slice()) if (!q.cid) this.members.splice(this.members.indexOf(q), 1);
     if (!this.riding.length) return this.endCup();
     this.fans = []; this.cup = makeCup(this.riding.map(q => ({ id: q.id, name: q.name, colour: q.colour, jacket: q.jacket })), this.settings.game, this.rnd, this.settings.mode, this.settings.random);
-    this.prev = null; this.gained = null; this.openPick(now);
+    this.welcomeFans(); this.prev = null; this.gained = null; this.openPick(now);
   }
   openPick(now) {
     this.phase = 'pick'; this.picks = {}; this.phaseEnd = now + PICK_TIME + (this.cup.next ? 0 : OPENING_TIME);
@@ -291,8 +291,9 @@ export class Room {
       cup: cup ? { race: cup.next, of: cup.races, points: Object.fromEntries(cup.riders.map(r => [r.id, r.points])) } : null };
   }
   // ---- spectators: each is with one runner, and earns the cup points it earns ----
+  welcomeFans() { for (const q of this.members) if (q.role === 'spectator' && !this.fans.some(f => f.id === q.id)) this.fans.push({ id: q.id, name: q.name, points: 0, gained: null }); }
   seatFans() { // everyone who is here to watch. They have time to choose, and are given a runner until they do: the jockey they had last time, or the first person
-    const R = this.race; for (const q of this.members) if (q.role === 'spectator' && !this.fanOf(q)) this.fans.push({ id: q.id, name: q.name, points: 0, gained: null });
+    const R = this.race; this.welcomeFans();
     for (const f of this.fans) {
       const q = this.members.find(m => m.id === f.id), same = q?.with ?? f.with, had = same ? R.horses.findIndex((h, i) => this.nameOf(i) === same) : -1;
       Object.assign(f, { sure: false, gained: null, runner: had >= 0 ? had : R.horses.findIndex(h => h.person) });

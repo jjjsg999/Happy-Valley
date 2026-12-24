@@ -6,7 +6,7 @@ const two = n => n === 2 ? '兩' : zh(n);
 const metres = m => { const k = Math.floor(m / 1000), h = Math.floor(m % 1000 / 100), t = m % 100; return `${k ? ZH[k] + '千' : ''}${h ? (h === 2 && !k ? '二' : ZH[h]) + '百' : ''}${t ? ZH[t / 10] + '十' : ''}米`; };
 const clock = t => { const m = Math.floor(t / 60), s = Math.floor(t - m * 60), q = Math.round((t - m * 60 - s) * 100); return { m, s, q }; };
 const lengths = n => n < 0.75 ? '半個馬位' : n < 1.5 ? '一個馬位' : n < 2.5 ? '兩個馬位' : n < 10 ? `${zh(Math.round(n))}個馬位` : '成十個馬位';
-const MARGIN = { nose: '鼻位', shortHead: '短馬頭位', head: '馬頭位', neck: '頸位', halfLength: '半個馬位' };
+const MARGIN = { nose: '鼻位', shortHead: '短馬頭位', head: '馬頭位', neck: '頸位', halfLength: '半個馬位', threeQuarters: '四分三個馬位', length: '一個馬位', oneAndHalf: '一個半馬位', two: '兩個馬位' };
 const NTH = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'], NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const long = n => n < 0.75 ? 'half a length' : n < 1.5 ? 'a length' : `${NUM[Math.min(10, Math.round(n))]} lengths`, listed = a => a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
 const EN_LEN = { 1000: 'a thousand', 1200: 'twelve hundred', 1600: 'sixteen hundred', 1650: 'sixteen fifty' };
@@ -79,7 +79,7 @@ export const CALLS = {
     placed: [d => `${d.b} second, ${d.c} third.`], winsAfter: [d => `It's ${d.a}! ${d.b} second, ${d.c} third.`],
     photo: [d => d.n === 1 ? `${d.a} or ${d.b}? We need the photo!` : `${d.m ? `${d.c} wins! ` : ''}A photo for ${NTH[d.n]}, ${d.a} or ${d.b}.`],
     home: [d => `And ${d.a} comes home ${NTH[d.n]}.`],
-    settled: [d => d.n === 1 ? `The photo is in, and it's ${d.a}, by ${{ nose: 'a nose', shortHead: 'a short head', head: 'a head', neck: 'a neck', halfLength: 'half a length' }[d.margin]}!` : `The photo gives ${NTH[d.n]} to ${d.a}.`],
+    settled: [d => d.n === 1 ? `The photo is in, and it's ${d.a}, by ${{ nose: 'a nose', shortHead: 'a short head', head: 'a head', neck: 'a neck', halfLength: 'half a length', threeQuarters: 'three quarters of a length', length: 'a length', oneAndHalf: 'a length and a half', two: 'two lengths' }[d.margin]}!` : `The photo gives ${NTH[d.n]} to ${d.a}.`],
     result: [d => { const { m, s, q } = clock(d.time); return `${d.a} wins on ${d.horse}. The time, ${m ? `${NUM[m]} minute ` : ''}${s} point ${String(q).padStart(2, '0')}.`; }],
     table: [d => `After ${NUM[d.n]} ${d.n === 1 ? 'race' : 'races'}, ${d.a} leads the cup with ${d.m} points.`], level: [d => `After ${NUM[d.n]} ${d.n === 1 ? 'race' : 'races'}, ${d.a} and ${d.b} are level on ${d.m} points!`],
     champion: [d => `The Happy Valley Cup goes to ${d.a}!`],
