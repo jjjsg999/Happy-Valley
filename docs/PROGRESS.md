@@ -40,6 +40,8 @@ Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse
 - 21 (caller), first run: the greeting by name was skipped, because this machine was slow to start the race. Measured apart from the test: the big screen draws one or two pictures a second here, so the greeting's two-second slot holds two or three chances, and one slow picture can miss it. It was said in all five races measured. The check allows it to be missing only if the welcome really ended less than 3.6 s before the off.
 - 21, second run without a change: the greeting was there, but with a voice that never reports its end there was one sentence in 14 s, not two. That race was started at five times its speed. Measured apart from the test, at both speeds and in five races, the caller went on after 7 to 10 s every time. The check now runs that race at its real speed, with the same requirement.
 
+All 22 checks have passed on this version, 19 of them in one run and three after their tests were corrected. No game code changed in between. The version that was live before is the branch `backup-2026-12-24` (`c3c08be`).
+
 ## Version 3: choices made
 - The horses are a stable of twelve, four for each style, with two new names: Dragon Boat 龍舟 and Firecracker 炮仗.
 - Your own row in the waiting room leads to your jacket, and to *Ride or watch*. That keeps the buttons that matter in view.
