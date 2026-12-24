@@ -38,3 +38,16 @@ Also untried on any real phone. Each line needs a person to judge it.
 - [ ] **Leaving and returning in a cup:** lock a phone while picking and between races. The same rider and points come back.
 - [ ] **Old page:** a phone that had version 1 open before the update is told to reload.
 - [ ] **Smooth and cool:** the finish by the crowd and the podium run without stutter; battery and heat after a cup of five are acceptable.
+
+# Big screen checklist
+
+A laptop connected to a television, and the riders' phones. Untried so far.
+
+- [ ] **Joining:** a phone can scan the code from the sofa. The first phone can choose the race and start it.
+- [ ] **Smooth:** the TV view, and the split screen with four riders, on the laptop you will really use.
+- [ ] **Readable** from the sofa: names, places, the running order, the standings.
+- [ ] **Cameras:** can everyone follow the race and find their own horse? Is any shot too short, too long or confusing?
+- [ ] **In step:** the television and the phones seem to show the same moment. Many televisions add a delay; *Game mode* in the television's own menu usually shortens it.
+- [ ] **Sound** comes from the television and not from the phones, and comes back on the phones when the laptop leaves.
+- [ ] **A cup of three** with the big screen on throughout, up to the podium.
+- [ ] **The laptop stays awake** for the whole cup.

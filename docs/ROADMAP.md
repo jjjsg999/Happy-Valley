@@ -18,6 +18,7 @@ Passing automated checks. Not yet tried on a real phone.
 | Learning | Coaching from the horse, and a short report |
 | Cup | Three or five races, any horse every time, fixed or random order, gate choice, steady AI rivals, table, podium |
 | Feel | Sounds with a switch, a clear message when a phone cannot show 3D |
+| Big screen | A computer joins a room only to watch, for a television in the living room: TV view or split screen (`docs/BIG-SCREEN.md`) |
 
 ## Later: interesting, kept out to keep the design simple
 | Idea | Notes |
@@ -29,5 +30,5 @@ Passing automated checks. Not yet tried on a real phone.
 | Weather forecast | Shown before the pick. Certain in Normal, a chance in Expert |
 | Sha Tin dirt track | Sheltering behind costs you because of flying dirt. Leaders were far too strong in the first trial (24 to 33% of wins each) |
 | Wet dirt | Leaders gain a lot. Needs the dirt track first |
-| Big PC screen | Waits until the owner brings it up again |
+| Spoken commentary on the big screen | Phase 2 of `docs/BIG-SCREEN.md`. Waits until the owner has tried phase 1 |
 | Music, two new styles (runaway, late starter), your own named horse with colours and trophies, riders' names on their breeches | Ideas |

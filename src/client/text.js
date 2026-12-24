@@ -56,7 +56,7 @@ const en = {
   screenTip: 'Big screen: open this page on a computer, choose “Watch on this screen” and type the code.', screenOn: 'The big screen is on. The sound comes from there.', screensFull: 'This race already has four big screens. Close one to add this one.',
   tv: {
     join: 'Join the race', scan: 'Scan with your phone, or open', code: 'Race code', room: 'Room for one more', preparing: 'Getting ready', ready: 'Ready', starts: who => `${who} starts the race`, first: 'The first phone to join starts the race',
-    race: 'Race', off: 'Off!', view: 'TV view', split: 'Split screen', full: 'Full screen', leave: 'Leave', keys: 'V changes the view · F full screen · M sound',
+    off: 'Off!', view: 'TV view', split: 'Split screen', full: 'Full screen', leave: 'Leave', keys: 'V changes the view · F full screen · M sound',
     picking: 'Riders are picking their horses', clock: 'Time to pick', sound: 'Press any key for sound', resting: 'Resting. Press any key to open the race again.', hurry: 'Riders tap Next race on their phones', hurryLast: 'Riders tap To the podium on their phones',
   },
 };
@@ -114,7 +114,7 @@ const zh = {
   screenTip: '大螢幕：在電腦打開此網頁，選擇「在此螢幕觀看」，然後輸入代碼。', screenOn: '大螢幕已連接，聲音由大螢幕播放。', screensFull: '這場賽事已有四個大螢幕，請先關閉一個。',
   tv: {
     join: '加入賽事', scan: '用手機掃描，或打開網址', code: '賽事代碼', room: '還有空位', preparing: '準備中', ready: '已準備', starts: who => `由${who}開始比賽`, first: '最先加入的手機負責開始比賽',
-    race: '賽事', off: '開閘！', view: '電視畫面', split: '分割畫面', full: '全螢幕', leave: '離開', keys: 'V 鍵轉換畫面 · F 鍵全螢幕 · M 鍵聲音',
+    off: '開閘！', view: '電視畫面', split: '分割畫面', full: '全螢幕', leave: '離開', keys: 'V 鍵轉換畫面 · F 鍵全螢幕 · M 鍵聲音',
     picking: '騎師選馬中', clock: '選馬時間', sound: '按任何鍵開啟聲音', resting: '休息中，按任何鍵重新打開賽事。', hurry: '請在手機點按「下一場」', hurryLast: '請在手機點按「前往頒獎台」',
   },
 };

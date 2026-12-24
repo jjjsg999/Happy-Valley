@@ -69,7 +69,7 @@ export class BigScreen {
     this.riders = riders = riders.map(q => ({ ...q, name: q.name || `${EN.defaultName} ${ZH.defaultName}` })); this.race = race; this.others = others || EN.horses.map((en, i) => ({ en, zh: ZH.horses[i] })); this.names = this.others.map((n, i) => who(i)?.name || n.en);
     this.dir = new Director(c); this.marks = [1200, 800, 400, 0].filter(m => m < c.len); this.passed = 0; this.was = 0; this.mark = null; this.official = null; this.shown = null; this.boardAt = null; this.shot = null; this.screenAt = -9; this.cams.forEach(q => { q.userData = {}; });
     this.gate.root.visible = true; this.world.horses.forEach(h => { h.root.visible = true; }); G.side.innerHTML = ''; G.board.classList.remove('on');
-    G.title.querySelector('b').textContent = PLACE(c).join(' '); G.title.querySelector('i').innerHTML = race.of > 1 ? both(t => t.raceOf(race.no, race.of)) : both(t => t.tv.race); G.title.querySelector('span').innerHTML = `${c.len} m · ${both(t => t.times[time])}`;
+    G.title.querySelector('b').textContent = PLACE(c).join(' '); G.title.querySelector('i').innerHTML = race.of > 1 ? both(t => t.raceOf(race.no, race.of)) : both(t => t.games.single); G.title.querySelector(':scope > span').innerHTML = `${c.len} m · ${both(t => t.times[time])}`;
     G.tag.innerHTML = race.of > 1 ? final ? both(t => t.cupFinal) : both(t => t.raceOf(race.no, race.of)) : PLACE(c).join(' '); G.secs.innerHTML = ''; G.board.innerHTML = '';
     // the map: the whole course, and in red what is still to run
     const m = mapPath(c), pts = m.d.slice(1).split('L').map(q => q.split(' ').map(Number)); this.pts = pts; G.map.querySelector('svg').innerHTML = `<path d="${m.d}" fill="none" stroke="#0b1524" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${m.d}" fill="none" stroke="#bfe3cf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path class="left" fill="none" stroke="#e02d2d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g class="post"><circle cx="${m.end[0]}" cy="${m.end[1]}" r="4.6" fill="#ffcf1f" stroke="#0b1524"/></g><circle class="lead" r="4.4" fill="#fff" stroke="#0b1524" stroke-width="1.4"/>`;
@@ -202,11 +202,14 @@ export class BigScreen {
   // ---- the podium ----
   podium(top) { // the first three riders of the cup
     this.endPodium(); this.as('podium'); this.gate.root.visible = false; this.world.sprintPost.visible = false; this.shot = null; const colour = r => r.person ? RIDER_COLOURS[r.colour] : BOT_COLOURS[r.bot]; this.pod = new Podium(this.world, this.c, top.map(r => ({ colour: colour(r) }))); this.top = top;
-    this.$.tags.innerHTML = top.map((r, k) => `<div style="--c:${colour(r)}"><small>${both(t => t.places[k])}</small><b>${r.person ? esc(riderName(r)) : both(t => t.rivals[r.bot])}</b><span></span></div>`).join('');
+    this.$.tags.innerHTML = top.map((r, k) => `<div style="--c:${colour(r)}"><small>${both(t => t.places[k])}</small><b class="two">${r.person ? esc(riderName(r)) : both(t => t.rivals[r.bot])}</b><span></span></div>`).join('');
   }
   podiumFrame(t) {
     if (!this.pod || !this.w) return; const r = this.r, cam = this.cams[0]; cam.near = 0.1; r.info.reset(); const spots = this.pod.draw(cam, this.w, this.h, t, 0.9); r.setScissorTest(false); r.setViewport(0, 0, this.w, this.h); r.render(this.world.scene, cam); this.count();
-    [...this.$.tags.children].forEach((e, k) => { const q = spots[k], u = Math.max(0, Math.min(1, (t - RISE[k] - 1.2) / 1.2)); e.style.visibility = q.up >= 0.6 ? '' : 'hidden'; e.style.left = q.x + 'px'; e.style.top = q.y + 'px'; e.lastChild.textContent = EN.points(Math.round(this.top[k].points * u)); });
+    // Second and third grow outwards from their horses, and the champion's name moves up if one of them would cover it.
+    const tags = [...this.$.tags.children], in_ = this.w * 0.045, box = tags.map((e, k) => ({ e, w: e.offsetWidth, h: e.offsetHeight, x: k === 1 ? Math.max(spots[k].x, spots[k].x - in_ + e.offsetWidth / 2) : k === 2 ? Math.min(spots[k].x, spots[k].x + in_ - e.offsetWidth / 2) : spots[k].x, y: spots[k].y, up: spots[k].up >= 0.6 }));
+    for (const o of box.slice(1)) if (o.up && Math.abs(o.x - box[0].x) < (o.w + box[0].w) / 2 + 6) box[0].y = Math.min(box[0].y, o.y - o.h - 6);
+    box.forEach((q, k) => { const u = Math.max(0, Math.min(1, (t - RISE[k] - 1.2) / 1.2)); q.e.style.visibility = q.up ? '' : 'hidden'; q.e.style.left = q.x + 'px'; q.e.style.top = Math.max(q.h + 6, q.y) + 'px'; q.e.lastChild.textContent = EN.points(Math.round(this.top[k].points * u)); });
   }
   endPodium() { this.pod?.dispose(); this.pod = null; }
 }

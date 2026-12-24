@@ -17,7 +17,7 @@ Adds to `docs/SPEC.md`. Where the two differ, this file wins. Everything not men
 | Fixed course order at first, with an option to randomise | |
 | Beginners learn from coaching during the race and a short report after it | No points for it. Nothing that punishes the player |
 | A podium for 1st, 2nd and 3rd | |
-| Rain and the PC big screen wait | Do not build them |
+| Rain waits | Do not build it. The PC big screen, which waited too, is now `docs/BIG-SCREEN.md` |
 
 ## Rules
 `next/race.js`, `cup.js`, `track.js`, `coach.js` and `photo.js` are tuned and proven: read `next/README.md`. Copy them to `src/shared/`. Their numbers and behaviour do not change.
@@ -101,4 +101,4 @@ In the lobby the host chooses *Single race* (and a course; Happy Valley 1200 m a
 - A page older than the server (left open since version 1) is told to reload, or reloads itself once.
 
 ## Not in version 2
-Everything under *Later* in `docs/ROADMAP.md`: any rain or wet ground, the dirt track, the big PC screen, music, new styles, a named horse of your own, riders' names on their breeches. Also no accounts, leaderboards, chat, or betting of any kind.
+Everything under *Later* in `docs/ROADMAP.md`: any rain or wet ground, the dirt track, music, new styles, a named horse of your own, riders' names on their breeches. Also no accounts, leaderboards, chat, or betting of any kind.
