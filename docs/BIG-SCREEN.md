@@ -7,7 +7,7 @@ A computer, usually a laptop connected to a television, that only watches, so th
 - **Show a code to scan** opens a room. The screen shows a QR code, the address and the four letters. The first phone to join is the host.
 - Or type the code of a room that is already open. This works at any moment, also in mid-race.
 - `?screen=CODE` in the address brings a reloaded computer back to its room.
-- A group's own race has no code. On a computer, the Happy Valley card in the group's J Games Library has a **Big screen** button (`#g.<key>.tv`). A computer that has used it once also has **Show our race** in the menu above.
+- A group's own race has no code. On a computer, the Happy Valley card in the group's J Games Library has a **Big screen** button (`#g.<key>.tv`). The address then changes to `#r.<the room's name>.tv`, without the key, because a television may show the address bar to the whole room. A computer that has used it once also has **Show our race** in the menu above.
 - A screen takes no riding place. It sends nothing that can change a race: the room ignores everything from it except `away`, `leave` and `ping`. At most four screens watch one room.
 - *Ride alone* runs only on the phone, so it cannot be watched. To be watched alone, create a race and start it with one rider.
 

@@ -30,7 +30,11 @@ Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse
 One private link for a group of friends. They choose a name once in the library, and a tap on the card goes straight into the group's race.
 - **Only added to.** On a phone that has never opened a group's link, every screen, address and message was compared step by step with the version before (codes, QR code, links, *Ride alone*, big screen): no difference. A phone that has opened one gets three extra things: *Join our race* and *All games* on the front page, and on a computer *Show our race*.
 - From the library you ride by default. Riding or watching, the jacket and the name can be changed in the waiting room, as before. The first visit still asks for a language.
-- The QR code in the group's waiting room is the group's link without a name, so a friend who scans it is asked for a name and a jacket.
+- The QR code in the group's waiting room, *Copy link*, the big screen's QR code and the address bar hold a **guest link**, `#r.<the room's name>`. A friend who scans it is asked for a name and a jacket, then joins. The link does not contain the group's key and the key cannot be worked out from it. Nothing about the group or its library is stored or shown on a guest's phone.
+  - Until later on 25 December 2026 all four held the key itself, and a guest's phone kept it and showed *All games*. A phone that scanned one of those still has the key.
+  - A phone of the group that opens the guest link joins as the person it knows. A phone of another group is a guest here and keeps its own group.
+  - The guest link stays the same for as long as the group keeps its key, so it also works for later races.
+  - A guest who leaves, or who is told that the race is full, scans the code again.
 - The same person on a second phone takes their horse along, and the first phone is told. Phones that came by the QR code have no number, so they are recognised only by the phone, as before.
 - Whoever opens the race starts with their own last choices of course and mode.
 - The room keeps nothing: when everyone has gone, the next person finds a fresh one.
