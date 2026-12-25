@@ -7,6 +7,7 @@ import { makeCup, cupEntries, cupTimes, scoreRace, autoPick, standings, isOver }
 import { makeField, RIDERS_MAX, START_EFFORT } from './field.js';
 import { drawHorses, drawJockeys, readyJacket } from './stable.js';
 import { parse, VERSION } from './protocol.js';
+import { isGroup } from './group.js';
 
 export const TICK = 1 / 30, SNAP_EVERY = 2;       // simulate at 30 Hz, send at 15 Hz
 export const COUNTDOWN = 7;                       // 4 s to read the entry list, then 3, 2, 1
@@ -26,7 +27,8 @@ export class Room {
   // looks: random numbers for horses and jockeys. Kept apart from rnd, so that who rides what never changes a race.
   constructor({ send, rnd = Math.random, looks = Math.random, code = '', local = false, testing = false }) {
     Object.assign(this, { send, rnd, looks, code, local, testing });
-    this.members = []; // in join order: {id, token, name, style, role, jacket, ready, cid, away, seen, with}. with: the jockey a spectator was with last
+    this.group = isGroup(code); // a group's own race, where people have a number that stays the same
+    this.members = []; // in join order: {id, token, person, name, style, role, jacket, ready, cid, away, seen, with}. with: the jockey a spectator was with last
     this.conns = new Map(); // cid -> {tokens, at}
     this.screens = new Map(); // big screens that only watch: cid -> {seen, away}. They take no riding place and never hold a room open
     this.settings = { game: 'single', course: 'valley1200', time: 'night', mode: 'normal', random: false };
@@ -85,9 +87,13 @@ export class Room {
   join(cid, m, now) {
     if (this.byCid(cid)) return;
     if (m.v < VERSION) return this.tooOld(cid, m);
-    let p = this.members.find(q => q.token === m.token);
+    let p = this.members.find(q => q.token === m.token); const person = this.group ? m.person : null;
+    if (!p && person && (p = this.members.find(q => q.person === person))) { // the same person, on another phone or in another tab
+      if (m.back && p.cid) return this.send(cid, { k: 'moved' }); // a phone that lost its line does not take the horse back from the one they use now
+      p.token = m.token;
+    }
     if (p) { // the same phone coming back
-      const old = p.cid; p.cid = cid; p.seen = now; if (old && old !== cid) this.conns.delete(old);
+      const old = p.cid; p.cid = cid; p.seen = now; if (old && old !== cid) { if (this.group) this.send(old, { k: 'moved' }); this.conns.delete(old); }
       if (this.phase === 'lobby') { p.name = m.name || p.name; p.away = false; p.role = m.role; p.jacket = m.jacket || p.jacket; }
       else this.comeBack(p, false);
     } else {
@@ -95,13 +101,18 @@ export class Room {
       if (this.members.length && m.create) return this.send(cid, { k: 'taken' });
       if (this.members.length >= RIDERS_MAX) return this.send(cid, { k: 'full' });
       const colour = [0, 1, 2, 3].find(k => !this.members.some(q => q.colour === k));
-      p = { id: this.nextId++, colour, token: m.token, name: m.name, style: m.style, role: m.role, jacket: m.jacket || readyJacket(colour), ready: false, cid, away: false, seen: now, with: null };
+      p = { id: this.nextId++, colour, token: m.token, person, name: m.name, style: m.style, role: m.role, jacket: m.jacket || readyJacket(colour), ready: false, cid, away: false, seen: now, with: null };
       this.members.push(p);
     }
     this.emptyAt = null;
     if (!this.members.some(q => q.id === this.hostId)) this.hostId = p.id;
     this.lobby();
     if (this.race && this.involved(p)) this.send(cid, this.startMessage(p)); else this.cupState();
+  }
+  // For J Games Library: who is here, and who has a horse in the race that is running. It only looks. m: their number in the group
+  peek(now) {
+    const here = q => this.here(q) && now - q.seen <= SILENT_LOBBY;
+    return { phase: this.phase === 'lobby' ? 'lobby' : 'play', people: this.members.filter(here).map(q => ({ m: q.person, name: q.name })), seated: this.members.filter(q => q.person && this.involved(q)).map(q => q.person) };
   }
   // ---- a big screen, watching ----
   // create: open an empty room, which the first phone to join then hosts.
