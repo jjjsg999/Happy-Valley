@@ -18,7 +18,7 @@ import { makeControls, lockPage } from './controls.js';
 import { Local, Alone, Shared, Watched } from './sessions.js';
 import { Net } from './net.js';
 import { isGroup } from '../shared/group.js';
-import { ours, findGroup, address, LIBRARY } from './group.js';
+import { ours, isOurs, findGroup, address, LIBRARY } from './group.js';
 import { makeSound, renderPeak } from './sound.js';
 import { T, TEXT, LANGUAGES, HTML_LANG, language, useLanguage, guessLanguage, mood, coachLine } from './text.js';
 
@@ -125,10 +125,10 @@ async function watchRoom(code, how = {}, full = true) {
     } });
 }
 const who = () => ({ name, style, token, role, jacket });
-const member = () => ours.person ? { ...who(), token: `${token}-${ours.person.id}`, person: ours.person.id, back: !!net?.joined } : who(); // in the group's own race: the same person on any phone
+const member = code => isOurs(code) && ours.person ? { ...who(), token: `${token}-${ours.person.id}`, person: ours.person.id, back: !!net?.joined } : who(); // in the group's own race: the same person on any phone
 function enter(code, how = {}) {
   net?.close(); lobby = null; cup = null; sendPrefs = !!how.create || isGroup(code); note(T.connecting);
-  net = new Net(code, isGroup(code) ? member : who, how, { // with no name, each phone shows "Rider" in its own language
+  net = new Net(code, () => member(code), how, { // with no name, each phone shows "Rider" in its own language
     message: received,
     lost: () => note(T.lost),
     unreachable: () => { net = null; home(T.noServer); },
@@ -261,7 +261,7 @@ function showLobby() {
     return showBackdrop(nextRace());
   }
   const again = screen === 'lobby' && panel.dataset.code === lobby.code && $('riders');
-  const url = location.origin + address(lobby.code), grouped = isGroup(lobby.code);
+  const url = location.origin + address(lobby.code), grouped = isGroup(lobby.code), family = isOurs(lobby.code); // a guest is told nothing about the group's library
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   const qrBox = h('div', { className: 'qr', role: 'img', 'aria-label': url }); qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); // our own address only
   const copy = button(T.copy, 'btn', async () => { try { await navigator.clipboard.writeText(url); copy.textContent = T.copied; } catch { copy.textContent = T.copyFail; } }, { id: 'copy' });
@@ -284,13 +284,13 @@ function showLobby() {
       me.host && button(lobby.game === 'single' ? T.start : T.startCup, 'main', () => net.send({ k: 'start' }), { id: 'start', disabled: !all })),
     (!me.host || !all) && h('p', { textContent: all ? T.waitHost : riding.length ? T.waitReady : T.needRider }),
   ];
-  actions.push(h('p', { className: 'hint', id: 'screentip', textContent: `📺 ${lobby.screens ? T.screenOn : grouped ? T.screenOurs : T.screenTip}` }));
+  if (lobby.screens || !grouped || family) actions.push(h('p', { className: 'hint', id: 'screentip', textContent: `📺 ${lobby.screens ? T.screenOn : grouped ? T.screenOurs : T.screenTip}` }));
   if (again) { // only the parts that change are redrawn, so a name being typed is not interrupted
     $('riders').replaceWith(riders); $('actions').replaceChildren(...actions.filter(Boolean)); fitNames(); return;
   }
   // someone who came straight in by link has not been asked for a name yet
   const nameBox = !name && h('label', { id: 'namebox' }, h('b', { textContent: T.nameLabel }), nameInput(() => net.send({ k: 'name', name })));
-  show('lobby', h('div', { className: 'share' }, h('div', {}, grouped ? h('h2', { id: 'roomcode', textContent: T.ours }) : h('div', { className: 'code', id: 'roomcode', textContent: lobby.code }), h('p', { className: 'hint', textContent: grouped ? T.shareOurs : T.shareHint }), h('div', { className: 'row' }, copy, button(T.home, 'btn', () => home(), { id: 'back' }))), qrBox),
+  show('lobby', h('div', { className: 'share' }, h('div', {}, grouped ? h('h2', { id: 'roomcode', textContent: T.ours }) : h('div', { className: 'code', id: 'roomcode', textContent: lobby.code }), h('p', { className: 'hint', textContent: family ? T.shareOurs : grouped ? T.shareGuest : T.shareHint }), h('div', { className: 'row' }, copy, button(T.home, 'btn', () => home(), { id: 'back' }))), qrBox),
     nameBox, riders, h('div', { id: 'actions' }, ...actions.filter(Boolean)));
   panel.dataset.code = lobby.code; showBackdrop(nextRace());
 }
@@ -594,22 +594,23 @@ document.addEventListener('visibilitychange', () => {
   if (net && !solo()) { if (racing) session?.resync(); if (net.ws) net.ping(); else net.open(); }
 });
 addEventListener('pagehide', () => controls.release());
-addEventListener('hashchange', () => { if (location.hash.startsWith('#g.')) location.reload(); }); // a group's link opened in a page that is already here
+addEventListener('hashchange', () => { if (/^#[gr]\./.test(location.hash)) location.reload(); }); // a group's link or a guest link opened in a page that is already here
 
 // ---- start ----
 (async () => {
   await Promise.race([document.fonts.load('20px "Titan One"'), new Promise(r => setTimeout(r, 1000))]).catch(() => {});
   const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   const watching = (new URLSearchParams(location.search).get('screen') || '').toUpperCase(), said = stored(sessionStorage, 'hv-say'); store(sessionStorage, 'hv-say', '');
-  const group = await findGroup(), back = stored(sessionStorage, 'hv-in') === (group ? ours.code : room);
-  const intoOurs = () => enter(ours.code, { link: true });
-  if (group && ours.person?.name) { name = ours.person.name; store(localStorage, 'hv-name', name); } // the name they chose in J Games Library
-  const begin = () => { if (CODE_RE.test(watching)) return watchRoom(watching, { link: true }, false); if (group === 'screen') return watchRoom(ours.code, { link: true }, false); home(said);
-    if (group) { if (back) return intoOurs(); if (ours.person) { role = 'jockey'; return intoOurs(); } return dressing(intoOurs, { joining: true, code: ours.code }); } // from the library, straight in. By the QR code, the phone does not know who they are yet
+  const group = await findGroup(), back = stored(sessionStorage, 'hv-in') === (group ? group.code : room), mine = !!group && isOurs(group.code) && ours.person; // mine: who they are in the group, if this phone knows
+  if (group) history.replaceState(null, '', address(group.code, { as: group.screen ? 'screen' : 'room', testing })); // the private link has been read: from here on the address is one that may be shared
+  const into = () => enter(group.code, { link: true });
+  if (mine?.name) { name = mine.name; store(localStorage, 'hv-name', name); } // the name they chose in J Games Library
+  const begin = () => { if (CODE_RE.test(watching)) return watchRoom(watching, { link: true }, false); if (group?.screen) return watchRoom(group.code, { link: true }, false); home(said);
+    if (group) { if (back) return into(); if (mine) { role = 'jockey'; return into(); } return dressing(into, { joining: true, code: group.code }); } // from the library, straight in, and also by the guest link on a phone of the group. A guest is asked for a name and a jacket
     if (CODE_RE.test(room)) { if (back) enter(room, { link: true }); else dressing(() => enter(room, { link: true }), { joining: true, code: room }); } }; // a shared link asks who you are and what you wear; a reload comes straight back to the same horse
   const chosen = stored(localStorage, 'hv-lang');
   speak(LANGUAGES[chosen] ? chosen : guessLanguage(navigator.languages));
-  if (LANGUAGES[chosen] || CODE_RE.test(watching) || group === 'screen') begin(); else setup(begin, !CODE_RE.test(room) && !group); // the first visit asks for a language and a name
+  if (LANGUAGES[chosen] || CODE_RE.test(watching) || group?.screen) begin(); else setup(begin, !CODE_RE.test(room) && !group); // the first visit asks for a language and a name
   requestAnimationFrame(loop);
 })();
 
