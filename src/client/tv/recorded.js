@@ -20,7 +20,7 @@ export async function unzip(file) { // file: an ArrayBuffer. Gives a Map from ea
 }
 // How a typed name is looked up: without emoji and signs, and small and capital letters are the same.
 export const plain = name => String(name ?? '').normalize('NFKC').replace(/[^\p{L}\p{N}\p{M}\s'’.-]/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
-const isName = /^([a-z]\d+)-([cx])$/;                     // r0-c: a name, calm. r0-x: lively
+const now = () => performance.now() / 1000, isName = /^([a-z]\d+)-([cx])$/;                     // r0-c: a name, calm. r0-x: lively
 
 export class Pack {
   static async open(file) {
@@ -79,10 +79,11 @@ export class Recorded {
   play(parts) {
     const line = this.sound.line; if (!line) return false; if (this.said) this.stop(); const { ctx, out } = line, gain = ctx.createGain(), from = ctx.currentTime + 0.02, sources = []; let t = from; gain.gain.value = LEVEL; gain.connect(out);
     for (const p of parts) { const s = ctx.createBufferSource(); s.buffer = this.paced(p, ctx); s.connect(gain); s.start(t); t += s.buffer.duration + (p.stop ? REST / this.speed : 0); sources.push(s); }
-    this.said = { ctx, gain, sources, from, until: t, clips: parts.map(p => p.id) }; this.spoken++; return true;
+    this.said = { ctx, gain, sources, from, until: t, asked: now(), clips: parts.map(p => p.id) }; this.spoken++; return true;
   }
   paced({ pack, id, sound }, ctx) { if (this.speed === 1) return sound; const k = `${id} ${this.speed}`; let b = pack.clips.get(k); if (!b) { const d = stretch(sound.getChannelData(0), this.speed, sound.sampleRate); b = ctx.createBuffer(1, d.length, sound.sampleRate); b.copyToChannel(d, 0); pack.clips.set(k, b); } return b; }
-  get busy() { const q = this.said; if (q && q.ctx.currentTime >= q.until) { this.said = null; q.gain.disconnect(); } return !!this.said; }
+  // Looked at about ten times a second. If the computer's sound stands still (no loudspeaker any more, or no time for it), the sentence is given up and holds nothing up.
+  get busy() { const q = this.said; if (q && q.ctx.currentTime >= q.until) { this.said = null; q.gain.disconnect(); } else if (q && now() - q.asked > (q.until - q.from) * 1.5 + 1.5) this.stop(); return !!this.said; }
   stop() { const q = this.said; if (!q) return; this.said = null; try { q.gain.gain.setTargetAtTime(0, q.ctx.currentTime, 0.012); for (const s of q.sources) s.stop(q.ctx.currentTime + 0.07); } catch {} }
 }
 

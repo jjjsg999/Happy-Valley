@@ -42,6 +42,10 @@ test('a clip that is missing never leaves a hole: another wording is used, or no
   const bad = LIST.pieces.find(q => q.text === '帶頭，' && q.mood === 'calm').id, r = await voice(buffer(everything({ without: q => q.id === bad }))), s = speaker(r, RIVALS.map((t, i) => runner(t, i))); await new Promise(f => setTimeout(f, 20));
   for (let k = 0; k < 6; k++) { const t = r.tell(s, call('order', [0, 1, 2])); assert.ok(t && !t.includes('帶頭'), t); } const none = await voice(buffer(everything({ without: q => q.text.includes('落斜') }))); assert.equal(none.tell(speaker(none, RIVALS.map((t, i) => runner(t, i))), call('dip')), null);
 });
+test('if the computer’s sound stands still, the sentence is given up', async () => {
+  const r = await voice(), s = speaker(r, RIVALS.map((t, i) => runner(t, i))), real = performance.now.bind(performance); let skip = 0; performance.now = () => real() + skip;
+  try { clock = 50; assert.ok(r.tell(s, call('dip'))); const long = r.said.until - r.said.from; skip = (long * 1.4 + 1) * 1000; assert.ok(r.busy, 'a little late is no reason'); skip = (long * 1.5 + 2) * 1000; assert.ok(!r.busy); } finally { performance.now = real; }
+});
 test('faster and slower keep the pitch', () => {
   const rate = 32000, d = Float32Array.from({ length: rate }, (_, i) => Math.sin(2 * Math.PI * 220 * i / rate)), crossings = q => { let n = 0; for (let i = 1; i < q.length; i++) if (q[i - 1] < 0 && q[i] >= 0) n++; return n / (q.length / rate); };
   for (const speed of [0.85, 1.2]) { const q = stretch(d, speed); assert.ok(Math.abs(q.length / rate - 1 / speed) < 0.03, `${speed}: ${q.length / rate} s`); assert.ok(Math.abs(crossings(q) - 220) < 5, `${speed}: ${crossings(q)} Hz`); assert.ok(Math.max(...q.slice(2000, -2000).map(Math.abs)) < 1.15); } assert.equal(stretch(d, 1), d); assert.ok(stretch(new Float32Array(200), 1.2).length > 0);

@@ -49,7 +49,7 @@ try {
   // ---- the front page knows the group ----
   await ann.click('#back'); await onScreen(ann, 'home'); assert.equal(await ann.evaluate(() => location.hash), ''); assert.match(await ann.getAttribute('#library', 'href'), new RegExp(`j-games-library.*#g\\.${key}$`)); await sleep(500); await shot(ann, 'group-home');
   // ---- a phone of the group opens its own guest link: it is still that person ----
-  await ann.evaluate(h => { location.hash = h; }, `#r.${room}`); s = await until(ann, q => q.screen === 'lobby' && q.riders?.length === 2, 'the race again, by the guest link'); assert.deepEqual(names(s), ['Ben', '阿安']);
+  await Promise.all([ann.waitForEvent('load'), ann.evaluate(h => { location.hash = h; }, `#r.${room}`)]); s = await until(ann, q => q.screen === 'lobby' && q.riders?.length === 2, 'the race again, by the guest link'); assert.deepEqual(names(s), ['Ben', '阿安']);
   const again = await phone(b, 'Ann, second phone', { ...small, ...as(1, '阿安') }); await onScreen(again, 'lobby'); await until(ann, q => q.screen === 'home' && /another phone/.test(q.note), 'the first phone to be told: the guest link had kept her number'); assert.equal((await state(again)).riders.length, 2); await again.click('#back'); await onScreen(again, 'home');
   // ---- a phone of another group is a guest here, and keeps its own group ----
   const other = 'zzzz2222yyyy'; await again.evaluate(k => localStorage.setItem('hv-group', JSON.stringify({ key: k, person: { id: 1, name: 'Zoe' } })), other); await again.goto('about:blank'); await again.goto(`${URL_}/${guest().query}`); await onScreen(again, 'dressing'); await again.fill('#name', 'Zoe'); await again.click('#joinrace'); await onScreen(again, 'lobby');

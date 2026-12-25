@@ -34,6 +34,11 @@ Built on the branch `recorded-voice`. **Not published: the owner hears the real 
 | Our own names, kept on one computer | Done | `tests/browser/recorded.mjs`: no request leaves the page, and the names are in neither the page nor its local storage |
 | As before without the clips | Done | The same test, and `tests/browser/caller.mjs` |
 
+**Verify.** 21 of 24 checks passed in one run. The other three passed after these changes, together with 3, 4, 16 and 24 again:
+- 21 (a group's own race): the test read the page while it was reloading.
+- 22 (caller): it counted 15 sentences where it wanted more than 15. The caller looks up once a picture, so the test now goes by how many pictures this machine draws.
+- 23 (recorded caller): the sound stood still on this slow machine and the caller waited for it. **A change in the game:** a sentence that takes one and a half times as long as it should is given up, as with the browser's voice.
+
 Not tested: the real clips. How the joins, the loudness beside the crowd (`LEVEL` in `recorded.js`) and the names sound can only be judged by ear.
 
 ## A group's own race, from J Games Library (25 December 2026)
