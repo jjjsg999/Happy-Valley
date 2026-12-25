@@ -38,7 +38,8 @@ One private link for a group of friends. They choose a name once in the library,
 - The same person on a second phone takes their horse along, and the first phone is told. Phones that came by the QR code have no number, so they are recognised only by the phone, as before.
 - Whoever opens the race starts with their own last choices of course and mode.
 - The room keeps nothing: when everyone has gone, the next person finds a fresh one.
-- `backup-2026-12-25-before-library` is the version before this.
+- `backup-2026-12-25-before-library` is the version before this. `backup-2026-12-25-before-guest-link` has the family race, but still shares the key.
+- The guest link: 22 of the 23 checks passed in one run. 22 (caller) counted 15 sentences in the first minute, one too few, on this slow machine, and passed when run again without a change, with 27 in the race. `tests/valley.py` from the library's repository passes too. The new `tests/browser/group.mjs` fails on the version before, as it should.
 - Not tested: real phones, and a real television.
 
 ## Version 3: not tested
