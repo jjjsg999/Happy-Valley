@@ -1,6 +1,6 @@
 // The recorded Cantonese caller: which clips it needs, and how a sentence is put together from them.
 // A sentence from src/client/tv/calls.js is cut at the names. The names are recorded once in each mood, and so is every piece of text between them.
-// Used by voice/list.mjs, which writes the list for the recording, and later by the big screen.
+// Used by voice/list.mjs, which writes the list for the recording, and by recorded.js, which plays the clips.
 export const CALM = 'calm', LIVELY = 'lively';
 // Each kind of call has one mood, the one it has in nearly every race. Calm lines are made in way Y, lively ones (building and shouting) in way X.
 export const MOOD = Object.fromEntries([

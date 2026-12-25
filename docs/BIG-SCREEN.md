@@ -40,6 +40,10 @@ While a screen is on, the race's sound comes only from it: phones go quiet and h
 
 ## Phase 2: spoken commentary
 1. **A good caller, with the browser's own voice:** built in version 3, in both languages. See section 5 of `docs/SPEC-3.md`. `src/shared/caller.js` decides what to say and when, `src/client/tv/calls.js` has the words, `voice.js` speaks them, and `commentator.js` keeps them in time with the pictures. **C** changes the caller: Cantonese, English, off.
+   - **The recorded voice** (Cantonese only). If there is a zip file in `src/client/tv/pack/`, the big screen loads it in the waiting room and `recorded.js` says each sentence by joining clips: the names, and the pieces between them (`pieces.js`). The caller's judgement and words are the same. English, a browser that has not finished loading, and a build without the file use the browser's voice, and never both in one race. A sentence with a missing clip is said in another wording, or not at all.
+   - **To put a new pack in:** `node voice/check.mjs caller-pack.zip`, copy it to `src/client/tv/pack/caller-pack.zip`, run checks 22 to 24.
+   - **Our names.** The owner's own people are recorded in a second file, which never comes to this repository. On the big screen, *Our names* in the waiting room takes it. It stays in that browser (IndexedDB), is sent nowhere, and *Forget our names* removes it. Everybody else is called by a name from the common list, or by their horse's name.
+   - **S** plays the clips at 0.85, 1 or 1.2 times their speed, at the same pitch.
 2. **Then acted clips**, made in advance in a calm, a building and a shouting version, which the same caller joins together. These are sound files, loaded only by the big screen. A later build: they need a voice service and its key, which must never be in this repository.
 
 Still open for the clips: how they say a name that a player has typed.

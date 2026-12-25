@@ -26,6 +26,16 @@
 
 Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
 
+## The recorded caller: the game's side (25 December 2026)
+Built on the branch `recorded-voice`. **Not published: the owner hears the real voice in a race first.** The clips themselves are being made on the owner's laptop (`docs/VOICE-FULL.md`).
+| Part | State | Proof |
+|---|---|---|
+| Sentences from clips, joined to the millisecond | Done | `tests/unit/recorded.test.mjs`, with tones as long as the voice would take. 48 whole races, cup finals too: nothing missing, the riders greeted before every one, talking 76% of the time, never silent for more than 2.3 s |
+| Our own names, kept on one computer | Done | `tests/browser/recorded.mjs`: no request leaves the page, and the names are in neither the page nor its local storage |
+| As before without the clips | Done | The same test, and `tests/browser/caller.mjs` |
+
+Not tested: the real clips. How the joins, the loudness beside the crowd (`LEVEL` in `recorded.js`) and the names sound can only be judged by ear.
+
 ## A group's own race, from J Games Library (25 December 2026)
 One private link for a group of friends. They choose a name once in the library, and a tap on the card goes straight into the group's race.
 - **Only added to.** On a phone that has never opened a group's link, every screen, address and message was compared step by step with the version before (codes, QR code, links, *Ride alone*, big screen): no difference. A phone that has opened one gets three extra things: *Join our race* and *All games* on the front page, and on a computer *Show our race*.

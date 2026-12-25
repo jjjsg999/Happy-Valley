@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { CALLS, Speaker } from '../src/client/tv/calls.js';
 import { called } from '../next/call-race.mjs';
-import { pieces, nameMark, horseMark, CALM, LIVELY, MOOD } from './pieces.mjs';
+import { pieces, nameMark, horseMark, CALM, LIVELY, MOOD } from '../src/client/tv/pieces.js';
 import { TEXT } from '../src/client/text.js';
 import { NAMES } from './names.mjs';
 

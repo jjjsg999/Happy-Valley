@@ -40,6 +40,7 @@ check('Browser: names and jackets on four phones and a big screen', 'node tests/
 check('Browser: a spectator in a cup of three, and as the host', 'node tests/browser/spectator.mjs');
 check('Browser: a group\'s own race, with no code', 'node tests/browser/group.mjs');
 check('Browser: the race caller, and computers without a voice for it', 'node tests/browser/caller.mjs');
+check('Browser: the recorded caller, and our own names', 'node tests/browser/recorded.mjs');
 stop();
 check('No page errors and no secrets', 'node scripts/secrets.mjs');
 

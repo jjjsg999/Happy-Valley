@@ -14,6 +14,11 @@ import { T, TEXT } from '../text.js';
 import { BigScreen, runnersOf } from './tv.js';
 import { RISE } from '../podium.js';
 import { Commentator } from './commentator.js';
+import { remembered, remember, forget } from './recorded.js';
+
+// The caller's recorded clips, if they are part of this build: any zip file in the folder pack/. A test can ask for a stand-in, or for none.
+const PACK = Object.values(import.meta.glob('./pack/*.zip', { query: '?url', import: 'default', eager: true }))[0] ?? null;
+const packFor = testing => testing && window.__pack !== undefined ? window.__pack : PACK;
 
 const now = () => performance.now() / 1000, EN = TEXT.en, ZH = TEXT.zh;
 const HOLD = { afterResult: 1.4, photo: 6.5, board: 8, podium: 15 }; // seconds each is on the screen before the next one
@@ -25,7 +30,8 @@ export class Watch {
   // how: { create } for a new room, { link } to come back to one. ready(): called once, when the room has let us in. exit(message): back to the front page.
   constructor({ root, code, how = {}, sound, testing = false, ready, exit }) {
     Object.assign(this, { root, code, how, sound, testing, ready, exit, at: 'joining', session: null, seq: null, cup: null, lobby: null, big: null, busy: now(), order: undefined, frames: 0 });
-    this.caller = new Commentator({ sound, changed: () => { if (this.at === 'wait') this.wait(); } }); this.caller.rivals = { en: EN.rivals, zh: ZH.rivals };
+    this.caller = new Commentator({ sound, pack: packFor(testing), changed: () => { if (this.at === 'wait') this.wait(); this.buttons(); } }); this.caller.rivals = { en: EN.rivals, zh: ZH.rivals }; this.known = 0;
+    remembered().then(async f => { if (f) { this.known = await this.caller.recorded.keep(f); this.buttons(); } }).catch(() => {});
     this.box = root.querySelector('.box'); this.note = root.querySelector('.note'); this.say(T.connecting);
     this.abort = new AbortController(); const on = (what, f, to = window) => to.addEventListener(what, f, { signal: this.abort.signal });
     on('keydown', e => this.key(e)); on('pointermove', () => this.stir()); on('pointerdown', () => { this.stir(); if (this.at === 'rest') this.wake(); });
@@ -76,7 +82,7 @@ export class Watch {
     else if (m.phase === 'podium' && this.at !== 'podium' && this.at !== 'final') this.podium();
   }
   wait() {
-    const m = this.lobby; if (!m || !this.big) return; if (this.at !== 'wait') { this.at = 'wait'; this.sound.quiet(); this.caller.silence(); }
+    const m = this.lobby; if (!m || !this.big) return; if (this.at !== 'wait') { this.at = 'wait'; this.sound.quiet(); this.caller.silence(); this.buttons(); }
     // the host may tap through the courses: build the one they stop at
     clearTimeout(this.build); const build = () => this.at === 'wait' && this.big.stage({ course: this.lobby.course, time: this.lobby.time }); if (this.big.world) this.build = setTimeout(build, 500); else build();
     this.big.waiting({ code: isGroup(this.code) ? '' : this.code, address: location.host, qr: this.qr, lobby: m, edge: this.caller.lacks });
@@ -87,7 +93,7 @@ export class Watch {
     clearTimeout(this.build); const s = this.session = new Watched(m, now()); s.cup = m.cup; s.time = m.time; s.course = COURSES[m.course]; this.seq = null; this.off = false; this.whips = 0; this.at = 'race'; this.order = undefined;
     const runners = runnersOf(m.roster), race = { no: (m.cup?.race ?? 0) + 1, of: m.cup?.of ?? 1 }, c = s.course;
     this.big.lang = this.caller.language; this.big.open({ course: m.course, time: m.time, final: m.final, runners, race });
-    this.caller.open({ course: c, runners: runners.map((q, i) => ({ ...q, id: m.roster[i].id })), roster: m.roster, race: { ...race, place: c.place, night: m.time === 'night', len: c.len, straight: !c.bends.length, final: !!m.final } });
+    this.caller.open({ course: c, runners: runners.map((q, i) => ({ ...q, id: m.roster[i].id })), roster: m.roster, race: { ...race, place: c.place, night: m.time === 'night', len: c.len, straight: !c.bends.length, final: !!m.final } }); this.buttons();
   }
   race(t, dt) {
     const s = this.session, big = this.big; if (!s.ready) return; const speed = s.speed, wait = (s.goAt - t) * speed;
@@ -141,12 +147,17 @@ export class Watch {
   // ---- the computer's own keys and buttons. They change what this screen shows, never the race. ----
   controls() {
     const b = (id, f) => el('button', { type: 'button', id: `tv-${id}`, onclick: () => { f(); this.buttons(); this.stir(); } });
-    this.bar = el('div', { className: 'keys' }, this.bTv = b('tv', () => this.view('tv')), this.bSplit = b('split', () => this.view('split')), this.bCaller = b('caller', () => this.callerNext()), this.bPace = b('pace', () => this.caller.hurry()), this.bSound = b('sound', () => this.sound.set(!this.sound.on)), this.bFull = b('full', () => fullScreen(this.root)), this.bLeave = b('leave', () => this.stop()));
+    this.bar = el('div', { className: 'keys' }, this.bTv = b('tv', () => this.view('tv')), this.bSplit = b('split', () => this.view('split')), this.bCaller = b('caller', () => this.callerNext()), this.bPace = b('pace', () => this.caller.hurry()), this.bNames = b('names', () => this.askNames()), this.bForget = b('forget', () => { forget(); this.caller.recorded.own = null; this.known = 0; }), this.bSound = b('sound', () => this.sound.set(!this.sound.on)), this.bFull = b('full', () => fullScreen(this.root)), this.bLeave = b('leave', () => this.stop()));
     this.hint = el('p', { className: 'hint' }); this.root.append(this.bar, this.hint); this.buttons();
   }
   buttons() {
     if (!this.bar) return; const mode = this.big.mode, set = (e, text, on) => { e.textContent = text; if (on !== undefined) e.setAttribute('aria-pressed', String(on)); };
-    set(this.bTv, T.tv.view, mode === 'tv'); set(this.bSplit, T.tv.split, mode === 'split'); set(this.bSound, this.sound.on ? T.soundOn : T.soundOff, this.sound.on); set(this.bCaller, `${T.tv.caller}: ${T.tv.voices[this.caller.choice]}`, this.caller.choice !== 'off'); set(this.bPace, `${T.tv.pace}: ${T.tv.paces[this.caller.pace]}`); this.bPace.hidden = this.caller.choice === 'off'; set(this.bFull, T.tv.full, !!document.fullscreenElement); set(this.bLeave, T.tv.leave); this.bar.title = T.tv.keys;
+    set(this.bTv, T.tv.view, mode === 'tv'); set(this.bSplit, T.tv.split, mode === 'split'); set(this.bSound, this.sound.on ? T.soundOn : T.soundOff, this.sound.on); set(this.bCaller, `${T.tv.caller}: ${T.tv.voices[this.caller.choice]}`, this.caller.choice !== 'off'); set(this.bPace, `${T.tv.pace}: ${T.tv.paces[this.caller.pace]}`); this.bPace.hidden = this.caller.choice === 'off'; this.bNames.hidden = this.at !== 'wait' || this.caller.choice !== 'zh' || !this.caller.recorded.main; this.bForget.hidden = this.bNames.hidden || !this.known; set(this.bNames, this.known ? T.tv.namesKnown(this.known) : T.tv.names); set(this.bForget, T.tv.namesForget); set(this.bFull, T.tv.full, !!document.fullscreenElement); set(this.bLeave, T.tv.leave); this.bar.title = T.tv.keys;
+  }
+  // The names of the owner's own people, recorded on their own laptop. The file is chosen here once and stays in this browser: it is sent nowhere, and the names are shown nowhere.
+  askNames() {
+    const pick = el('input', { type: 'file', accept: '.zip', onchange: async () => { const f = pick.files[0]; if (!f) return; const said = t => { this.say(t); clearTimeout(this.unsay); this.unsay = setTimeout(() => this.say(''), 6000); };
+      try { if (f.size > 40e6) throw new Error('too large'); const data = await f.arrayBuffer(); this.known = await this.caller.recorded.keep(data); try { await remember(data); } catch {} said(T.tv.namesKept(this.known)); } catch { said(T.tv.namesBad); } this.buttons(); } }); pick.id = 'tv-file'; pick.hidden = true; this.root.querySelector('#tv-file')?.remove(); this.root.append(pick); pick.click();
   }
   callerNext() { this.caller.choose(); if (this.at !== 'race') { this.big.lang = this.caller.language; if (this.at === 'wait') this.wait(); } }
   view(mode) { this.big.show(mode); this.buttons(); }

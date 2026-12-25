@@ -67,7 +67,7 @@ const en = {
   tv: {
     ours: 'Scan with your phone, or tap Happy Valley in J Games', join: 'Join the race', scan: 'Scan with your phone, or open', code: 'Race code', room: 'Room for one more', preparing: 'Getting ready', ready: 'Ready', starts: who => `${who} starts the race`, first: 'The first phone to join starts the race',
     off: 'Off!', view: 'TV view', split: 'Split screen', full: 'Full screen', leave: 'Leave', keys: 'V changes the view · C the caller · S the speed of the call · F full screen · M sound',
-    caller: 'Caller', voices: { zh: 'Cantonese', en: 'English', off: 'Off' }, pace: 'Speed of the call', paces: { easy: 'Relaxed', race: 'Race', flat: 'Flat out' }, edge: 'To hear the caller, open this page in Microsoft Edge.',
+    caller: 'Caller', voices: { zh: 'Cantonese', en: 'English', off: 'Off' }, pace: 'Speed of the call', paces: { easy: 'Relaxed', race: 'Race', flat: 'Flat out' }, names: 'Our names', namesKnown: n => `Our names: ${n}`, namesForget: 'Forget our names', namesKept: n => `The caller knows ${n} ${n === 1 ? 'name' : 'names'} of your own now. They stay on this computer.`, namesBad: 'Choose the file our-names-pack.zip.', edge: 'To hear the caller, open this page in Microsoft Edge.',
     picking: 'Riders are picking their horses', clock: 'Time to pick', sound: 'Press any key for sound', resting: 'Resting. Press any key to open the race again.', hurry: 'Riders tap Next race on their phones', hurryLast: 'Riders tap To the podium on their phones',
   },
 };
@@ -134,7 +134,7 @@ const zh = {
   tv: {
     ours: '用手機掃描，或在 J Games 點按 Happy Valley', join: '加入賽事', scan: '用手機掃描，或打開網址', code: '賽事代碼', room: '還有空位', preparing: '準備中', ready: '已準備', starts: who => `由${who}開始比賽`, first: '最先加入的手機負責開始比賽',
     off: '開閘！', view: '電視畫面', split: '分割畫面', full: '全螢幕', leave: '離開', keys: 'V 鍵轉換畫面 · C 鍵評述 · S 鍵評述速度 · F 鍵全螢幕 · M 鍵聲音',
-    caller: '評述', voices: { zh: '粵語', en: '英語', off: '關' }, pace: '評述速度', paces: { easy: '從容', race: '賽馬', flat: '極速' }, edge: '用 Microsoft Edge 開啟此頁，即可聽到評述。',
+    caller: '評述', voices: { zh: '粵語', en: '英語', off: '關' }, pace: '評述速度', paces: { easy: '從容', race: '賽馬', flat: '極速' }, names: '自己人名字', namesKnown: n => `自己人名字：${n}`, namesForget: '刪除自己人名字', namesKept: n => `評述員已認識 ${n} 個自己人名字，只會留在這部電腦。`, namesBad: '請選擇檔案 our-names-pack.zip。', edge: '用 Microsoft Edge 開啟此頁，即可聽到評述。',
     picking: '騎師選馬中', clock: '選馬時間', sound: '按任何鍵開啟聲音', resting: '休息中，按任何鍵重新打開賽事。', hurry: '請在手機點按「下一場」', hurryLast: '請在手機點按「前往頒獎台」',
   },
 };

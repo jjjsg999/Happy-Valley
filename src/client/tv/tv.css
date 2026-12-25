@@ -60,6 +60,6 @@
 #tv .box{width:min(100vw,177.78vh);height:min(100vh,66.7vw)}
 #tv .note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80vw;background:#0e2a4d;border-left:8px solid #ffcf1f;padding:14px 22px;font:800 22px/1.4 Nunito,"PingFang TC",sans-serif;text-align:center}#tv .note:empty,#tv .hint:empty{display:none}
 #tv .hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);white-space:nowrap;margin:0;background:#ffcf1f;color:#0b1524;padding:4px 14px;font:800 16px/1.4 Nunito,"PingFang TC",sans-serif}
-#tv .keys{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:6px;background:#0b1524e6;padding:6px;transition:opacity .3s}#tv .keys button{min-height:40px;padding:0 14px;border-radius:0;background:#1d3b63;color:#fff;font-weight:800;white-space:nowrap}#tv .keys button[aria-pressed=true]{background:#ffcf1f;color:#0b1524}
+#tv .keys{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw;gap:6px;background:#0b1524e6;padding:6px;transition:opacity .3s}#tv .keys button{min-height:40px;padding:0 14px;border-radius:0;background:#1d3b63;color:#fff;font-weight:800;white-space:nowrap}#tv .keys button[aria-pressed=true]{background:#ffcf1f;color:#0b1524}
 #tv:not(.calm) .hint{top:72px}#tv.calm{cursor:none}#tv.calm .keys{opacity:0;pointer-events:none}#tv.calm .keys:focus-within{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.tv *{transition-duration:.01s!important}}

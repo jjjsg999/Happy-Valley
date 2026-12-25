@@ -21,7 +21,7 @@ const VOICE = ({ kind, pace }) => {
   setTimeout(() => { list = kind === 'none' ? [] : kind === 'mandarin' ? other : all; if (list.length) target.dispatchEvent(new Event('voiceschanged')); }, 1200);
 };
 const computer = async (label, kind, query = '?test=1') => { // a computer with that kind of voice
-  const context = await b.newContext({ viewport: { width: 960, height: 540 }, locale: 'en-GB' }); await context.addInitScript(() => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', 'en'); } catch {} }); await context.addInitScript(VOICE, { kind, pace: 5.2 });
+  const context = await b.newContext({ viewport: { width: 960, height: 540 }, locale: 'en-GB' }); await context.addInitScript(() => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', 'en'); } catch {} }); await context.addInitScript(VOICE, { kind, pace: 5.2 }); await context.addInitScript(() => { window.__pack = null; }); // the browser's own voice: the recorded one has recorded.mjs
   const p = await context.newPage(); p.label = label; p.on('pageerror', e => errors.push(`${label}: ${e}`)); await p.goto(`http://127.0.0.1:${process.env.PORT || 8799}/${query}`); await p.waitForSelector('#panel > *', { timeout: 60000 }); await p.click('#watch'); return p;
 };
 const said = p => p.evaluate(() => window.__said), again = async p => { await p.click('#again'); };

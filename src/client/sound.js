@@ -55,6 +55,7 @@ export function makeSound() {
     get on() { return on; },
     set(v) { on = v; try { localStorage.setItem('hv-sound', v ? '1' : '0'); } catch {} if (on) wake(); else { quiet(); ctx?.suspend(); } },
     get tapped() { return tapped && ctx?.state === 'running'; },
+    get line() { return ready() ? { ctx, out } : null; }, // for the race caller's recorded voice, which the crowd makes room for
     dip(v) { if (dipped === v || !under) return; dipped = v; under.gain.setTargetAtTime(v ? 0.5 : 1, ctx.currentTime, v ? 0.06 : 0.4); }, // the crowd and the hooves make room for the race caller, and come back slowly: his pauses are short
     hush(v) { if (hushed === v) return; hushed = v; if (v) quiet(); },
     state: () => ({ on, tapped, hushed, context: ctx?.state ?? 'none', played: { ...played }, crowd: crowd ? crowd.gain.value : 0, under: under ? under.gain.value : 1 }),
