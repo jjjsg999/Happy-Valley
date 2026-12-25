@@ -1,10 +1,10 @@
 // The message format between phones and the room, and the checks on everything a phone sends.
 //
-// Phone to room:  join {v, name, style, token, create, role, jacket}  ready {ready}  style {style}  name {name}  role {role}  jacket {jacket}  setup {game, course, time, mode, random}  start
+// Phone to room:  join {v, name, style, token, create, role, jacket, person, back} (person: their number in the group, back: it had joined before)  ready {ready}  style {style}  name {name}  role {role}  jacket {jacket}  setup {game, course, time, mode, random}  start
 //                 pick {style, gate} from a rider in a cup, pick {runner} from a spectator before a race  next  again  lobby  leave  away  in {steer: -1|0|1, effort: 0..3, whip: 1}  ping {c}
 //                 test {speed, close}  (only a test server listens to it)
 // Big screen to room:  watch {v, create}  away  leave  ping {c}. A big screen only watches: anything else it sends is ignored
-// Room to phone:  lobby  cup  start  wait (a shorter countdown)  with (which runner a spectator is with)  s (snapshot)  result  again  pong  full  none  taken  dropped  old. A big screen gets the same, with nobody's name in `you`
+// Room to phone:  lobby  cup  start  wait (a shorter countdown)  with (which runner a spectator is with)  s (snapshot)  result  again  pong  full  none  taken  dropped  moved (this person is on another phone now)  old. A big screen gets the same, with nobody's name in `you`
 // Phones send intentions only. There is no message that carries a position.
 import { STYLE_KEYS, FIELD_SIZE } from './field.js';
 import { ROLES, cleanJacket } from './stable.js';
@@ -32,7 +32,7 @@ export function parse(raw) {
   switch (m.k) {
     case 'join':
       if (typeof m.token !== 'string' || !/^[a-z0-9-]{8,64}$/i.test(m.token) || !STYLE_KEYS.includes(m.style)) return null;
-      return { k: 'join', v: Number.isInteger(m.v) ? m.v : 1, name: cleanName(m.name), style: m.style, token: m.token, create: m.create === true, role: ROLES.includes(m.role) ? m.role : 'jockey', jacket: cleanJacket(m.jacket) };
+      return { k: 'join', v: Number.isInteger(m.v) ? m.v : 1, name: cleanName(m.name), style: m.style, token: m.token, create: m.create === true, role: ROLES.includes(m.role) ? m.role : 'jockey', jacket: cleanJacket(m.jacket), person: Number.isInteger(m.person) && m.person > 0 && m.person < 10000 ? m.person : null, back: m.back === true };
     case 'watch': return { k: 'watch', v: Number.isInteger(m.v) ? m.v : 1, create: m.create === true };
     case 'ready': return { k: 'ready', ready: m.ready === true };
     case 'name': return { k: 'name', name: cleanName(m.name) };

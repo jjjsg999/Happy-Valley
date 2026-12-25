@@ -1,7 +1,8 @@
-// A thin Cloudflare wrapper: one Durable Object per race code around the shared room. The page is served as static assets.
-import { DurableObject } from 'cloudflare:workers';
+// A thin Cloudflare wrapper: one Durable Object per race code, or per group, around the shared room. The page is served as static assets.
+import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 import { Room, TICK } from '../shared/room.js';
 import { CODE_RE } from '../shared/protocol.js';
+import { KEY, isGroup, roomOf } from '../shared/group.js';
 
 export class RaceRoom extends DurableObject {
   constructor(ctx, env) {
@@ -10,7 +11,7 @@ export class RaceRoom extends DurableObject {
   send(cid, msg) { try { this.sockets.get(cid)?.send(JSON.stringify(msg)); } catch {} }
   async fetch(req) {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
-    const code = new URL(req.url).pathname.slice(-4);
+    const code = new URL(req.url).pathname.slice(4); // after /ws/
     this.room ||= new Room({ send: (cid, m) => this.send(cid, m), code, testing: this.env.HV_TEST === '1' }); // HV_TEST is set only by the tests
     const [client, server] = Object.values(new WebSocketPair()); server.accept();
     const cid = crypto.randomUUID(); this.sockets.set(cid, server);
@@ -19,6 +20,7 @@ export class RaceRoom extends DurableObject {
     server.addEventListener('close', gone); server.addEventListener('error', gone);
     return new Response(null, { status: 101, webSocket: client });
   }
+  peek() { return this.room ? this.room.peek(Date.now() / 1000) : { phase: 'lobby', people: [], seated: [] }; }
   run() { // a running timer keeps the room awake and uses the free allowance, so it runs only during a race
     clearTimeout(this.wake); this.wake = null;
     if (!this.room.running) { // between races: one deadline timer, if anything is due
@@ -35,10 +37,15 @@ export class RaceRoom extends DurableObject {
   }
 }
 
+// For J Games Library only, over a private line inside the same Cloudflare account. It has no public address.
+export class Library extends WorkerEntrypoint {
+  async table(key) { return KEY.test(key) ? this.env.ROOMS.get(this.env.ROOMS.idFromName(await roomOf(key))).peek() : null; }
+}
+
 export default {
   fetch(req, env) {
-    const m = new URL(req.url).pathname.match(/^\/ws\/([A-Z]{4})$/);
-    if (m && CODE_RE.test(m[1])) return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(req);
+    const at = new URL(req.url).pathname, code = at.startsWith('/ws/') ? at.slice(4) : '';
+    if (CODE_RE.test(code) || isGroup(code)) return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
     return new Response('Not found', { status: 404 });
   },
 };

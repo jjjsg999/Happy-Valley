@@ -157,6 +157,7 @@ body[data-screen=replay] #cv,body[data-screen=photo] #cv,body[data-screen=podium
 #bubble:empty{display:none}
 #job{margin:0}
 .report{margin:0;padding:8px 12px;list-style:none;background:#fff;border-radius:12px;display:grid;gap:4px;font-weight:800}
+.home #library{justify-self:center;color:var(--ink);font-weight:800;padding:8px 16px}
 .credit{font-size:11px;color:#5b4d70;margin:0;text-align:center}
 /* the podium */
 #podiumtags{position:absolute;inset:0;pointer-events:none;overflow:hidden}

@@ -26,6 +26,17 @@
 
 Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
 
+## A group's own race, from J Games Library (25 December 2026)
+One private link for a group of friends. They choose a name once in the library, and a tap on the card goes straight into the group's race.
+- **Only added to.** On a phone that has never opened a group's link, every screen, address and message was compared step by step with the version before (codes, QR code, links, *Ride alone*, big screen): no difference. A phone that has opened one gets three extra things: *Join our race* and *All games* on the front page, and on a computer *Show our race*.
+- From the library you ride by default. Riding or watching, the jacket and the name can be changed in the waiting room, as before. The first visit still asks for a language.
+- The QR code in the group's waiting room is the group's link without a name, so a friend who scans it is asked for a name and a jacket.
+- The same person on a second phone takes their horse along, and the first phone is told. Phones that came by the QR code have no number, so they are recognised only by the phone, as before.
+- Whoever opens the race starts with their own last choices of course and mode.
+- The room keeps nothing: when everyone has gone, the next person finds a fresh one.
+- `backup-2026-12-25-before-library` is the version before this.
+- Not tested: real phones, and a real television.
+
 ## Version 3: not tested
 - **Nobody has heard the caller.** The tests replace the browser's voice with one that writes down each sentence and when it was said. Whether Microsoft Edge offers its Cantonese voices on the laptop that will be used, how they sound, how they say typed names, and how long they take to start can only be found out there.
 - No real phone, television or home network. Frame rate with the new jackets, and heat and battery on a spectator's phone.

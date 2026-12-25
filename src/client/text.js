@@ -59,10 +59,13 @@ const en = {
   spectator: 'Spectator', watching: 'Watching', watchJob: 'Before each race, pick the runner you think will do best. You earn the same points it does.', whoBest: 'Who will do best?', sameAs: 'You earn the same points as your runner.',
   with: who => `You are with ${who}`, pickedWho: who => `picked ${who}`, finished: (who, o) => `${who} finished ${o}`, needRider: 'Choose Ride, and the race can start.', ridersPick: 'Riders are picking their horses', nextIs: 'Next race',
   // the big screen: a computer that only watches. On the screen itself both languages are shown together
+  // a group's own race, reached from J Games Library
+  ours: 'Our race', joinOurs: 'Join our race', shareOurs: 'Everyone in your group comes straight here from J Games. A friend can scan this.', moved: 'You are in this race on another phone now.', allGames: 'All games',
+  watchOurs: 'Show our race', screenOurs: 'Big screen: open your group link on a computer and choose “Big screen” under Happy Valley.',
   watch: 'Watch on this screen', watchTitle: 'Big screen', watchHint: 'This computer shows the race to the whole room. Everyone rides on their own phone.', watchNew: 'Show a code to scan', watchCode: 'Or type the code from a phone', watchGo: 'Watch',
   screenTip: 'Big screen: open this page on a computer, choose “Watch on this screen” and type the code.', screenOn: 'The big screen is on. The sound comes from there.', screensFull: 'This race already has four big screens. Close one to add this one.',
   tv: {
-    join: 'Join the race', scan: 'Scan with your phone, or open', code: 'Race code', room: 'Room for one more', preparing: 'Getting ready', ready: 'Ready', starts: who => `${who} starts the race`, first: 'The first phone to join starts the race',
+    ours: 'Scan with your phone, or tap Happy Valley in J Games', join: 'Join the race', scan: 'Scan with your phone, or open', code: 'Race code', room: 'Room for one more', preparing: 'Getting ready', ready: 'Ready', starts: who => `${who} starts the race`, first: 'The first phone to join starts the race',
     off: 'Off!', view: 'TV view', split: 'Split screen', full: 'Full screen', leave: 'Leave', keys: 'V changes the view · C the caller · S the speed of the call · F full screen · M sound',
     caller: 'Caller', voices: { zh: 'Cantonese', en: 'English', off: 'Off' }, pace: 'Speed of the call', paces: { easy: 'Relaxed', race: 'Race', flat: 'Flat out' }, edge: 'To hear the caller, open this page in Microsoft Edge.',
     picking: 'Riders are picking their horses', clock: 'Time to pick', sound: 'Press any key for sound', resting: 'Resting. Press any key to open the race again.', hurry: 'Riders tap Next race on their phones', hurryLast: 'Riders tap To the podium on their phones',
@@ -124,10 +127,12 @@ const zh = {
   patterns: { plain: '淨色', hoops: '橫間', stripes: '直間', sash: '斜帶', chevron: '人字', spots: '圓點' },
   spectator: '觀眾', watching: '觀戰中', watchJob: '每場賽事前，選出你最看好的騎師。騎師得多少分，你就得多少分。', whoBest: '你看好哪一位？', sameAs: '你選中的騎師得多少分，你就得多少分。',
   with: who => `你看好 ${who}`, pickedWho: who => `看好 ${who}`, finished: (who, o) => `${who} 獲得${o}`, needRider: '選擇「策騎」，就可以開始比賽。', ridersPick: '騎師選馬中', nextIs: '下一場',
+  ours: '我們的賽事', joinOurs: '加入我們的賽事', shareOurs: '群組成員從 J Games 一按就到。朋友可掃描 QR Code。', moved: '你已在另一部手機加入這場賽事。', allGames: '所有遊戲',
+  watchOurs: '顯示我們的賽事', screenOurs: '大螢幕：在電腦打開群組連結，在 Happy Valley 選擇「大螢幕」。',
   watch: '在此螢幕觀看', watchTitle: '大螢幕', watchHint: '這部電腦向全場播放賽事，各位用自己的手機策騎。', watchNew: '顯示 QR Code 供掃描', watchCode: '或輸入手機上的代碼', watchGo: '觀看',
   screenTip: '大螢幕：在電腦打開此網頁，選擇「在此螢幕觀看」，然後輸入代碼。', screenOn: '大螢幕已連接，聲音由大螢幕播放。', screensFull: '這場賽事已有四個大螢幕，請先關閉一個。',
   tv: {
-    join: '加入賽事', scan: '用手機掃描，或打開網址', code: '賽事代碼', room: '還有空位', preparing: '準備中', ready: '已準備', starts: who => `由${who}開始比賽`, first: '最先加入的手機負責開始比賽',
+    ours: '用手機掃描，或在 J Games 點按 Happy Valley', join: '加入賽事', scan: '用手機掃描，或打開網址', code: '賽事代碼', room: '還有空位', preparing: '準備中', ready: '已準備', starts: who => `由${who}開始比賽`, first: '最先加入的手機負責開始比賽',
     off: '開閘！', view: '電視畫面', split: '分割畫面', full: '全螢幕', leave: '離開', keys: 'V 鍵轉換畫面 · C 鍵評述 · S 鍵評述速度 · F 鍵全螢幕 · M 鍵聲音',
     caller: '評述', voices: { zh: '粵語', en: '英語', off: '關' }, pace: '評述速度', paces: { easy: '從容', race: '賽馬', flat: '極速' }, edge: '用 Microsoft Edge 開啟此頁，即可聽到評述。',
     picking: '騎師選馬中', clock: '選馬時間', sound: '按任何鍵開啟聲音', resting: '休息中，按任何鍵重新打開賽事。', hurry: '請在手機點按「下一場」', hurryLast: '請在手機點按「前往頒獎台」',

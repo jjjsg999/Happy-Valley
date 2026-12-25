@@ -6,7 +6,9 @@ import { COURSES } from '../../shared/race.js';
 import { cupTimes } from '../../shared/cup.js';
 import { makeCode } from '../../shared/protocol.js';
 import { contested, home, replayTime } from '../../shared/photo.js';
+import { isGroup } from '../../shared/group.js';
 import { Net } from '../net.js';
+import { address } from '../group.js';
 import { Watched } from '../sessions.js';
 import { T, TEXT } from '../text.js';
 import { BigScreen, runnersOf } from './tv.js';
@@ -58,8 +60,8 @@ export class Watch {
     try { this.big = new BigScreen(this.box); } catch { return this.stop(`${T.no3d}. ${T.no3dHelp}`); }
     this.big.cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 1500); }); // the graphics chip was taken away: start again, in the same room
     this.controls(); this.keepAwake(); this.stir(9);
-    history.replaceState(null, '', `${location.pathname}?screen=${this.code}${this.testing ? '&test=1' : ''}`); // a reload comes back to this room
-    const url = this.url = `${location.origin}${location.pathname}?room=${this.code}${this.testing ? '&test=1' : ''}`, q = qrcode(0, 'M'); q.addData(url); q.make(); this.qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    history.replaceState(null, '', address(this.code, { as: 'screen', testing: this.testing })); // a reload comes back to this room
+    const url = this.url = location.origin + address(this.code, { testing: this.testing }), q = qrcode(0, 'M'); q.addData(url); q.make(); this.qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   }
   lobbyNews(m) {
     this.lobby = m; this.say(''); if (m.riders.length) this.busy = now(); if (this.cup && !m.cup) this.cup = null;
@@ -77,7 +79,7 @@ export class Watch {
     const m = this.lobby; if (!m || !this.big) return; if (this.at !== 'wait') { this.at = 'wait'; this.sound.quiet(); this.caller.silence(); }
     // the host may tap through the courses: build the one they stop at
     clearTimeout(this.build); const build = () => this.at === 'wait' && this.big.stage({ course: this.lobby.course, time: this.lobby.time }); if (this.big.world) this.build = setTimeout(build, 500); else build();
-    this.big.waiting({ code: this.code, address: location.host, qr: this.qr, lobby: m, edge: this.caller.lacks });
+    this.big.waiting({ code: isGroup(this.code) ? '' : this.code, address: location.host, qr: this.qr, lobby: m, edge: this.caller.lacks });
   }
 
   // ---- a race, and what follows it ----
