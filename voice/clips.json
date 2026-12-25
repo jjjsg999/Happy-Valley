@@ -1,0 +1,4376 @@
+{
+ "about": "Every clip of the Cantonese caller. text: a piece of a sentence. names: recorded in both moods, <id>-c calm and <id>-x lively. in: a sentence with the piece in it. uses: how often in 960 races. first: needed for the first race in races.json",
+ "pieces": [
+  {
+   "id": "c001",
+   "mood": "calm",
+   "text": "同",
+   "in": "第二位好多爭，梅姨同電車伯。",
+   "uses": 1799,
+   "first": true
+  },
+  {
+   "id": "c002",
+   "mood": "calm",
+   "text": "帶頭，",
+   "in": "梅姨帶頭，電車伯第二，老船錨第三。",
+   "uses": 1406,
+   "first": true
+  },
+  {
+   "id": "c003",
+   "mood": "calm",
+   "text": "第二，",
+   "in": "梅姨帶頭，電車伯第二，老船錨第三。",
+   "uses": 1406,
+   "first": true
+  },
+  {
+   "id": "c004",
+   "mood": "calm",
+   "text": "第三。",
+   "in": "梅姨帶頭，電車伯第二，老船錨第三。",
+   "uses": 1406,
+   "first": true
+  },
+  {
+   "id": "x001",
+   "mood": "lively",
+   "text": "跟喺第三！",
+   "in": "梅姨跟喺第三！",
+   "uses": 1101,
+   "first": false
+  },
+  {
+   "id": "x002",
+   "mood": "lively",
+   "text": "都嚟緊，第三！",
+   "in": "梅姨都嚟緊，第三！",
+   "uses": 1097,
+   "first": true
+  },
+  {
+   "id": "x003",
+   "mood": "lively",
+   "text": "第三位",
+   "in": "第三位梅姨！",
+   "uses": 1093,
+   "first": true
+  },
+  {
+   "id": "c005",
+   "mood": "calm",
+   "text": "留喺後面等機會嘅，有",
+   "in": "留喺後面等機會嘅，有梅姨，電車伯，老船錨。",
+   "uses": 1056,
+   "first": true
+  },
+  {
+   "id": "c006",
+   "mood": "calm",
+   "text": "馬群拉得好長。",
+   "uses": 1055,
+   "first": true
+  },
+  {
+   "id": "c007",
+   "mood": "calm",
+   "text": "後面仲有",
+   "in": "後面仲有梅姨，電車伯，老船錨。",
+   "uses": 1033,
+   "first": true
+  },
+  {
+   "id": "x004",
+   "mood": "lively",
+   "text": "準備好未？",
+   "in": "梅姨、電車伯、老船錨，準備好未？",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "x005",
+   "mood": "lively",
+   "text": "最後二百米！",
+   "in": "最後二百米！電車伯追緊梅姨！",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "x006",
+   "mood": "lively",
+   "text": "最後一百米！",
+   "in": "最後一百米！梅姨頂住呀！",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "x007",
+   "mood": "lively",
+   "text": "頂住呀！",
+   "in": "最後一百米！梅姨頂住呀！",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "c008",
+   "mood": "calm",
+   "text": "頭馬",
+   "in": "頭馬梅姨，策騎晨星，時間五十秒零九。",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "c009",
+   "mood": "calm",
+   "text": "策騎",
+   "in": "頭馬梅姨，策騎晨星，時間五十秒零九。",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "c010",
+   "mood": "calm",
+   "text": "時間",
+   "in": "頭馬梅姨，策騎晨星，時間五十秒零九。",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "c011",
+   "mood": "calm",
+   "text": "秒",
+   "in": "頭馬梅姨，策騎晨星，時間五十秒零九。",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "c012",
+   "mood": "calm",
+   "text": "一分",
+   "in": "頭馬梅姨，策騎晨星，時間一分十秒零九。",
+   "uses": 960,
+   "first": true
+  },
+  {
+   "id": "c013",
+   "mood": "calm",
+   "text": "由",
+   "in": "晨星，由梅姨策騎，排喺第一。",
+   "uses": 957,
+   "first": true
+  },
+  {
+   "id": "c014",
+   "mood": "calm",
+   "text": "今場策騎",
+   "in": "梅姨今場策騎晨星，而家第一。",
+   "uses": 954,
+   "first": true
+  },
+  {
+   "id": "c015",
+   "mood": "calm",
+   "text": "帶住。",
+   "in": "仲有六百米，梅姨帶住。",
+   "uses": 924,
+   "first": true
+  },
+  {
+   "id": "c016",
+   "mood": "calm",
+   "text": "兩匹馬貼到實。",
+   "in": "梅姨、電車伯，兩匹馬貼到實。",
+   "uses": 906,
+   "first": true
+  },
+  {
+   "id": "x008",
+   "mood": "lively",
+   "text": "唔肯放！",
+   "in": "梅姨唔肯放！",
+   "uses": 785,
+   "first": true
+  },
+  {
+   "id": "x009",
+   "mood": "lively",
+   "text": "行先嘅仲係",
+   "in": "行先嘅仲係梅姨！",
+   "uses": 783,
+   "first": true
+  },
+  {
+   "id": "x010",
+   "mood": "lively",
+   "text": "仲係",
+   "in": "梅姨！梅姨！仲係梅姨！",
+   "uses": 782,
+   "first": true
+  },
+  {
+   "id": "x011",
+   "mood": "lively",
+   "text": "仲頂得住！",
+   "in": "梅姨仲頂得住！",
+   "uses": 776,
+   "first": false
+  },
+  {
+   "id": "x012",
+   "mood": "lively",
+   "text": "帶住頭！",
+   "in": "梅姨帶住頭！",
+   "uses": 763,
+   "first": true
+  },
+  {
+   "id": "c017",
+   "mood": "calm",
+   "text": "而家第二，",
+   "in": "梅姨而家第二，離頭馬半個馬位。",
+   "uses": 725,
+   "first": true
+  },
+  {
+   "id": "x013",
+   "mood": "lively",
+   "text": "入直路喇！",
+   "in": "入直路喇！梅姨拋離兩個馬位！",
+   "uses": 720,
+   "first": true
+  },
+  {
+   "id": "c018",
+   "mood": "calm",
+   "text": "前面係",
+   "in": "前面係梅姨，跟住係電車伯，再嚟就係老船錨。",
+   "uses": 704,
+   "first": false
+  },
+  {
+   "id": "c019",
+   "mood": "calm",
+   "text": "跟住係",
+   "in": "前面係梅姨，跟住係電車伯，再嚟就係老船錨。",
+   "uses": 704,
+   "first": false
+  },
+  {
+   "id": "c020",
+   "mood": "calm",
+   "text": "再嚟就係",
+   "in": "前面係梅姨，跟住係電車伯，再嚟就係老船錨。",
+   "uses": 704,
+   "first": false
+  },
+  {
+   "id": "c021",
+   "mood": "calm",
+   "text": "而家係",
+   "in": "而家係梅姨帶出，電車伯跟喺後面，第三位老船錨。",
+   "uses": 701,
+   "first": true
+  },
+  {
+   "id": "c022",
+   "mood": "calm",
+   "text": "帶出，",
+   "in": "而家係梅姨帶出，電車伯跟喺後面，第三位老船錨。",
+   "uses": 701,
+   "first": true
+  },
+  {
+   "id": "c023",
+   "mood": "calm",
+   "text": "跟喺後面，第三位",
+   "in": "而家係梅姨帶出，電車伯跟喺後面，第三位老船錨。",
+   "uses": 701,
+   "first": true
+  },
+  {
+   "id": "c024",
+   "mood": "calm",
+   "text": "再睇落去，",
+   "in": "再睇落去，梅姨，電車伯，老船錨。",
+   "uses": 700,
+   "first": true
+  },
+  {
+   "id": "c025",
+   "mood": "calm",
+   "text": "第二位",
+   "in": "第二位梅姨，同頭馬爭半個馬位。",
+   "uses": 697,
+   "first": false
+  },
+  {
+   "id": "c026",
+   "mood": "calm",
+   "text": "頭三匹，",
+   "in": "頭三匹，梅姨，電車伯，老船錨。",
+   "uses": 695,
+   "first": true
+  },
+  {
+   "id": "c027",
+   "mood": "calm",
+   "text": "睇返成個形勢，",
+   "in": "睇返成個形勢，梅姨帶頭，電車伯第二，老船錨第三。",
+   "uses": 695,
+   "first": true
+  },
+  {
+   "id": "c028",
+   "mood": "calm",
+   "text": "跟住落嚟係",
+   "in": "跟住落嚟係梅姨，電車伯，老船錨。",
+   "uses": 695,
+   "first": true
+  },
+  {
+   "id": "c029",
+   "mood": "calm",
+   "text": "由頭數落去，",
+   "in": "由頭數落去，梅姨行先，跟住電車伯，再到老船錨。",
+   "uses": 694,
+   "first": true
+  },
+  {
+   "id": "c030",
+   "mood": "calm",
+   "text": "行先，跟住",
+   "in": "由頭數落去，梅姨行先，跟住電車伯，再到老船錨。",
+   "uses": 694,
+   "first": true
+  },
+  {
+   "id": "c031",
+   "mood": "calm",
+   "text": "再到",
+   "in": "由頭數落去，梅姨行先，跟住電車伯，再到老船錨。",
+   "uses": 694,
+   "first": true
+  },
+  {
+   "id": "c032",
+   "mood": "calm",
+   "text": "之後到",
+   "in": "之後到梅姨，電車伯，老船錨。",
+   "uses": 694,
+   "first": true
+  },
+  {
+   "id": "c033",
+   "mood": "calm",
+   "text": "轉咗",
+   "in": "轉咗梅姨帶頭。",
+   "uses": 685,
+   "first": false
+  },
+  {
+   "id": "c034",
+   "mood": "calm",
+   "text": "帶頭。",
+   "in": "轉咗梅姨帶頭。",
+   "uses": 685,
+   "first": false
+  },
+  {
+   "id": "c035",
+   "mood": "calm",
+   "text": "又有變化，",
+   "in": "又有變化，梅姨走上前。",
+   "uses": 683,
+   "first": true
+  },
+  {
+   "id": "c036",
+   "mood": "calm",
+   "text": "走上前。",
+   "in": "又有變化，梅姨走上前。",
+   "uses": 683,
+   "first": true
+  },
+  {
+   "id": "x014",
+   "mood": "lively",
+   "text": "轉入最後一個彎，",
+   "in": "轉入最後一個彎，梅姨仲帶住頭。",
+   "uses": 683,
+   "first": true
+  },
+  {
+   "id": "x015",
+   "mood": "lively",
+   "text": "仲帶住頭。",
+   "in": "轉入最後一個彎，梅姨仲帶住頭。",
+   "uses": 683,
+   "first": true
+  },
+  {
+   "id": "c037",
+   "mood": "calm",
+   "text": "過咗頭，而家佢帶住跑。",
+   "in": "梅姨過咗頭，而家佢帶住跑。",
+   "uses": 662,
+   "first": false
+  },
+  {
+   "id": "c038",
+   "mood": "calm",
+   "text": "一出閘，",
+   "in": "一出閘，梅姨快放，電車伯跟住上。",
+   "uses": 640,
+   "first": true
+  },
+  {
+   "id": "x016",
+   "mood": "lively",
+   "text": "同",
+   "in": "梅姨同電車伯鬥緊！",
+   "uses": 636,
+   "first": true
+  },
+  {
+   "id": "x017",
+   "mood": "lively",
+   "text": "過終點！",
+   "in": "過終點！梅姨贏咗！",
+   "uses": 624,
+   "first": true
+  },
+  {
+   "id": "x018",
+   "mood": "lively",
+   "text": "第二係",
+   "in": "第二係電車伯，第三係老船錨。",
+   "uses": 595,
+   "first": false
+  },
+  {
+   "id": "x019",
+   "mood": "lively",
+   "text": "第三係",
+   "in": "第二係電車伯，第三係老船錨。",
+   "uses": 595,
+   "first": false
+  },
+  {
+   "id": "x020",
+   "mood": "lively",
+   "text": "出鞭！",
+   "in": "梅姨出鞭！",
+   "uses": 519,
+   "first": true
+  },
+  {
+   "id": "c039",
+   "mood": "calm",
+   "text": "零",
+   "in": "頭馬梅姨，策騎晨星，時間五十秒零九。",
+   "uses": 490,
+   "first": true
+  },
+  {
+   "id": "x021",
+   "mood": "lively",
+   "text": "飛上嚟！",
+   "in": "梅姨飛上嚟！",
+   "uses": 489,
+   "first": false
+  },
+  {
+   "id": "x022",
+   "mood": "lively",
+   "text": "衝上嚟喇！",
+   "in": "梅姨衝上嚟喇！",
+   "uses": 487,
+   "first": false
+  },
+  {
+   "id": "x023",
+   "mood": "lively",
+   "text": "越追越近！",
+   "in": "梅姨越追越近！",
+   "uses": 484,
+   "first": true
+  },
+  {
+   "id": "x024",
+   "mood": "lively",
+   "text": "開閘！",
+   "uses": 480,
+   "first": false
+  },
+  {
+   "id": "x025",
+   "mood": "lively",
+   "text": "開閘喇！",
+   "uses": 480,
+   "first": true
+  },
+  {
+   "id": "c040",
+   "mood": "calm",
+   "text": "馬群落斜，個個順勢放。",
+   "uses": 480,
+   "first": true
+  },
+  {
+   "id": "c041",
+   "mood": "calm",
+   "text": "跟住要上返斜，最考腳力。",
+   "uses": 480,
+   "first": true
+  },
+  {
+   "id": "x026",
+   "mood": "lively",
+   "text": "呀！",
+   "in": "梅姨呀！",
+   "uses": 480,
+   "first": true
+  },
+  {
+   "id": "x027",
+   "mood": "lively",
+   "text": "仲有五十米！",
+   "in": "仲有五十米！梅姨！",
+   "uses": 480,
+   "first": false
+  },
+  {
+   "id": "x028",
+   "mood": "lively",
+   "text": "最後五十米！",
+   "in": "最後五十米！梅姨！梅姨！",
+   "uses": 480,
+   "first": true
+  },
+  {
+   "id": "x029",
+   "mood": "lively",
+   "text": "仲有",
+   "in": "仲有梅姨！",
+   "uses": 476,
+   "first": false
+  },
+  {
+   "id": "x030",
+   "mood": "lively",
+   "text": "發力喇！",
+   "in": "梅姨發力喇！",
+   "uses": 475,
+   "first": false
+  },
+  {
+   "id": "x031",
+   "mood": "lively",
+   "text": "追緊",
+   "in": "梅姨追緊電車伯！",
+   "uses": 469,
+   "first": false
+  },
+  {
+   "id": "c042",
+   "mood": "calm",
+   "text": "一",
+   "in": "跑咗一場，梅姨暫時領先，有一分。",
+   "uses": 467,
+   "first": false
+  },
+  {
+   "id": "x032",
+   "mood": "lively",
+   "text": "留意",
+   "in": "留意梅姨，一路追上嚟，第一喇！",
+   "uses": 451,
+   "first": true
+  },
+  {
+   "id": "c043",
+   "mood": "calm",
+   "text": "仲有八百米，",
+   "in": "仲有八百米，梅姨帶住。",
+   "uses": 444,
+   "first": true
+  },
+  {
+   "id": "c044",
+   "mood": "calm",
+   "text": "四",
+   "in": "跑咗一場，梅姨暫時領先，有四分。",
+   "uses": 429,
+   "first": false
+  },
+  {
+   "id": "c045",
+   "mood": "calm",
+   "text": "第三位",
+   "in": "第三位梅姨，同頭馬爭半個馬位。",
+   "uses": 428,
+   "first": true
+  },
+  {
+   "id": "c046",
+   "mood": "calm",
+   "text": "而家第三，",
+   "in": "梅姨而家第三，離頭馬半個馬位。",
+   "uses": 421,
+   "first": true
+  },
+  {
+   "id": "c047",
+   "mood": "calm",
+   "text": "一馬當先，拋離三個馬位。",
+   "in": "梅姨一馬當先，拋離三個馬位。",
+   "uses": 420,
+   "first": false
+  },
+  {
+   "id": "c048",
+   "mood": "calm",
+   "text": "放到好前，有三個馬位咁多。",
+   "in": "梅姨放到好前，有三個馬位咁多。",
+   "uses": 399,
+   "first": true
+  },
+  {
+   "id": "c049",
+   "mood": "calm",
+   "text": "個勢幾好。",
+   "in": "第二位，梅姨，個勢幾好。",
+   "uses": 381,
+   "first": true
+  },
+  {
+   "id": "c050",
+   "mood": "calm",
+   "text": "並排跑，爭緊第二位。",
+   "in": "梅姨同電車伯並排跑，爭緊第二位。",
+   "uses": 369,
+   "first": false
+  },
+  {
+   "id": "c051",
+   "mood": "calm",
+   "text": "而家第二。",
+   "in": "梅姨今場策騎晨星，而家第二。",
+   "uses": 363,
+   "first": false
+  },
+  {
+   "id": "c052",
+   "mood": "calm",
+   "text": "都返到嚟，第四名。",
+   "in": "梅姨都返到嚟，第四名。",
+   "uses": 361,
+   "first": false
+  },
+  {
+   "id": "c053",
+   "mood": "calm",
+   "text": "有遮擋，慢慢等。",
+   "in": "梅姨有遮擋，慢慢等。",
+   "uses": 359,
+   "first": true
+  },
+  {
+   "id": "c054",
+   "mood": "calm",
+   "text": "第四位",
+   "in": "第四位梅姨，同頭馬爭半個馬位。",
+   "uses": 355,
+   "first": true
+  },
+  {
+   "id": "c055",
+   "mood": "calm",
+   "text": "而家第四，",
+   "in": "梅姨而家第四，離頭馬半個馬位。",
+   "uses": 352,
+   "first": true
+  },
+  {
+   "id": "c056",
+   "mood": "calm",
+   "text": "匿喺馬後面，慳緊力。",
+   "in": "梅姨匿喺馬後面，慳緊力。",
+   "uses": 349,
+   "first": true
+  },
+  {
+   "id": "c057",
+   "mood": "calm",
+   "text": "第二位好多爭，",
+   "in": "第二位好多爭，梅姨同電車伯。",
+   "uses": 342,
+   "first": true
+  },
+  {
+   "id": "x033",
+   "mood": "lively",
+   "text": "帶頭，",
+   "in": "入直路喇！梅姨帶頭，電車伯跟到實！",
+   "uses": 341,
+   "first": false
+  },
+  {
+   "id": "x034",
+   "mood": "lively",
+   "text": "跟到實！",
+   "in": "入直路喇！梅姨帶頭，電車伯跟到實！",
+   "uses": 341,
+   "first": false
+  },
+  {
+   "id": "c058",
+   "mood": "calm",
+   "text": "走外疊，前面冇馬阻住。",
+   "in": "梅姨走外疊，前面冇馬阻住。",
+   "uses": 337,
+   "first": false
+  },
+  {
+   "id": "x035",
+   "mood": "lively",
+   "text": "過終點！嘩，爭好少呀！",
+   "uses": 336,
+   "first": false
+  },
+  {
+   "id": "c059",
+   "mood": "calm",
+   "text": "二",
+   "in": "跑咗一場，梅姨暫時領先，有二分。",
+   "uses": 331,
+   "first": true
+  },
+  {
+   "id": "c060",
+   "mood": "calm",
+   "text": "策騎，排喺第二。",
+   "in": "晨星，由梅姨策騎，排喺第二。",
+   "uses": 327,
+   "first": false
+  },
+  {
+   "id": "c061",
+   "mood": "calm",
+   "text": "跑馬地盃決賽！",
+   "in": "跑馬地盃決賽！沙田夜馬，草地一千六百米。",
+   "uses": 320,
+   "first": false
+  },
+  {
+   "id": "c062",
+   "mood": "calm",
+   "text": "快放，",
+   "in": "一出閘，梅姨快放，電車伯跟住上。",
+   "uses": 320,
+   "first": false
+  },
+  {
+   "id": "c063",
+   "mood": "calm",
+   "text": "跟住上。",
+   "in": "一出閘，梅姨快放，電車伯跟住上。",
+   "uses": 320,
+   "first": false
+  },
+  {
+   "id": "c064",
+   "mood": "calm",
+   "text": "出閘最快，",
+   "in": "梅姨出閘最快，電車伯跟實。",
+   "uses": 320,
+   "first": false
+  },
+  {
+   "id": "c065",
+   "mood": "calm",
+   "text": "跟實。",
+   "in": "梅姨出閘最快，電車伯跟實。",
+   "uses": 320,
+   "first": false
+  },
+  {
+   "id": "c066",
+   "mood": "calm",
+   "text": "即刻搶放，",
+   "in": "一出閘，梅姨即刻搶放，電車伯跟住。",
+   "uses": 320,
+   "first": true
+  },
+  {
+   "id": "c067",
+   "mood": "calm",
+   "text": "跟住。",
+   "in": "一出閘，梅姨即刻搶放，電車伯跟住。",
+   "uses": 320,
+   "first": true
+  },
+  {
+   "id": "x036",
+   "mood": "lively",
+   "text": "贏咗！",
+   "in": "過終點！梅姨贏咗！",
+   "uses": 318,
+   "first": false
+  },
+  {
+   "id": "c068",
+   "mood": "calm",
+   "text": "四十",
+   "in": "跑咗一場，梅姨暫時領先，有四十分。",
+   "uses": 309,
+   "first": true
+  },
+  {
+   "id": "x037",
+   "mood": "lively",
+   "text": "輕鬆贏出！",
+   "in": "過終點！梅姨輕鬆贏出！",
+   "uses": 306,
+   "first": true
+  },
+  {
+   "id": "x038",
+   "mood": "lively",
+   "text": "邊個第一？要影相！",
+   "in": "梅姨同電車伯，邊個第一？要影相！",
+   "uses": 295,
+   "first": false
+  },
+  {
+   "id": "x039",
+   "mood": "lively",
+   "text": "影相結果出咗！",
+   "in": "影相結果出咗！梅姨贏鼻位！",
+   "uses": 295,
+   "first": false
+  },
+  {
+   "id": "c069",
+   "mood": "calm",
+   "text": "八",
+   "in": "跑咗一場，梅姨暫時領先，有八分。",
+   "uses": 295,
+   "first": true
+  },
+  {
+   "id": "c070",
+   "mood": "calm",
+   "text": "離頭馬三個馬位。",
+   "in": "梅姨而家第二，離頭馬三個馬位。",
+   "uses": 289,
+   "first": false
+  },
+  {
+   "id": "x040",
+   "mood": "lively",
+   "text": "逼近",
+   "in": "梅姨逼近電車伯！",
+   "uses": 280,
+   "first": false
+  },
+  {
+   "id": "x041",
+   "mood": "lively",
+   "text": "想爬",
+   "in": "梅姨想爬電車伯頭！",
+   "uses": 279,
+   "first": true
+  },
+  {
+   "id": "x042",
+   "mood": "lively",
+   "text": "頭！",
+   "in": "梅姨想爬電車伯頭！",
+   "uses": 279,
+   "first": true
+  },
+  {
+   "id": "c071",
+   "mood": "calm",
+   "text": "同頭馬爭三個馬位。",
+   "in": "第二位梅姨，同頭馬爭三個馬位。",
+   "uses": 275,
+   "first": false
+  },
+  {
+   "id": "x043",
+   "mood": "lively",
+   "text": "郁喇！追到上第二！",
+   "in": "梅姨郁喇！追到上第二！",
+   "uses": 256,
+   "first": false
+  },
+  {
+   "id": "c072",
+   "mood": "calm",
+   "text": "九",
+   "in": "跑咗一場，梅姨暫時領先，有九分。",
+   "uses": 249,
+   "first": false
+  },
+  {
+   "id": "c073",
+   "mood": "calm",
+   "text": "五",
+   "in": "跑咗一場，梅姨暫時領先，有五分。",
+   "uses": 246,
+   "first": false
+  },
+  {
+   "id": "c074",
+   "mood": "calm",
+   "text": "同頭馬爭四個馬位。",
+   "in": "第二位梅姨，同頭馬爭四個馬位。",
+   "uses": 243,
+   "first": true
+  },
+  {
+   "id": "c075",
+   "mood": "calm",
+   "text": "十",
+   "in": "跑咗一場，梅姨暫時領先，有十分。",
+   "uses": 243,
+   "first": false
+  },
+  {
+   "id": "c076",
+   "mood": "calm",
+   "text": "離頭馬四個馬位。",
+   "in": "梅姨而家第二，離頭馬四個馬位。",
+   "uses": 240,
+   "first": false
+  },
+  {
+   "id": "c077",
+   "mood": "calm",
+   "text": "仲有六百米，",
+   "in": "仲有六百米，梅姨帶住。",
+   "uses": 240,
+   "first": false
+  },
+  {
+   "id": "c078",
+   "mood": "calm",
+   "text": "仲有五百米，",
+   "in": "仲有五百米，梅姨帶住。",
+   "uses": 240,
+   "first": false
+  },
+  {
+   "id": "x044",
+   "mood": "lively",
+   "text": "最後四百米喇！",
+   "in": "最後四百米喇！梅姨拋離兩個馬位！",
+   "uses": 240,
+   "first": false
+  },
+  {
+   "id": "x045",
+   "mood": "lively",
+   "text": "上咗頭喇！",
+   "in": "梅姨上咗頭喇！",
+   "uses": 238,
+   "first": true
+  },
+  {
+   "id": "x046",
+   "mood": "lively",
+   "text": "過頭喇！",
+   "in": "梅姨過頭喇！",
+   "uses": 226,
+   "first": false
+  },
+  {
+   "id": "x047",
+   "mood": "lively",
+   "text": "爬頭喇！",
+   "in": "爬頭喇！梅姨！",
+   "uses": 226,
+   "first": false
+  },
+  {
+   "id": "x048",
+   "mood": "lively",
+   "text": "拋離三個馬位！",
+   "in": "入直路喇！梅姨拋離三個馬位！",
+   "uses": 216,
+   "first": false
+  },
+  {
+   "id": "c079",
+   "mood": "calm",
+   "text": "三",
+   "in": "跑咗一場，梅姨暫時領先，有三分。",
+   "uses": 212,
+   "first": false
+  },
+  {
+   "id": "x049",
+   "mood": "lively",
+   "text": "仲有三個馬位！",
+   "in": "最後二百米！梅姨仲有三個馬位！",
+   "uses": 211,
+   "first": false
+  },
+  {
+   "id": "c080",
+   "mood": "calm",
+   "text": "跑緊第四，都有機會。",
+   "in": "梅姨跑緊第四，都有機會。",
+   "uses": 210,
+   "first": false
+  },
+  {
+   "id": "c081",
+   "mood": "calm",
+   "text": "離頭馬兩個馬位。",
+   "in": "梅姨而家第二，離頭馬兩個馬位。",
+   "uses": 209,
+   "first": true
+  },
+  {
+   "id": "c082",
+   "mood": "calm",
+   "text": "都跟得幾好，第五位。",
+   "in": "梅姨都跟得幾好，第五位。",
+   "uses": 202,
+   "first": false
+  },
+  {
+   "id": "x050",
+   "mood": "lively",
+   "text": "一路追上嚟，第二喇！",
+   "in": "留意梅姨，一路追上嚟，第二喇！",
+   "uses": 201,
+   "first": false
+  },
+  {
+   "id": "c083",
+   "mood": "calm",
+   "text": "跑馬地夜馬，草地一千二百米。",
+   "uses": 200,
+   "first": false
+  },
+  {
+   "id": "c084",
+   "mood": "calm",
+   "text": "跑馬地夜馬，草地一千六百五十米。",
+   "uses": 200,
+   "first": true
+  },
+  {
+   "id": "c085",
+   "mood": "calm",
+   "text": "第五位係",
+   "in": "第五位係梅姨。",
+   "uses": 196,
+   "first": true
+  },
+  {
+   "id": "c086",
+   "mood": "calm",
+   "text": "離頭馬五個馬位。",
+   "in": "梅姨而家第二，離頭馬五個馬位。",
+   "uses": 193,
+   "first": true
+  },
+  {
+   "id": "c087",
+   "mood": "calm",
+   "text": "同頭馬爭五個馬位。",
+   "in": "第二位梅姨，同頭馬爭五個馬位。",
+   "uses": 193,
+   "first": true
+  },
+  {
+   "id": "c088",
+   "mood": "calm",
+   "text": "第二位係",
+   "in": "第二位係梅姨。",
+   "uses": 190,
+   "first": false
+  },
+  {
+   "id": "c089",
+   "mood": "calm",
+   "text": "策騎，排喺第三。",
+   "in": "晨星，由梅姨策騎，排喺第三。",
+   "uses": 187,
+   "first": false
+  },
+  {
+   "id": "c090",
+   "mood": "calm",
+   "text": "排第二，仲未發力。",
+   "in": "梅姨排第二，仲未發力。",
+   "uses": 187,
+   "first": false
+  },
+  {
+   "id": "c091",
+   "mood": "calm",
+   "text": "都跟得幾好，第二位。",
+   "in": "梅姨都跟得幾好，第二位。",
+   "uses": 185,
+   "first": true
+  },
+  {
+   "id": "c092",
+   "mood": "calm",
+   "text": "排第四，仲未發力。",
+   "in": "梅姨排第四，仲未發力。",
+   "uses": 185,
+   "first": true
+  },
+  {
+   "id": "c093",
+   "mood": "calm",
+   "text": "跑緊第二，都有機會。",
+   "in": "梅姨跑緊第二，都有機會。",
+   "uses": 182,
+   "first": true
+  },
+  {
+   "id": "c094",
+   "mood": "calm",
+   "text": "放到好前，有四個馬位咁多。",
+   "in": "梅姨放到好前，有四個馬位咁多。",
+   "uses": 179,
+   "first": false
+  },
+  {
+   "id": "x051",
+   "mood": "lively",
+   "text": "頭並頭！",
+   "in": "梅姨同電車伯，頭並頭！",
+   "uses": 177,
+   "first": false
+  },
+  {
+   "id": "c095",
+   "mood": "calm",
+   "text": "六",
+   "in": "跑咗一場，梅姨暫時領先，有六分。",
+   "uses": 177,
+   "first": false
+  },
+  {
+   "id": "c096",
+   "mood": "calm",
+   "text": "第四位係",
+   "in": "第四位係梅姨。",
+   "uses": 176,
+   "first": false
+  },
+  {
+   "id": "c097",
+   "mood": "calm",
+   "text": "守喺第二位，跑得幾舒服。",
+   "in": "梅姨守喺第二位，跑得幾舒服。",
+   "uses": 174,
+   "first": false
+  },
+  {
+   "id": "c098",
+   "mood": "calm",
+   "text": "都跟得幾好，第四位。",
+   "in": "梅姨都跟得幾好，第四位。",
+   "uses": 174,
+   "first": false
+  },
+  {
+   "id": "c099",
+   "mood": "calm",
+   "text": "離頭馬成十個馬位。",
+   "in": "梅姨而家第二，離頭馬成十個馬位。",
+   "uses": 173,
+   "first": false
+  },
+  {
+   "id": "c100",
+   "mood": "calm",
+   "text": "策騎，排喺第四。",
+   "in": "晨星，由梅姨策騎，排喺第四。",
+   "uses": 173,
+   "first": true
+  },
+  {
+   "id": "x052",
+   "mood": "lively",
+   "text": "仲有兩個馬位！",
+   "in": "最後二百米！梅姨仲有兩個馬位！",
+   "uses": 172,
+   "first": true
+  },
+  {
+   "id": "c101",
+   "mood": "calm",
+   "text": "三十",
+   "in": "跑咗一場，梅姨暫時領先，有三十分。",
+   "uses": 171,
+   "first": false
+  },
+  {
+   "id": "c102",
+   "mood": "calm",
+   "text": "同頭馬爭兩個馬位。",
+   "in": "第二位梅姨，同頭馬爭兩個馬位。",
+   "uses": 168,
+   "first": false
+  },
+  {
+   "id": "c103",
+   "mood": "calm",
+   "text": "而家第二，睇住前面。",
+   "in": "梅姨而家第二，睇住前面。",
+   "uses": 167,
+   "first": false
+  },
+  {
+   "id": "c104",
+   "mood": "calm",
+   "text": "七",
+   "in": "跑咗一場，梅姨暫時領先，有七分。",
+   "uses": 166,
+   "first": false
+  },
+  {
+   "id": "c105",
+   "mood": "calm",
+   "text": "一馬當先，拋離四個馬位。",
+   "in": "梅姨一馬當先，拋離四個馬位。",
+   "uses": 165,
+   "first": false
+  },
+  {
+   "id": "x053",
+   "mood": "lively",
+   "text": "鬥緊！",
+   "in": "梅姨同電車伯鬥緊！",
+   "uses": 164,
+   "first": true
+  },
+  {
+   "id": "c106",
+   "mood": "calm",
+   "text": "跑緊第五，都有機會。",
+   "in": "梅姨跑緊第五，都有機會。",
+   "uses": 163,
+   "first": false
+  },
+  {
+   "id": "c107",
+   "mood": "calm",
+   "text": "排第三，仲未發力。",
+   "in": "梅姨排第三，仲未發力。",
+   "uses": 157,
+   "first": false
+  },
+  {
+   "id": "x054",
+   "mood": "lively",
+   "text": "鬥到盡呀！",
+   "in": "梅姨！電車伯！鬥到盡呀！",
+   "uses": 157,
+   "first": false
+  },
+  {
+   "id": "c108",
+   "mood": "calm",
+   "text": "而家第三。",
+   "in": "梅姨今場策騎晨星，而家第三。",
+   "uses": 155,
+   "first": false
+  },
+  {
+   "id": "c109",
+   "mood": "calm",
+   "text": "排第五，仲未發力。",
+   "in": "梅姨排第五，仲未發力。",
+   "uses": 154,
+   "first": false
+  },
+  {
+   "id": "x055",
+   "mood": "lively",
+   "text": "邊個快啲？",
+   "in": "梅姨！電車伯！邊個快啲？",
+   "uses": 154,
+   "first": false
+  },
+  {
+   "id": "c110",
+   "mood": "calm",
+   "text": "同頭馬爭六個馬位。",
+   "in": "第二位梅姨，同頭馬爭六個馬位。",
+   "uses": 151,
+   "first": true
+  },
+  {
+   "id": "c111",
+   "mood": "calm",
+   "text": "第二位，",
+   "in": "第二位，梅姨，個勢幾好。",
+   "uses": 151,
+   "first": false
+  },
+  {
+   "id": "c112",
+   "mood": "calm",
+   "text": "第三位係",
+   "in": "第三位係梅姨。",
+   "uses": 150,
+   "first": false
+  },
+  {
+   "id": "c113",
+   "mood": "calm",
+   "text": "跑緊第三，都有機會。",
+   "in": "梅姨跑緊第三，都有機會。",
+   "uses": 150,
+   "first": false
+  },
+  {
+   "id": "c114",
+   "mood": "calm",
+   "text": "喺外面望空跑，第二位。",
+   "in": "梅姨喺外面望空跑，第二位。",
+   "uses": 148,
+   "first": false
+  },
+  {
+   "id": "c115",
+   "mood": "calm",
+   "text": "離頭馬六個馬位。",
+   "in": "梅姨而家第二，離頭馬六個馬位。",
+   "uses": 145,
+   "first": false
+  },
+  {
+   "id": "c116",
+   "mood": "calm",
+   "text": "而家第四。",
+   "in": "梅姨今場策騎晨星，而家第四。",
+   "uses": 144,
+   "first": false
+  },
+  {
+   "id": "c117",
+   "mood": "calm",
+   "text": "第三位好多爭，",
+   "in": "第三位好多爭，梅姨同電車伯。",
+   "uses": 141,
+   "first": false
+  },
+  {
+   "id": "c118",
+   "mood": "calm",
+   "text": "都跟得幾好，第三位。",
+   "in": "梅姨都跟得幾好，第三位。",
+   "uses": 137,
+   "first": false
+  },
+  {
+   "id": "c119",
+   "mood": "calm",
+   "text": "有馬擋風，第三位。",
+   "in": "梅姨有馬擋風，第三位。",
+   "uses": 136,
+   "first": false
+  },
+  {
+   "id": "c120",
+   "mood": "calm",
+   "text": "同頭馬爭成十個馬位。",
+   "in": "第二位梅姨，同頭馬爭成十個馬位。",
+   "uses": 131,
+   "first": false
+  },
+  {
+   "id": "x056",
+   "mood": "lively",
+   "text": "仲有四個馬位！",
+   "in": "最後二百米！梅姨仲有四個馬位！",
+   "uses": 125,
+   "first": false
+  },
+  {
+   "id": "c121",
+   "mood": "calm",
+   "text": "貼住欄跑，慳返啲路。",
+   "in": "梅姨貼住欄跑，慳返啲路。",
+   "uses": 124,
+   "first": false
+  },
+  {
+   "id": "c122",
+   "mood": "calm",
+   "text": "沙田夜馬，草地一千六百米。",
+   "uses": 120,
+   "first": false
+  },
+  {
+   "id": "c123",
+   "mood": "calm",
+   "text": "沙田日馬，草地一千六百米。",
+   "uses": 120,
+   "first": false
+  },
+  {
+   "id": "c124",
+   "mood": "calm",
+   "text": "沙田夜馬，草地一千米直路。",
+   "uses": 120,
+   "first": false
+  },
+  {
+   "id": "c125",
+   "mood": "calm",
+   "text": "沙田日馬，草地一千米直路。",
+   "uses": 120,
+   "first": false
+  },
+  {
+   "id": "c126",
+   "mood": "calm",
+   "text": "守喺第四位，跑得幾舒服。",
+   "in": "梅姨守喺第四位，跑得幾舒服。",
+   "uses": 120,
+   "first": false
+  },
+  {
+   "id": "c127",
+   "mood": "calm",
+   "text": "並排跑，爭緊第三位。",
+   "in": "梅姨同電車伯並排跑，爭緊第三位。",
+   "uses": 118,
+   "first": true
+  },
+  {
+   "id": "x057",
+   "mood": "lively",
+   "text": "拋離兩個馬位！",
+   "in": "入直路喇！梅姨拋離兩個馬位！",
+   "uses": 118,
+   "first": true
+  },
+  {
+   "id": "c128",
+   "mood": "calm",
+   "text": "第六位好多爭，",
+   "in": "第六位好多爭，梅姨同電車伯。",
+   "uses": 117,
+   "first": false
+  },
+  {
+   "id": "c129",
+   "mood": "calm",
+   "text": "而家第四，睇住前面。",
+   "in": "梅姨而家第四，睇住前面。",
+   "uses": 116,
+   "first": false
+  },
+  {
+   "id": "c130",
+   "mood": "calm",
+   "text": "並排跑，爭緊第五位。",
+   "in": "梅姨同電車伯並排跑，爭緊第五位。",
+   "uses": 115,
+   "first": false
+  },
+  {
+   "id": "c131",
+   "mood": "calm",
+   "text": "而家第五。",
+   "in": "梅姨今場策騎晨星，而家第五。",
+   "uses": 114,
+   "first": false
+  },
+  {
+   "id": "c132",
+   "mood": "calm",
+   "text": "並排跑，爭緊第六位。",
+   "in": "梅姨同電車伯並排跑，爭緊第六位。",
+   "uses": 112,
+   "first": false
+  },
+  {
+   "id": "c133",
+   "mood": "calm",
+   "text": "第四位，",
+   "in": "第四位，梅姨，個勢幾好。",
+   "uses": 111,
+   "first": false
+  },
+  {
+   "id": "c134",
+   "mood": "calm",
+   "text": "第五位好多爭，",
+   "in": "第五位好多爭，梅姨同電車伯。",
+   "uses": 110,
+   "first": true
+  },
+  {
+   "id": "x058",
+   "mood": "lively",
+   "text": "仲爭兩個馬位！",
+   "in": "梅姨仲爭兩個馬位！",
+   "uses": 109,
+   "first": false
+  },
+  {
+   "id": "c135",
+   "mood": "calm",
+   "text": "頭馬同尾馬，爭十個馬位。",
+   "uses": 107,
+   "first": false
+  },
+  {
+   "id": "c136",
+   "mood": "calm",
+   "text": "策騎，排喺第六。",
+   "in": "晨星，由梅姨策騎，排喺第六。",
+   "uses": 106,
+   "first": false
+  },
+  {
+   "id": "c137",
+   "mood": "calm",
+   "text": "而家第三，睇住前面。",
+   "in": "梅姨而家第三，睇住前面。",
+   "uses": 104,
+   "first": false
+  },
+  {
+   "id": "c138",
+   "mood": "calm",
+   "text": "策騎，排喺第五。",
+   "in": "晨星，由梅姨策騎，排喺第五。",
+   "uses": 103,
+   "first": false
+  },
+  {
+   "id": "c139",
+   "mood": "calm",
+   "text": "同頭馬爭七個馬位。",
+   "in": "第二位梅姨，同頭馬爭七個馬位。",
+   "uses": 102,
+   "first": false
+  },
+  {
+   "id": "c140",
+   "mood": "calm",
+   "text": "守喺第三位，跑得幾舒服。",
+   "in": "梅姨守喺第三位，跑得幾舒服。",
+   "uses": 101,
+   "first": false
+  },
+  {
+   "id": "c141",
+   "mood": "calm",
+   "text": "第三位，",
+   "in": "第三位，梅姨，個勢幾好。",
+   "uses": 100,
+   "first": true
+  },
+  {
+   "id": "x059",
+   "mood": "lively",
+   "text": "一路追上嚟，第三喇！",
+   "in": "留意梅姨，一路追上嚟，第三喇！",
+   "uses": 99,
+   "first": false
+  },
+  {
+   "id": "c142",
+   "mood": "calm",
+   "text": "一馬當先，拋離五個馬位。",
+   "in": "梅姨一馬當先，拋離五個馬位。",
+   "uses": 98,
+   "first": false
+  },
+  {
+   "id": "c143",
+   "mood": "calm",
+   "text": "有馬擋風，第四位。",
+   "in": "梅姨有馬擋風，第四位。",
+   "uses": 98,
+   "first": false
+  },
+  {
+   "id": "c144",
+   "mood": "calm",
+   "text": "頭馬同尾馬，爭十一個馬位。",
+   "uses": 98,
+   "first": false
+  },
+  {
+   "id": "c145",
+   "mood": "calm",
+   "text": "放到好前，有五個馬位咁多。",
+   "in": "梅姨放到好前，有五個馬位咁多。",
+   "uses": 95,
+   "first": false
+  },
+  {
+   "id": "c146",
+   "mood": "calm",
+   "text": "而家第六。",
+   "in": "梅姨今場策騎晨星，而家第六。",
+   "uses": 95,
+   "first": false
+  },
+  {
+   "id": "c147",
+   "mood": "calm",
+   "text": "喺外面望空跑，第三位。",
+   "in": "梅姨喺外面望空跑，第三位。",
+   "uses": 95,
+   "first": false
+  },
+  {
+   "id": "x060",
+   "mood": "lively",
+   "text": "一路追上嚟，第四喇！",
+   "in": "留意梅姨，一路追上嚟，第四喇！",
+   "uses": 94,
+   "first": false
+  },
+  {
+   "id": "c148",
+   "mood": "calm",
+   "text": "一馬當先，拋離六個馬位。",
+   "in": "梅姨一馬當先，拋離六個馬位。",
+   "uses": 93,
+   "first": false
+  },
+  {
+   "id": "c149",
+   "mood": "calm",
+   "text": "都跟得幾好，第六位。",
+   "in": "梅姨都跟得幾好，第六位。",
+   "uses": 93,
+   "first": false
+  },
+  {
+   "id": "c150",
+   "mood": "calm",
+   "text": "離頭馬一個馬位。",
+   "in": "梅姨而家第二，離頭馬一個馬位。",
+   "uses": 91,
+   "first": false
+  },
+  {
+   "id": "x061",
+   "mood": "lively",
+   "text": "拋離四個馬位！",
+   "in": "入直路喇！梅姨拋離四個馬位！",
+   "uses": 91,
+   "first": false
+  },
+  {
+   "id": "c151",
+   "mood": "calm",
+   "text": "排第六，仲未發力。",
+   "in": "梅姨排第六，仲未發力。",
+   "uses": 90,
+   "first": false
+  },
+  {
+   "id": "c152",
+   "mood": "calm",
+   "text": "同頭馬爭一個馬位。",
+   "in": "第二位梅姨，同頭馬爭一個馬位。",
+   "uses": 85,
+   "first": false
+  },
+  {
+   "id": "c153",
+   "mood": "calm",
+   "text": "有馬擋風，第二位。",
+   "in": "梅姨有馬擋風，第二位。",
+   "uses": 85,
+   "first": true
+  },
+  {
+   "id": "c154",
+   "mood": "calm",
+   "text": "放到好前，有七個馬位咁多。",
+   "in": "梅姨放到好前，有七個馬位咁多。",
+   "uses": 83,
+   "first": false
+  },
+  {
+   "id": "c155",
+   "mood": "calm",
+   "text": "同頭馬爭八個馬位。",
+   "in": "第二位梅姨，同頭馬爭八個馬位。",
+   "uses": 83,
+   "first": false
+  },
+  {
+   "id": "c156",
+   "mood": "calm",
+   "text": "喺外面望空跑，第四位。",
+   "in": "梅姨喺外面望空跑，第四位。",
+   "uses": 82,
+   "first": false
+  },
+  {
+   "id": "c157",
+   "mood": "calm",
+   "text": "跑緊第六，都有機會。",
+   "in": "梅姨跑緊第六，都有機會。",
+   "uses": 82,
+   "first": true
+  },
+  {
+   "id": "c158",
+   "mood": "calm",
+   "text": "離頭馬半個馬位。",
+   "in": "梅姨而家第二，離頭馬半個馬位。",
+   "uses": 79,
+   "first": false
+  },
+  {
+   "id": "c159",
+   "mood": "calm",
+   "text": "同頭馬爭半個馬位。",
+   "in": "第二位梅姨，同頭馬爭半個馬位。",
+   "uses": 79,
+   "first": false
+  },
+  {
+   "id": "c160",
+   "mood": "calm",
+   "text": "頭馬同尾馬，爭十二個馬位。",
+   "uses": 79,
+   "first": true
+  },
+  {
+   "id": "x062",
+   "mood": "lively",
+   "text": "郁喇！追到上第四！",
+   "in": "梅姨郁喇！追到上第四！",
+   "uses": 78,
+   "first": false
+  },
+  {
+   "id": "c161",
+   "mood": "calm",
+   "text": "並排跑，爭緊第四位。",
+   "in": "梅姨同電車伯並排跑，爭緊第四位。",
+   "uses": 75,
+   "first": false
+  },
+  {
+   "id": "c162",
+   "mood": "calm",
+   "text": "第四位好多爭，",
+   "in": "第四位好多爭，梅姨同電車伯。",
+   "uses": 75,
+   "first": false
+  },
+  {
+   "id": "c163",
+   "mood": "calm",
+   "text": "第六位係",
+   "in": "第六位係梅姨。",
+   "uses": 75,
+   "first": false
+  },
+  {
+   "id": "x063",
+   "mood": "lively",
+   "text": "贏四分三個馬位！",
+   "in": "影相結果出咗！梅姨贏四分三個馬位！",
+   "uses": 74,
+   "first": false
+  },
+  {
+   "id": "c164",
+   "mood": "calm",
+   "text": "第七位好多爭，",
+   "in": "第七位好多爭，梅姨同電車伯。",
+   "uses": 71,
+   "first": false
+  },
+  {
+   "id": "x064",
+   "mood": "lively",
+   "text": "贏半個馬位！",
+   "in": "影相結果出咗！梅姨贏半個馬位！",
+   "uses": 71,
+   "first": false
+  },
+  {
+   "id": "x065",
+   "mood": "lively",
+   "text": "仲爭一個馬位！",
+   "in": "梅姨仲爭一個馬位！",
+   "uses": 70,
+   "first": false
+  },
+  {
+   "id": "c165",
+   "mood": "calm",
+   "text": "離頭馬七個馬位。",
+   "in": "梅姨而家第二，離頭馬七個馬位。",
+   "uses": 69,
+   "first": false
+  },
+  {
+   "id": "c166",
+   "mood": "calm",
+   "text": "行最入面，第二位。",
+   "in": "梅姨行最入面，第二位。",
+   "uses": 68,
+   "first": false
+  },
+  {
+   "id": "c167",
+   "mood": "calm",
+   "text": "而家第五，",
+   "in": "梅姨而家第五，離頭馬半個馬位。",
+   "uses": 67,
+   "first": false
+  },
+  {
+   "id": "c168",
+   "mood": "calm",
+   "text": "放到好前，有六個馬位咁多。",
+   "in": "梅姨放到好前，有六個馬位咁多。",
+   "uses": 65,
+   "first": false
+  },
+  {
+   "id": "x066",
+   "mood": "lively",
+   "text": "仲爭三個馬位！",
+   "in": "梅姨仲爭三個馬位！",
+   "uses": 65,
+   "first": false
+  },
+  {
+   "id": "c169",
+   "mood": "calm",
+   "text": "第一場，",
+   "in": "第一場，沙田夜馬，草地一千六百米。",
+   "uses": 64,
+   "first": false
+  },
+  {
+   "id": "c170",
+   "mood": "calm",
+   "text": "第二場，",
+   "in": "第二場，沙田夜馬，草地一千六百米。",
+   "uses": 64,
+   "first": false
+  },
+  {
+   "id": "c171",
+   "mood": "calm",
+   "text": "第三場，",
+   "in": "第三場，沙田夜馬，草地一千六百米。",
+   "uses": 64,
+   "first": false
+  },
+  {
+   "id": "c172",
+   "mood": "calm",
+   "text": "第四場，",
+   "in": "第四場，沙田夜馬，草地一千六百米。",
+   "uses": 64,
+   "first": false
+  },
+  {
+   "id": "c173",
+   "mood": "calm",
+   "text": "第五場，",
+   "in": "第五場，沙田夜馬，草地一千六百米。",
+   "uses": 64,
+   "first": false
+  },
+  {
+   "id": "c174",
+   "mood": "calm",
+   "text": "頭馬同尾馬，爭九個馬位。",
+   "uses": 64,
+   "first": false
+  },
+  {
+   "id": "x067",
+   "mood": "lively",
+   "text": "仲有一個馬位！",
+   "in": "最後二百米！梅姨仲有一個馬位！",
+   "uses": 63,
+   "first": false
+  },
+  {
+   "id": "c175",
+   "mood": "calm",
+   "text": "同頭馬爭九個馬位。",
+   "in": "第二位梅姨，同頭馬爭九個馬位。",
+   "uses": 60,
+   "first": false
+  },
+  {
+   "id": "c176",
+   "mood": "calm",
+   "text": "一馬當先，拋離七個馬位。",
+   "in": "梅姨一馬當先，拋離七個馬位。",
+   "uses": 57,
+   "first": false
+  },
+  {
+   "id": "c177",
+   "mood": "calm",
+   "text": "而家第七。",
+   "in": "梅姨今場策騎晨星，而家第七。",
+   "uses": 57,
+   "first": true
+  },
+  {
+   "id": "x068",
+   "mood": "lively",
+   "text": "拋離五個馬位！",
+   "in": "入直路喇！梅姨拋離五個馬位！",
+   "uses": 57,
+   "first": false
+  },
+  {
+   "id": "c178",
+   "mood": "calm",
+   "text": "並排跑，爭緊第七位。",
+   "in": "梅姨同電車伯並排跑，爭緊第七位。",
+   "uses": 56,
+   "first": false
+  },
+  {
+   "id": "c179",
+   "mood": "calm",
+   "text": "離頭馬九個馬位。",
+   "in": "梅姨而家第二，離頭馬九個馬位。",
+   "uses": 55,
+   "first": false
+  },
+  {
+   "id": "c180",
+   "mood": "calm",
+   "text": "一馬當先，拋離八個馬位。",
+   "in": "梅姨一馬當先，拋離八個馬位。",
+   "uses": 54,
+   "first": false
+  },
+  {
+   "id": "c181",
+   "mood": "calm",
+   "text": "離頭馬八個馬位。",
+   "in": "梅姨而家第二，離頭馬八個馬位。",
+   "uses": 54,
+   "first": false
+  },
+  {
+   "id": "c182",
+   "mood": "calm",
+   "text": "並排跑，爭緊第八位。",
+   "in": "梅姨同電車伯並排跑，爭緊第八位。",
+   "uses": 54,
+   "first": false
+  },
+  {
+   "id": "x069",
+   "mood": "lively",
+   "text": "郁喇！追到上第三！",
+   "in": "梅姨郁喇！追到上第三！",
+   "uses": 53,
+   "first": false
+  },
+  {
+   "id": "x070",
+   "mood": "lively",
+   "text": "拋離七個馬位！",
+   "in": "入直路喇！梅姨拋離七個馬位！",
+   "uses": 53,
+   "first": false
+  },
+  {
+   "id": "c183",
+   "mood": "calm",
+   "text": "第五位",
+   "in": "第五位梅姨，同頭馬爭半個馬位。",
+   "uses": 48,
+   "first": true
+  },
+  {
+   "id": "x071",
+   "mood": "lively",
+   "text": "拋離六個馬位！",
+   "in": "入直路喇！梅姨拋離六個馬位！",
+   "uses": 47,
+   "first": false
+  },
+  {
+   "id": "x072",
+   "mood": "lively",
+   "text": "仲有五個馬位！",
+   "in": "最後二百米！梅姨仲有五個馬位！",
+   "uses": 47,
+   "first": false
+  },
+  {
+   "id": "c184",
+   "mood": "calm",
+   "text": "策騎，排喺第七。",
+   "in": "晨星，由梅姨策騎，排喺第七。",
+   "uses": 46,
+   "first": false
+  },
+  {
+   "id": "c185",
+   "mood": "calm",
+   "text": "第六位",
+   "in": "第六位梅姨，同頭馬爭半個馬位。",
+   "uses": 45,
+   "first": false
+  },
+  {
+   "id": "c186",
+   "mood": "calm",
+   "text": "都返到嚟，第五名。",
+   "in": "梅姨都返到嚟，第五名。",
+   "uses": 45,
+   "first": false
+  },
+  {
+   "id": "c187",
+   "mood": "calm",
+   "text": "第八位好多爭，",
+   "in": "第八位好多爭，梅姨同電車伯。",
+   "uses": 44,
+   "first": false
+  },
+  {
+   "id": "c188",
+   "mood": "calm",
+   "text": "頭馬同尾馬，爭十三個馬位。",
+   "uses": 44,
+   "first": false
+  },
+  {
+   "id": "c189",
+   "mood": "calm",
+   "text": "放到好前，有八個馬位咁多。",
+   "in": "梅姨放到好前，有八個馬位咁多。",
+   "uses": 43,
+   "first": false
+  },
+  {
+   "id": "c190",
+   "mood": "calm",
+   "text": "而家第七，等緊機會。",
+   "in": "梅姨而家第七，等緊機會。",
+   "uses": 43,
+   "first": false
+  },
+  {
+   "id": "c191",
+   "mood": "calm",
+   "text": "留喺後面，唔使急，仲有排跑。",
+   "in": "梅姨留喺後面，唔使急，仲有排跑。",
+   "uses": 42,
+   "first": false
+  },
+  {
+   "id": "c192",
+   "mood": "calm",
+   "text": "而家第六，",
+   "in": "梅姨而家第六，離頭馬半個馬位。",
+   "uses": 41,
+   "first": false
+  },
+  {
+   "id": "c193",
+   "mood": "calm",
+   "text": "行最入面，第三位。",
+   "in": "梅姨行最入面，第三位。",
+   "uses": 41,
+   "first": false
+  },
+  {
+   "id": "x073",
+   "mood": "lively",
+   "text": "贏嘅係",
+   "in": "贏嘅係梅姨！電車伯第二，老船錨第三。",
+   "uses": 41,
+   "first": false
+  },
+  {
+   "id": "x074",
+   "mood": "lively",
+   "text": "第二，",
+   "in": "贏嘅係梅姨！電車伯第二，老船錨第三。",
+   "uses": 41,
+   "first": false
+  },
+  {
+   "id": "x075",
+   "mood": "lively",
+   "text": "第三。",
+   "in": "贏嘅係梅姨！電車伯第二，老船錨第三。",
+   "uses": 41,
+   "first": false
+  },
+  {
+   "id": "c194",
+   "mood": "calm",
+   "text": "跑馬地日馬，草地一千二百米。",
+   "uses": 40,
+   "first": false
+  },
+  {
+   "id": "c195",
+   "mood": "calm",
+   "text": "跑馬地日馬，草地一千六百五十米。",
+   "uses": 40,
+   "first": false
+  },
+  {
+   "id": "x076",
+   "mood": "lively",
+   "text": "仲爭半個馬位！",
+   "in": "梅姨仲爭半個馬位！",
+   "uses": 40,
+   "first": false
+  },
+  {
+   "id": "x077",
+   "mood": "lively",
+   "text": "贏頸位！",
+   "in": "影相結果出咗！梅姨贏頸位！",
+   "uses": 39,
+   "first": false
+  },
+  {
+   "id": "x078",
+   "mood": "lively",
+   "text": "一路追上嚟，第五喇！",
+   "in": "留意梅姨，一路追上嚟，第五喇！",
+   "uses": 38,
+   "first": true
+  },
+  {
+   "id": "c196",
+   "mood": "calm",
+   "text": "放到好前，有成十個馬位咁多。",
+   "in": "梅姨放到好前，有成十個馬位咁多。",
+   "uses": 37,
+   "first": false
+  },
+  {
+   "id": "x079",
+   "mood": "lively",
+   "text": "轉入最後一個彎，馬群開始埋堆喇！",
+   "uses": 37,
+   "first": false
+  },
+  {
+   "id": "x080",
+   "mood": "lively",
+   "text": "仲有七個馬位！",
+   "in": "最後二百米！梅姨仲有七個馬位！",
+   "uses": 37,
+   "first": false
+  },
+  {
+   "id": "c197",
+   "mood": "calm",
+   "text": "頭馬同尾馬，爭八個馬位。",
+   "uses": 36,
+   "first": false
+  },
+  {
+   "id": "x081",
+   "mood": "lively",
+   "text": "仲有六個馬位！",
+   "in": "最後二百米！梅姨仲有六個馬位！",
+   "uses": 36,
+   "first": false
+  },
+  {
+   "id": "x082",
+   "mood": "lively",
+   "text": "贏馬頭位！",
+   "in": "影相結果出咗！梅姨贏馬頭位！",
+   "uses": 36,
+   "first": false
+  },
+  {
+   "id": "c198",
+   "mood": "calm",
+   "text": "放到好前，有九個馬位咁多。",
+   "in": "梅姨放到好前，有九個馬位咁多。",
+   "uses": 35,
+   "first": false
+  },
+  {
+   "id": "x083",
+   "mood": "lively",
+   "text": "郁喇！追到上第五！",
+   "in": "梅姨郁喇！追到上第五！",
+   "uses": 33,
+   "first": false
+  },
+  {
+   "id": "c199",
+   "mood": "calm",
+   "text": "一馬當先，拋離成十個馬位。",
+   "in": "梅姨一馬當先，拋離成十個馬位。",
+   "uses": 31,
+   "first": false
+  },
+  {
+   "id": "c200",
+   "mood": "calm",
+   "text": "行最入面，第四位。",
+   "in": "梅姨行最入面，第四位。",
+   "uses": 31,
+   "first": false
+  },
+  {
+   "id": "x084",
+   "mood": "lively",
+   "text": "定",
+   "in": "第二名要影相，梅姨定電車伯？",
+   "uses": 29,
+   "first": true
+  },
+  {
+   "id": "x085",
+   "mood": "lively",
+   "text": "贏鼻位！",
+   "in": "影相結果出咗！梅姨贏鼻位！",
+   "uses": 28,
+   "first": false
+  },
+  {
+   "id": "x086",
+   "mood": "lively",
+   "text": "仲有成十個馬位！",
+   "in": "最後二百米！梅姨仲有成十個馬位！",
+   "uses": 26,
+   "first": false
+  },
+  {
+   "id": "x087",
+   "mood": "lively",
+   "text": "贏一個馬位！",
+   "in": "影相結果出咗！梅姨贏一個馬位！",
+   "uses": 26,
+   "first": false
+  },
+  {
+   "id": "c201",
+   "mood": "calm",
+   "text": "一馬當先，拋離九個馬位。",
+   "in": "梅姨一馬當先，拋離九個馬位。",
+   "uses": 24,
+   "first": false
+  },
+  {
+   "id": "x088",
+   "mood": "lively",
+   "text": "拋離八個馬位！",
+   "in": "入直路喇！梅姨拋離八個馬位！",
+   "uses": 24,
+   "first": false
+  },
+  {
+   "id": "x089",
+   "mood": "lively",
+   "text": "仲有八個馬位！",
+   "in": "最後二百米！梅姨仲有八個馬位！",
+   "uses": 24,
+   "first": false
+  },
+  {
+   "id": "c202",
+   "mood": "calm",
+   "text": "離頭馬十個馬位。",
+   "in": "梅姨而家第二，離頭馬十個馬位。",
+   "uses": 23,
+   "first": false
+  },
+  {
+   "id": "c203",
+   "mood": "calm",
+   "text": "有馬擋風，第五位。",
+   "in": "梅姨有馬擋風，第五位。",
+   "uses": 23,
+   "first": false
+  },
+  {
+   "id": "c204",
+   "mood": "calm",
+   "text": "同頭馬爭十個馬位。",
+   "in": "第二位梅姨，同頭馬爭十個馬位。",
+   "uses": 22,
+   "first": false
+  },
+  {
+   "id": "c205",
+   "mood": "calm",
+   "text": "有馬擋風，第六位。",
+   "in": "梅姨有馬擋風，第六位。",
+   "uses": 22,
+   "first": false
+  },
+  {
+   "id": "x090",
+   "mood": "lively",
+   "text": "郁喇！追到上第六！",
+   "in": "梅姨郁喇！追到上第六！",
+   "uses": 22,
+   "first": false
+  },
+  {
+   "id": "x091",
+   "mood": "lively",
+   "text": "仲有九個馬位！",
+   "in": "最後二百米！梅姨仲有九個馬位！",
+   "uses": 21,
+   "first": false
+  },
+  {
+   "id": "x092",
+   "mood": "lively",
+   "text": "贏短馬頭位！",
+   "in": "影相結果出咗！梅姨贏短馬頭位！",
+   "uses": 21,
+   "first": false
+  },
+  {
+   "id": "x093",
+   "mood": "lively",
+   "text": "第二名要影相，",
+   "in": "第二名要影相，梅姨定電車伯？",
+   "uses": 19,
+   "first": true
+  },
+  {
+   "id": "x094",
+   "mood": "lively",
+   "text": "影相結果，第二名係",
+   "in": "影相結果，第二名係梅姨！",
+   "uses": 19,
+   "first": true
+  },
+  {
+   "id": "c206",
+   "mood": "calm",
+   "text": "而家第八，等緊機會。",
+   "in": "梅姨而家第八，等緊機會。",
+   "uses": 15,
+   "first": false
+  },
+  {
+   "id": "c207",
+   "mood": "calm",
+   "text": "而家第八。",
+   "in": "梅姨今場策騎晨星，而家第八。",
+   "uses": 14,
+   "first": false
+  },
+  {
+   "id": "c208",
+   "mood": "calm",
+   "text": "第七位",
+   "in": "第七位梅姨，同頭馬爭半個馬位。",
+   "uses": 13,
+   "first": false
+  },
+  {
+   "id": "c209",
+   "mood": "calm",
+   "text": "策騎，排喺第八。",
+   "in": "晨星，由梅姨策騎，排喺第八。",
+   "uses": 13,
+   "first": false
+  },
+  {
+   "id": "x095",
+   "mood": "lively",
+   "text": "一路追上嚟，第六喇！",
+   "in": "留意梅姨，一路追上嚟，第六喇！",
+   "uses": 13,
+   "first": false
+  },
+  {
+   "id": "c210",
+   "mood": "calm",
+   "text": "放到好前，有十個馬位咁多。",
+   "in": "梅姨放到好前，有十個馬位咁多。",
+   "uses": 11,
+   "first": false
+  },
+  {
+   "id": "c211",
+   "mood": "calm",
+   "text": "第五位，",
+   "in": "第五位，梅姨，個勢幾好。",
+   "uses": 11,
+   "first": false
+  },
+  {
+   "id": "c212",
+   "mood": "calm",
+   "text": "守喺第五位，跑得幾舒服。",
+   "in": "梅姨守喺第五位，跑得幾舒服。",
+   "uses": 10,
+   "first": false
+  },
+  {
+   "id": "c213",
+   "mood": "calm",
+   "text": "喺外面望空跑，第五位。",
+   "in": "梅姨喺外面望空跑，第五位。",
+   "uses": 10,
+   "first": false
+  },
+  {
+   "id": "c214",
+   "mood": "calm",
+   "text": "成個馬群埋晒堆，好接近。",
+   "uses": 10,
+   "first": false
+  },
+  {
+   "id": "x096",
+   "mood": "lively",
+   "text": "第三名要影相，",
+   "in": "第三名要影相，梅姨定電車伯？",
+   "uses": 10,
+   "first": false
+  },
+  {
+   "id": "x097",
+   "mood": "lively",
+   "text": "影相結果，第三名係",
+   "in": "影相結果，第三名係梅姨！",
+   "uses": 10,
+   "first": false
+  },
+  {
+   "id": "c215",
+   "mood": "calm",
+   "text": "一馬當先，拋離十個馬位。",
+   "in": "梅姨一馬當先，拋離十個馬位。",
+   "uses": 9,
+   "first": false
+  },
+  {
+   "id": "c216",
+   "mood": "calm",
+   "text": "而家第七，",
+   "in": "梅姨而家第七，離頭馬半個馬位。",
+   "uses": 9,
+   "first": false
+  },
+  {
+   "id": "x098",
+   "mood": "lively",
+   "text": "拋離九個馬位！",
+   "in": "入直路喇！梅姨拋離九個馬位！",
+   "uses": 9,
+   "first": false
+  },
+  {
+   "id": "x099",
+   "mood": "lively",
+   "text": "仲有十個馬位！",
+   "in": "最後二百米！梅姨仲有十個馬位！",
+   "uses": 9,
+   "first": false
+  },
+  {
+   "id": "c217",
+   "mood": "calm",
+   "text": "而家第九。",
+   "in": "梅姨今場策騎晨星，而家第九。",
+   "uses": 8,
+   "first": false
+  },
+  {
+   "id": "c218",
+   "mood": "calm",
+   "text": "第六位，",
+   "in": "第六位，梅姨，個勢幾好。",
+   "uses": 8,
+   "first": false
+  },
+  {
+   "id": "c219",
+   "mood": "calm",
+   "text": "而家第五，睇住前面。",
+   "in": "梅姨而家第五，睇住前面。",
+   "uses": 7,
+   "first": false
+  },
+  {
+   "id": "c220",
+   "mood": "calm",
+   "text": "而家第六，睇住前面。",
+   "in": "梅姨而家第六，睇住前面。",
+   "uses": 7,
+   "first": false
+  },
+  {
+   "id": "c221",
+   "mood": "calm",
+   "text": "喺外面望空跑，第六位。",
+   "in": "梅姨喺外面望空跑，第六位。",
+   "uses": 7,
+   "first": false
+  },
+  {
+   "id": "c222",
+   "mood": "calm",
+   "text": "第八位",
+   "in": "第八位梅姨，同頭馬爭半個馬位。",
+   "uses": 6,
+   "first": false
+  },
+  {
+   "id": "c223",
+   "mood": "calm",
+   "text": "行最入面，第六位。",
+   "in": "梅姨行最入面，第六位。",
+   "uses": 6,
+   "first": false
+  },
+  {
+   "id": "c224",
+   "mood": "calm",
+   "text": "而家第八，",
+   "in": "梅姨而家第八，離頭馬半個馬位。",
+   "uses": 5,
+   "first": false
+  },
+  {
+   "id": "x100",
+   "mood": "lively",
+   "text": "一路追上嚟，第七喇！",
+   "in": "留意梅姨，一路追上嚟，第七喇！",
+   "uses": 5,
+   "first": false
+  },
+  {
+   "id": "c225",
+   "mood": "calm",
+   "text": "而家第十。",
+   "in": "梅姨今場策騎晨星，而家第十。",
+   "uses": 4,
+   "first": false
+  },
+  {
+   "id": "x101",
+   "mood": "lively",
+   "text": "郁喇！追到上第七！",
+   "in": "梅姨郁喇！追到上第七！",
+   "uses": 4,
+   "first": false
+  },
+  {
+   "id": "c226",
+   "mood": "calm",
+   "text": "都返到嚟，第六名。",
+   "in": "梅姨都返到嚟，第六名。",
+   "uses": 4,
+   "first": false
+  },
+  {
+   "id": "x102",
+   "mood": "lively",
+   "text": "拋離成十個馬位！",
+   "in": "入直路喇！梅姨拋離成十個馬位！",
+   "uses": 3,
+   "first": false
+  },
+  {
+   "id": "c227",
+   "mood": "calm",
+   "text": "策騎，排喺第九。",
+   "in": "晨星，由梅姨策騎，排喺第九。",
+   "uses": 2,
+   "first": false
+  },
+  {
+   "id": "c228",
+   "mood": "calm",
+   "text": "守喺第六位，跑得幾舒服。",
+   "in": "梅姨守喺第六位，跑得幾舒服。",
+   "uses": 2,
+   "first": false
+  },
+  {
+   "id": "c229",
+   "mood": "calm",
+   "text": "行最入面，第五位。",
+   "in": "梅姨行最入面，第五位。",
+   "uses": 2,
+   "first": false
+  },
+  {
+   "id": "c230",
+   "mood": "calm",
+   "text": "頭馬同尾馬，爭七個馬位。",
+   "uses": 2,
+   "first": false
+  },
+  {
+   "id": "c231",
+   "mood": "calm",
+   "text": "而家第九，等緊機會。",
+   "in": "梅姨而家第九，等緊機會。",
+   "uses": 1,
+   "first": false
+  },
+  {
+   "id": "x103",
+   "mood": "lively",
+   "text": "一路追上嚟，第八喇！",
+   "in": "留意梅姨，一路追上嚟，第八喇！",
+   "uses": 1,
+   "first": false
+  },
+  {
+   "id": "x104",
+   "mood": "lively",
+   "text": "拋離十個馬位！",
+   "in": "入直路喇！梅姨拋離十個馬位！",
+   "uses": 1,
+   "first": false
+  },
+  {
+   "id": "c232",
+   "mood": "calm",
+   "text": "都返到嚟，第七名。",
+   "in": "梅姨都返到嚟，第七名。",
+   "uses": 1,
+   "first": false
+  },
+  {
+   "id": "c233",
+   "mood": "calm",
+   "text": "一馬當先，拋離半個馬位。",
+   "in": "梅姨一馬當先，拋離半個馬位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c234",
+   "mood": "calm",
+   "text": "一馬當先，拋離一個馬位。",
+   "in": "梅姨一馬當先，拋離一個馬位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c235",
+   "mood": "calm",
+   "text": "一馬當先，拋離兩個馬位。",
+   "in": "梅姨一馬當先，拋離兩個馬位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c236",
+   "mood": "calm",
+   "text": "放到好前，有半個馬位咁多。",
+   "in": "梅姨放到好前，有半個馬位咁多。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c237",
+   "mood": "calm",
+   "text": "放到好前，有一個馬位咁多。",
+   "in": "梅姨放到好前，有一個馬位咁多。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c238",
+   "mood": "calm",
+   "text": "放到好前，有兩個馬位咁多。",
+   "in": "梅姨放到好前，有兩個馬位咁多。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c239",
+   "mood": "calm",
+   "text": "而家第九，",
+   "in": "梅姨而家第九，離頭馬半個馬位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c240",
+   "mood": "calm",
+   "text": "而家第十，",
+   "in": "梅姨而家第十，離頭馬半個馬位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c241",
+   "mood": "calm",
+   "text": "第九位",
+   "in": "第九位梅姨，同頭馬爭半個馬位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c242",
+   "mood": "calm",
+   "text": "第十位",
+   "in": "第十位梅姨，同頭馬爭半個馬位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c243",
+   "mood": "calm",
+   "text": "並排跑，爭緊第九位。",
+   "in": "梅姨同電車伯並排跑，爭緊第九位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c244",
+   "mood": "calm",
+   "text": "第九位好多爭，",
+   "in": "第九位好多爭，梅姨同電車伯。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c245",
+   "mood": "calm",
+   "text": "而家第一。",
+   "in": "梅姨今場策騎晨星，而家第一。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c246",
+   "mood": "calm",
+   "text": "策騎，排喺第一。",
+   "in": "晨星，由梅姨策騎，排喺第一。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c247",
+   "mood": "calm",
+   "text": "策騎，排喺第十。",
+   "in": "晨星，由梅姨策騎，排喺第十。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c248",
+   "mood": "calm",
+   "text": "守喺第七位，跑得幾舒服。",
+   "in": "梅姨守喺第七位，跑得幾舒服。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c249",
+   "mood": "calm",
+   "text": "守喺第八位，跑得幾舒服。",
+   "in": "梅姨守喺第八位，跑得幾舒服。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c250",
+   "mood": "calm",
+   "text": "守喺第九位，跑得幾舒服。",
+   "in": "梅姨守喺第九位，跑得幾舒服。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c251",
+   "mood": "calm",
+   "text": "守喺第十位，跑得幾舒服。",
+   "in": "梅姨守喺第十位，跑得幾舒服。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c252",
+   "mood": "calm",
+   "text": "而家第七，睇住前面。",
+   "in": "梅姨而家第七，睇住前面。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c253",
+   "mood": "calm",
+   "text": "而家第八，睇住前面。",
+   "in": "梅姨而家第八，睇住前面。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c254",
+   "mood": "calm",
+   "text": "而家第九，睇住前面。",
+   "in": "梅姨而家第九，睇住前面。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c255",
+   "mood": "calm",
+   "text": "而家第十，睇住前面。",
+   "in": "梅姨而家第十，睇住前面。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c256",
+   "mood": "calm",
+   "text": "第七位，",
+   "in": "第七位，梅姨，個勢幾好。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c257",
+   "mood": "calm",
+   "text": "第八位，",
+   "in": "第八位，梅姨，個勢幾好。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c258",
+   "mood": "calm",
+   "text": "第九位，",
+   "in": "第九位，梅姨，個勢幾好。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c259",
+   "mood": "calm",
+   "text": "第十位，",
+   "in": "第十位，梅姨，個勢幾好。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c260",
+   "mood": "calm",
+   "text": "有馬擋風，第七位。",
+   "in": "梅姨有馬擋風，第七位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c261",
+   "mood": "calm",
+   "text": "有馬擋風，第八位。",
+   "in": "梅姨有馬擋風，第八位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c262",
+   "mood": "calm",
+   "text": "有馬擋風，第九位。",
+   "in": "梅姨有馬擋風，第九位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c263",
+   "mood": "calm",
+   "text": "有馬擋風，第十位。",
+   "in": "梅姨有馬擋風，第十位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c264",
+   "mood": "calm",
+   "text": "行最入面，第七位。",
+   "in": "梅姨行最入面，第七位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c265",
+   "mood": "calm",
+   "text": "行最入面，第八位。",
+   "in": "梅姨行最入面，第八位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c266",
+   "mood": "calm",
+   "text": "行最入面，第九位。",
+   "in": "梅姨行最入面，第九位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c267",
+   "mood": "calm",
+   "text": "行最入面，第十位。",
+   "in": "梅姨行最入面，第十位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c268",
+   "mood": "calm",
+   "text": "喺外面望空跑，第七位。",
+   "in": "梅姨喺外面望空跑，第七位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c269",
+   "mood": "calm",
+   "text": "喺外面望空跑，第八位。",
+   "in": "梅姨喺外面望空跑，第八位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c270",
+   "mood": "calm",
+   "text": "喺外面望空跑，第九位。",
+   "in": "梅姨喺外面望空跑，第九位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c271",
+   "mood": "calm",
+   "text": "喺外面望空跑，第十位。",
+   "in": "梅姨喺外面望空跑，第十位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c272",
+   "mood": "calm",
+   "text": "而家第二，等緊機會。",
+   "in": "梅姨而家第二，等緊機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c273",
+   "mood": "calm",
+   "text": "而家第三，等緊機會。",
+   "in": "梅姨而家第三，等緊機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c274",
+   "mood": "calm",
+   "text": "而家第四，等緊機會。",
+   "in": "梅姨而家第四，等緊機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c275",
+   "mood": "calm",
+   "text": "而家第五，等緊機會。",
+   "in": "梅姨而家第五，等緊機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c276",
+   "mood": "calm",
+   "text": "而家第六，等緊機會。",
+   "in": "梅姨而家第六，等緊機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c277",
+   "mood": "calm",
+   "text": "而家第十，等緊機會。",
+   "in": "梅姨而家第十，等緊機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c278",
+   "mood": "calm",
+   "text": "都跟得幾好，第七位。",
+   "in": "梅姨都跟得幾好，第七位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c279",
+   "mood": "calm",
+   "text": "都跟得幾好，第八位。",
+   "in": "梅姨都跟得幾好，第八位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c280",
+   "mood": "calm",
+   "text": "都跟得幾好，第九位。",
+   "in": "梅姨都跟得幾好，第九位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c281",
+   "mood": "calm",
+   "text": "都跟得幾好，第十位。",
+   "in": "梅姨都跟得幾好，第十位。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c282",
+   "mood": "calm",
+   "text": "排第七，仲未發力。",
+   "in": "梅姨排第七，仲未發力。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c283",
+   "mood": "calm",
+   "text": "排第八，仲未發力。",
+   "in": "梅姨排第八，仲未發力。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c284",
+   "mood": "calm",
+   "text": "排第九，仲未發力。",
+   "in": "梅姨排第九，仲未發力。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c285",
+   "mood": "calm",
+   "text": "排第十，仲未發力。",
+   "in": "梅姨排第十，仲未發力。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c286",
+   "mood": "calm",
+   "text": "第七位係",
+   "in": "第七位係梅姨。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c287",
+   "mood": "calm",
+   "text": "第八位係",
+   "in": "第八位係梅姨。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c288",
+   "mood": "calm",
+   "text": "第九位係",
+   "in": "第九位係梅姨。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c289",
+   "mood": "calm",
+   "text": "第十位係",
+   "in": "第十位係梅姨。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c290",
+   "mood": "calm",
+   "text": "跑緊第七，都有機會。",
+   "in": "梅姨跑緊第七，都有機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c291",
+   "mood": "calm",
+   "text": "跑緊第八，都有機會。",
+   "in": "梅姨跑緊第八，都有機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c292",
+   "mood": "calm",
+   "text": "跑緊第九，都有機會。",
+   "in": "梅姨跑緊第九，都有機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c293",
+   "mood": "calm",
+   "text": "跑緊第十，都有機會。",
+   "in": "梅姨跑緊第十，都有機會。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x105",
+   "mood": "lively",
+   "text": "郁喇！追到上第一！",
+   "in": "梅姨郁喇！追到上第一！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x106",
+   "mood": "lively",
+   "text": "郁喇！追到上第八！",
+   "in": "梅姨郁喇！追到上第八！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x107",
+   "mood": "lively",
+   "text": "郁喇！追到上第九！",
+   "in": "梅姨郁喇！追到上第九！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x108",
+   "mood": "lively",
+   "text": "郁喇！追到上第十！",
+   "in": "梅姨郁喇！追到上第十！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x109",
+   "mood": "lively",
+   "text": "一路追上嚟，第一喇！",
+   "in": "留意梅姨，一路追上嚟，第一喇！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x110",
+   "mood": "lively",
+   "text": "一路追上嚟，第九喇！",
+   "in": "留意梅姨，一路追上嚟，第九喇！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x111",
+   "mood": "lively",
+   "text": "一路追上嚟，第十喇！",
+   "in": "留意梅姨，一路追上嚟，第十喇！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c294",
+   "mood": "calm",
+   "text": "仲有八百五十米，",
+   "in": "仲有八百五十米，梅姨帶住。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c295",
+   "mood": "calm",
+   "text": "都返到嚟，第二名。",
+   "in": "梅姨都返到嚟，第二名。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c296",
+   "mood": "calm",
+   "text": "都返到嚟，第三名。",
+   "in": "梅姨都返到嚟，第三名。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c297",
+   "mood": "calm",
+   "text": "都返到嚟，第八名。",
+   "in": "梅姨都返到嚟，第八名。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c298",
+   "mood": "calm",
+   "text": "都返到嚟，第九名。",
+   "in": "梅姨都返到嚟，第九名。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c299",
+   "mood": "calm",
+   "text": "都返到嚟，第十名。",
+   "in": "梅姨都返到嚟，第十名。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x112",
+   "mood": "lively",
+   "text": "贏一個半馬位！",
+   "in": "影相結果出咗！梅姨贏一個半馬位！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x113",
+   "mood": "lively",
+   "text": "贏兩個馬位！",
+   "in": "影相結果出咗！梅姨贏兩個馬位！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c300",
+   "mood": "calm",
+   "text": "五十",
+   "in": "跑咗一場，梅姨暫時領先，有五十分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c301",
+   "mood": "calm",
+   "text": "二十",
+   "in": "跑咗一場，梅姨暫時領先，有二十分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c302",
+   "mood": "calm",
+   "text": "二分",
+   "in": "頭馬梅姨，策騎晨星，時間二分十秒零九。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c303",
+   "mood": "calm",
+   "text": "跑咗一場，",
+   "in": "跑咗一場，梅姨暫時領先，有一分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c304",
+   "mood": "calm",
+   "text": "暫時領先，有",
+   "in": "跑咗一場，梅姨暫時領先，有一分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c305",
+   "mood": "calm",
+   "text": "分。",
+   "in": "跑咗一場，梅姨暫時領先，有一分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c306",
+   "mood": "calm",
+   "text": "六十",
+   "in": "跑咗一場，梅姨暫時領先，有六十分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c307",
+   "mood": "calm",
+   "text": "七十",
+   "in": "跑咗一場，梅姨暫時領先，有七十分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c308",
+   "mood": "calm",
+   "text": "八十",
+   "in": "跑咗一場，梅姨暫時領先，有八十分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c309",
+   "mood": "calm",
+   "text": "九十",
+   "in": "跑咗一場，梅姨暫時領先，有九十分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c310",
+   "mood": "calm",
+   "text": "跑咗兩場，",
+   "in": "跑咗兩場，梅姨暫時領先，有一分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c311",
+   "mood": "calm",
+   "text": "跑咗三場，",
+   "in": "跑咗三場，梅姨暫時領先，有一分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "c312",
+   "mood": "calm",
+   "text": "跑咗四場，",
+   "in": "跑咗四場，梅姨暫時領先，有一分。",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x114",
+   "mood": "lively",
+   "text": "跑咗一場，",
+   "in": "跑咗一場，梅姨同電車伯同分，各有一分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x115",
+   "mood": "lively",
+   "text": "同分，各有",
+   "in": "跑咗一場，梅姨同電車伯同分，各有一分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x116",
+   "mood": "lively",
+   "text": "一",
+   "in": "跑咗一場，梅姨同電車伯同分，各有一分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x117",
+   "mood": "lively",
+   "text": "分！",
+   "in": "跑咗一場，梅姨同電車伯同分，各有一分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x118",
+   "mood": "lively",
+   "text": "二",
+   "in": "跑咗一場，梅姨同電車伯同分，各有二分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x119",
+   "mood": "lively",
+   "text": "三",
+   "in": "跑咗一場，梅姨同電車伯同分，各有三分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x120",
+   "mood": "lively",
+   "text": "四",
+   "in": "跑咗一場，梅姨同電車伯同分，各有四分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x121",
+   "mood": "lively",
+   "text": "五",
+   "in": "跑咗一場，梅姨同電車伯同分，各有五分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x122",
+   "mood": "lively",
+   "text": "六",
+   "in": "跑咗一場，梅姨同電車伯同分，各有六分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x123",
+   "mood": "lively",
+   "text": "七",
+   "in": "跑咗一場，梅姨同電車伯同分，各有七分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x124",
+   "mood": "lively",
+   "text": "八",
+   "in": "跑咗一場，梅姨同電車伯同分，各有八分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x125",
+   "mood": "lively",
+   "text": "九",
+   "in": "跑咗一場，梅姨同電車伯同分，各有九分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x126",
+   "mood": "lively",
+   "text": "十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x127",
+   "mood": "lively",
+   "text": "二十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有二十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x128",
+   "mood": "lively",
+   "text": "三十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有三十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x129",
+   "mood": "lively",
+   "text": "四十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有四十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x130",
+   "mood": "lively",
+   "text": "五十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有五十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x131",
+   "mood": "lively",
+   "text": "六十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有六十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x132",
+   "mood": "lively",
+   "text": "七十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有七十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x133",
+   "mood": "lively",
+   "text": "八十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有八十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x134",
+   "mood": "lively",
+   "text": "九十",
+   "in": "跑咗一場，梅姨同電車伯同分，各有九十分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x135",
+   "mood": "lively",
+   "text": "跑咗兩場，",
+   "in": "跑咗兩場，梅姨同電車伯同分，各有一分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x136",
+   "mood": "lively",
+   "text": "跑咗三場，",
+   "in": "跑咗三場，梅姨同電車伯同分，各有一分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x137",
+   "mood": "lively",
+   "text": "跑咗四場，",
+   "in": "跑咗四場，梅姨同電車伯同分，各有一分！",
+   "uses": 0,
+   "first": false
+  },
+  {
+   "id": "x138",
+   "mood": "lively",
+   "text": "跑馬地盃冠軍，",
+   "in": "跑馬地盃冠軍，梅姨！",
+   "uses": 0,
+   "first": false
+  }
+ ],
+ "names": [
+  {
+   "id": "r0",
+   "text": "梅姨",
+   "kind": "rival",
+   "first": true
+  },
+  {
+   "id": "r1",
+   "text": "電車伯",
+   "kind": "rival",
+   "first": true
+  },
+  {
+   "id": "r2",
+   "text": "錦鯉船長",
+   "kind": "rival",
+   "first": true
+  },
+  {
+   "id": "r3",
+   "text": "點心博士",
+   "kind": "rival",
+   "first": true
+  },
+  {
+   "id": "r4",
+   "text": "幸運林",
+   "kind": "rival",
+   "first": true
+  },
+  {
+   "id": "r5",
+   "text": "算盤教授",
+   "kind": "rival",
+   "first": true
+  },
+  {
+   "id": "r6",
+   "text": "燈籠小姐",
+   "kind": "rival",
+   "first": true
+  },
+  {
+   "id": "r7",
+   "text": "老船錨",
+   "kind": "rival",
+   "first": false
+  },
+  {
+   "id": "r8",
+   "text": "小彗星",
+   "kind": "rival",
+   "first": false
+  },
+  {
+   "id": "h0",
+   "text": "晨星",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h1",
+   "text": "翡翠燈籠",
+   "kind": "horse",
+   "first": true
+  },
+  {
+   "id": "h2",
+   "text": "銅壺",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h3",
+   "text": "夜渡輪",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h4",
+   "text": "幸運梅",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h5",
+   "text": "銀鑊",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h6",
+   "text": "海港薄霧",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h7",
+   "text": "紅封包",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h8",
+   "text": "翠竹飛馬",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h9",
+   "text": "紙鳶",
+   "kind": "horse",
+   "first": true
+  },
+  {
+   "id": "h10",
+   "text": "龍舟",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "h11",
+   "text": "炮仗",
+   "kind": "horse",
+   "first": false
+  },
+  {
+   "id": "n00",
+   "text": "Ann",
+   "kind": "name",
+   "first": true
+  },
+  {
+   "id": "n01",
+   "text": "Ben",
+   "kind": "name",
+   "first": true
+  },
+  {
+   "id": "n02",
+   "text": "Emily",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n03",
+   "text": "Alex",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n04",
+   "text": "Amy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n05",
+   "text": "Andy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n06",
+   "text": "Angela",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n07",
+   "text": "Anna",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n08",
+   "text": "Anthony",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n09",
+   "text": "Billy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n10",
+   "text": "Bobby",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n11",
+   "text": "Calvin",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n12",
+   "text": "Candy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n13",
+   "text": "Carmen",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n14",
+   "text": "Cathy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n15",
+   "text": "Charlie",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n16",
+   "text": "Chloe",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n17",
+   "text": "Chris",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n18",
+   "text": "Cindy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n19",
+   "text": "Daniel",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n20",
+   "text": "David",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n21",
+   "text": "Derek",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n22",
+   "text": "Eddie",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n23",
+   "text": "Edward",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n24",
+   "text": "Elaine",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n25",
+   "text": "Emma",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n26",
+   "text": "Eric",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n27",
+   "text": "Eva",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n28",
+   "text": "Fiona",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n29",
+   "text": "Frankie",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n30",
+   "text": "Gary",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n31",
+   "text": "George",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n32",
+   "text": "Grace",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n33",
+   "text": "Helen",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n34",
+   "text": "Henry",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n35",
+   "text": "Ivan",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n36",
+   "text": "Ivy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n37",
+   "text": "Jack",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n38",
+   "text": "James",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n39",
+   "text": "Jenny",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n40",
+   "text": "Jessica",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n41",
+   "text": "Jimmy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n42",
+   "text": "Joe",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n43",
+   "text": "John",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n44",
+   "text": "Joyce",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n45",
+   "text": "Karen",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n46",
+   "text": "Kelly",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n47",
+   "text": "Kelvin",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n48",
+   "text": "Ken",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n49",
+   "text": "Kevin",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n50",
+   "text": "Leo",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n51",
+   "text": "Lily",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n52",
+   "text": "Lucas",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n53",
+   "text": "Lucy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n54",
+   "text": "Mandy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n55",
+   "text": "Mark",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n56",
+   "text": "Mary",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n57",
+   "text": "May",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n58",
+   "text": "Michael",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n59",
+   "text": "Michelle",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n60",
+   "text": "Nancy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n61",
+   "text": "Oscar",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n62",
+   "text": "Patrick",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n63",
+   "text": "Paul",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n64",
+   "text": "Peter",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n65",
+   "text": "Phoebe",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n66",
+   "text": "Ray",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n67",
+   "text": "Raymond",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n68",
+   "text": "Ricky",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n69",
+   "text": "Ryan",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n70",
+   "text": "Sam",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n71",
+   "text": "Simon",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n72",
+   "text": "Sophie",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n73",
+   "text": "Stephen",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n74",
+   "text": "Tina",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n75",
+   "text": "Tom",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n76",
+   "text": "Tommy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n77",
+   "text": "Tony",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n78",
+   "text": "Vincent",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n79",
+   "text": "Vivian",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n80",
+   "text": "Wendy",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n81",
+   "text": "William",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n82",
+   "text": "Winnie",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n83",
+   "text": "阿明",
+   "kind": "name",
+   "first": true
+  },
+  {
+   "id": "n84",
+   "text": "阿玲",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n85",
+   "text": "阿強",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n86",
+   "text": "阿傑",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n87",
+   "text": "阿輝",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n88",
+   "text": "阿偉",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n89",
+   "text": "阿文",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n90",
+   "text": "阿珍",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n91",
+   "text": "阿芬",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n92",
+   "text": "阿欣",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n93",
+   "text": "阿詩",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n94",
+   "text": "阿樂",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n95",
+   "text": "阿軒",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n96",
+   "text": "阿康",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n97",
+   "text": "阿發",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n98",
+   "text": "細佬",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n99",
+   "text": "家姐",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n100",
+   "text": "大佬",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n101",
+   "text": "爸爸",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n102",
+   "text": "媽媽",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n103",
+   "text": "爺爺",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n104",
+   "text": "嫲嫲",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n105",
+   "text": "公公",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n106",
+   "text": "婆婆",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n107",
+   "text": "舅父",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n108",
+   "text": "姨媽",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n109",
+   "text": "叔叔",
+   "kind": "name",
+   "first": false
+  },
+  {
+   "id": "n110",
+   "text": "姑姐",
+   "kind": "name",
+   "first": false
+  }
+ ]
+}
