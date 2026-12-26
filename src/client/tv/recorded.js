@@ -50,8 +50,8 @@ export function stretch(d, speed, rate = RATE) {
 export class Recorded {
   // sound: the page's sounds. changed(): the clips have arrived, or will not.
   constructor({ sound, changed }) { Object.assign(this, { sound, changed, main: null, own: null, loading: false, said: null, speed: 1, cast: [], horses: [], other: new Map(), voice: { name: 'Recorded' }, spoken: 0, able: true }); }
-  async load(url) { // the clips that come with the game. Until all of them are ready the browser's voice speaks
-    if (!url) return; this.loading = true; try { const r = await fetch(url); if (!r.ok) throw new Error(String(r.status)); const p = await Pack.open(await r.arrayBuffer()); await p.warm(p.said.values()); if (p.said.size) this.main = p; } catch {} this.loading = false; this.changed?.();
+  async load(url) { // the clips that come with the game. Until all of them are ready the browser's voice speaks, and also in a browser that cannot play them (an old Safari)
+    if (!url) return; this.loading = true; try { const r = await fetch(url); if (!r.ok) throw new Error(String(r.status)); const p = await Pack.open(await r.arrayBuffer()); await p.warm(p.said.values()); if (p.said.size && p.clips.size > 0.9 * p.said.size) this.main = p; } catch {} this.loading = false; this.changed?.();
   }
   has(language) { return language === 'zh' && !!this.main; }
   // The names of the owner's own people. Gives how many there are, or throws if the file is something else.

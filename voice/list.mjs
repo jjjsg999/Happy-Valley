@@ -1,5 +1,5 @@
 // Writes voice/clips.json (every clip to record) and voice/races.json (whole races, sentence by sentence, to listen to). Run it again after any change to calls.js.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { CALLS, Speaker } from '../src/client/tv/calls.js';
 import { called } from '../next/call-race.mjs';
 import { pieces, nameMark, horseMark, CALM, LIVELY, MOOD } from '../src/client/tv/pieces.js';
@@ -32,8 +32,10 @@ for (const key of ['valley1200', 'valley1650', 'shatin1600', 'shatin1000']) for 
   sentences++; joins += parts.length; for (const p of parts) if (p.text) { const q = need.get(`${p.mood} ${p.text}`); if (q) q.uses++; else missing.add(`${p.mood} ${p.text}`); }
 }
 // ---- what to write down ----
-const id = (mood, i) => `${mood === CALM ? 'c' : 'x'}${String(i).padStart(3, '0')}`, clips = [];
-let c = 0, x = 0; for (const q of [...need.values()].sort((a, b) => b.uses - a.uses)) clips.push({ id: q.mood === CALM ? id(CALM, ++c) : id(LIVELY, ++x), mood: q.mood, text: q.text, ...(q.in !== q.text && { in: q.in }), uses: q.uses });
+// The clips were recorded on 26 December 2026 under the ids in clips.json: a piece keeps its id for good, and a new one gets the next free number.
+const id = (mood, i) => `${mood === CALM ? 'c' : 'x'}${String(i).padStart(3, '0')}`, clips = [], was = JSON.parse(readFileSync(new URL('./clips.json', import.meta.url))), old = new Map(was.pieces.map(q => [`${q.mood} ${q.text}`, q.id])), long = new Map([...was.pieces, ...was.names].map(q => [q.id, q.seconds])), next = { c: 0, x: 0 };
+for (const q of old.values()) next[q[0]] = Math.max(next[q[0]], +q.slice(1)); const fresh = [...need.keys()].filter(k => !old.has(k)), gone = [...old.keys()].filter(k => !need.has(k));
+for (const q of [...need.values()].sort((a, b) => b.uses - a.uses)) clips.push({ id: old.get(`${q.mood} ${q.text}`) ?? id(q.mood, ++next[q.mood === CALM ? 'c' : 'x']), mood: q.mood, text: q.text, ...(q.in !== q.text && { in: q.in }), uses: q.uses });
 const spoken = [...TEXT.zh.rivals.map((t, i) => ({ id: `r${i}`, text: t, kind: 'rival' })), ...TEXT.zh.horses.map((t, i) => ({ id: `h${i}`, text: t, kind: 'horse' })), ...NAMES.map((t, i) => ({ id: `n${String(i).padStart(2, '0')}`, text: t, kind: 'name' }))];
 const at = new Map(clips.map(q => [`${q.mood} ${q.text}`, q.id])), demo = [];
 for (const [key, seed, names, info] of [['valley1650', 11, ['Ann', 'Ben', '阿明'], { night: true }], ['shatin1600', 4, ['Emily', '阿玲'], {}], ['shatin1000', 7, ['Tommy'], { no: 3, of: 5 }]]) {
@@ -41,8 +43,9 @@ for (const [key, seed, names, info] of [['valley1650', 11, ['Ann', 'Ben', '阿�
   demo.push({ course: key, sentences: each(r).filter(q => !q.l.cut || q.l.cut - q.l.t > 0.6).map(({ l, parts }) => { const gap = +Math.max(0.05, l.t - end).toFixed(2); end = l.t + l.took; const text = i => spoken.find(q => q.id === i).text; const list = parts.map(p => p.text ? at.get(`${p.mood} ${p.text}`) : `${p.name !== undefined ? who[p.name] : horse[p.horse]}-${p.mood === CALM ? 'c' : 'x'}`); return { gap, clips: list, rests: parts.map(p => p.stop ? 1 : 0), says: parts.map(p => (p.text ?? text(p.name !== undefined ? who[p.name] : horse[p.horse])) + (p.stop ?? '')).join('') }; }) });
 }
 const first = new Set(demo[0].sentences.flatMap(s => s.clips)); for (const q of clips) q.first = first.has(q.id);
-writeFileSync(new URL('./clips.json', import.meta.url), JSON.stringify({ about: 'Every clip of the Cantonese caller. text: a piece of a sentence. names: recorded in both moods, <id>-c calm and <id>-x lively. in: a sentence with the piece in it. uses: how often in 960 races. first: needed for the first race in races.json', pieces: clips, names: spoken.map(q => ({ ...q, first: first.has(`${q.id}-c`) || first.has(`${q.id}-x`) })) }, null, 1));
+writeFileSync(new URL('./clips.json', import.meta.url), JSON.stringify({ about: 'Every clip of the Cantonese caller. text: a piece of a sentence. names: recorded in both moods, <id>-c calm and <id>-x lively. in: a sentence with the piece in it. uses: how often in 960 races. first: needed for the first race in races.json. seconds: how long the recorded clip is, for a name calm and lively', pieces: clips.map(q => ({ ...q, seconds: long.get(q.id) })), names: spoken.map(q => ({ ...q, seconds: long.get(q.id), first: first.has(`${q.id}-c`) || first.has(`${q.id}-x`) })) }, null, 1));
 writeFileSync(new URL('./races.json', import.meta.url), JSON.stringify(demo, null, 1));
 const n = k => clips.filter(q => q.mood === k).length; console.log(`pieces: ${clips.length} (${n(CALM)} calm, ${n(LIVELY)} lively), names: ${spoken.length} x 2. Together ${clips.length + 2 * spoken.length} clips. For the first race: ${first.size}`);
 console.log(`checked on ${sentences} sentences, ${(joins / sentences).toFixed(1)} clips each. Missing: ${missing.size ? [...missing].join(' | ') : 'none'}`); if (missing.size) process.exitCode = 1;
 console.log('never used in those races:', clips.filter(q => !q.uses).length);
+console.log(`new since the recording: ${fresh.length ? fresh.join(' | ') : 'none'}. No longer said: ${gone.length ? gone.join(' | ') : 'none'}`);

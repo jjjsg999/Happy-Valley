@@ -1,4 +1,4 @@
-// A stand-in for the recorded clips: the exact list of voice/clips.json, with a tone instead of a voice, as long as the voice would take.
+// A stand-in for the recorded clips: the exact list of voice/clips.json, with a tone instead of a voice, exactly as long as the recorded clip.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { deflateRawSync, crc32 } from 'node:zlib';
 export const LIST = JSON.parse(readFileSync(new URL('../voice/clips.json', import.meta.url)));
@@ -14,7 +14,8 @@ export function zip(files) {
     c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 6); c.writeUInt16LE(how, 10); c.writeUInt32LE(sum, 16); c.writeUInt32LE(d.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42); parts.push(h, n, d); dir.push(c, n); at += 30 + n.length + d.length; });
   const size = dir.reduce((a, b) => a + b.length, 0), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(size, 12); e.writeUInt32LE(at, 16); return Buffer.concat([...parts, ...dir, e]);
 }
-const row = (id, text, mood) => ({ id, text, mood, seconds: +lasts(text, mood).toFixed(3), passed: true });
+const real = new Map([...LIST.pieces.map(q => [q.id, q.seconds]), ...LIST.names.flatMap(q => [[`${q.id}-c`, q.seconds?.[0]], [`${q.id}-x`, q.seconds?.[1]]])]); // how long the recorded clips really are, 26 December 2026
+const row = (id, text, mood) => ({ id, text, mood, seconds: real.get(id) ?? +lasts(text, mood).toFixed(3), passed: true });
 export const rowsOf = names => names.flatMap(q => [row(`${q.id}-c`, q.text, 'calm'), row(`${q.id}-x`, q.text, 'lively')]);
 export function pack(rows, { without = () => false, top = '' } = {}) { return zip([[`${top}index.json`, Buffer.from(JSON.stringify(rows))], ...rows.filter(r => !without(r)).map((r, i) => [`${top}clips/${r.id}.wav`, wav(r.seconds, 180 + (i * 37) % 400)])]); }
 export const everything = opts => pack([...LIST.pieces.map(q => row(q.id, q.text, q.mood)), ...rowsOf(LIST.names)], opts);

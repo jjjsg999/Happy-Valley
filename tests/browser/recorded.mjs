@@ -1,17 +1,17 @@
-// The recorded caller on the big screen, with tones in place of the voice (tests/pack.mjs). It checks that the clips play in time and in order, that the names of
+// The recorded caller on the big screen, with the real clips that come with the game. Only the names of the owner's own people are tones (tests/pack.mjs). It checks that the clips play in time and in order, that the names of
 // the owner's own people stay on that computer, and that a race never depends on the clips. How it sounds can only be judged by ear.
 import assert from 'node:assert/strict';
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { everything, own } from '../pack.mjs';
+import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import { LIST, own } from '../pack.mjs';
 import { server, browser, phone, state, onScreen, shot, readyAll, drive, sleep, errors, URL_ } from './lib.mjs';
 
-const stop = await server(), b = await browser(), small = { width: 240, height: 420 }, pass = t => console.log(`  ok: ${t}`), tv = p => p.evaluate(() => window.__hv.screen()), PACK = everything(); mkdirSync('test-results', { recursive: true });
+const stop = await server(), b = await browser(), small = { width: 240, height: 420 }, pass = t => console.log(`  ok: ${t}`), tv = p => p.evaluate(() => window.__hv.screen()), PACK = readFileSync(new URL('../../src/client/tv/pack/caller-pack.zip', import.meta.url)); mkdirSync('test-results', { recursive: true });
 const see = async (p, fn, what, timeout = 120000) => { const end = Date.now() + timeout; let s; while (Date.now() < end) { s = await tv(p).catch(() => null); if (s && fn(s)) return s; await sleep(100); } assert.fail(`the big screen: timed out waiting for ${what}; last state ${JSON.stringify({ at: s?.at, raceT: s?.raceT, caller: { ...s?.caller, log: s?.caller?.log?.length } })}`); };
 // A computer whose browser speaks English but no Cantonese. slow: the clips take that long to arrive. found: whether there are any
 const computer = async ({ found = true, slow = 0, context = null } = {}) => {
-  const fresh = !context; context ||= await b.newContext({ viewport: { width: 1280, height: 540 }, locale: 'en-GB' }); let asked = 0;
-  if (fresh) { await context.addInitScript(() => { window.__pack = '/test-pack.zip'; try { localStorage.setItem('hv-lang', 'en'); } catch {} const list = [{ name: 'Microsoft Ryan Online (Natural) - English (United Kingdom)', lang: 'en-GB' }]; window.__browserSaid = []; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => list, addEventListener() {}, resume() {}, cancel() {}, speak(u) { window.__browserSaid.push(u.text); setTimeout(() => u.onstart?.({}), 50); setTimeout(() => u.onend?.({}), 900); } } }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } }; });
-    await context.route('**/test-pack.zip', async r => { asked++; if (slow) await sleep(slow); return found ? r.fulfill({ body: PACK, contentType: 'application/zip' }) : r.fulfill({ status: 404, body: '' }); }); }
+  const fresh = !context; context ||= await b.newContext({ viewport: { width: 1280, height: 540 }, locale: 'en-GB' }); let asked = 0; const shipped = found && !slow; // shipped: exactly what a visitor gets, and otherwise a stand-in for the file
+  if (fresh) { if (!shipped) await context.addInitScript(() => { window.__pack = '/test-pack.zip'; }); await context.addInitScript(() => { try { localStorage.setItem('hv-lang', 'en'); } catch {} const list = [{ name: 'Microsoft Ryan Online (Natural) - English (United Kingdom)', lang: 'en-GB' }]; window.__browserSaid = []; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => list, addEventListener() {}, resume() {}, cancel() {}, speak(u) { window.__browserSaid.push(u.text); setTimeout(() => u.onstart?.({}), 50); setTimeout(() => u.onend?.({}), 900); } } }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } }; });
+    await context.route('**/test-pack.zip', async r => { asked++; if (slow) await sleep(slow); return found ? r.fulfill({ body: PACK, contentType: 'application/zip' }) : r.fulfill({ status: 404, body: '' }); }); context.on('request', r => { if (shipped && /caller-pack.*\.zip/.test(r.url())) asked++; }); }
   const p = await context.newPage(); p.on('pageerror', e => errors.push(`computer: ${e}`)); await p.goto(`${URL_}/?test=1`); await p.waitForSelector('#watch', { timeout: 60000 }); await p.click('#watch'); return { p, context, asked: () => asked };
 };
 const rules = (p, speed) => p.evaluate(m => window.__hv.send(m), { k: 'test', speed, close: 0 }), join = async (name, code) => { const p = await phone(b, name, { ...small, query: `?room=${code}&test=1`, join: false }); await p.fill('#name', name); await p.click('#joinrace'); await onScreen(p, 'lobby'); return p; };
@@ -20,6 +20,8 @@ try {
   // ---- the clips arrive, and this browser needs no voice of its own ----
   const { p: pc, context, asked } = await computer(); await pc.click('#watchnew'); let s = await see(pc, q => q.at === 'wait' && q.caller.recorded, 'the clips'); const { code } = s;
   assert.equal(await pc.locator('.edge').count(), 0, 'no advice to use another browser'); assert.equal(asked(), 1);
+  const played = await pc.evaluate(async list => { const { files } = window.__hv.big().caller.recorded.main, bad = []; for (const [id, seconds] of list) { try { const d = (await new OfflineAudioContext(1, 1, 32000).decodeAudioData(await files.get(id)())), x = d.getChannelData(0); let top = 0; for (const v of x) top = Math.max(top, Math.abs(v)); if (Math.abs(d.duration - seconds) > 0.03 || top < 0.1 || top > 1.02) bad.push(`${id} ${d.duration.toFixed(2)} s, not ${seconds}, loudest ${top.toFixed(2)}`); } catch (e) { bad.push(`${id} ${e}`); } } return bad; },
+    [...LIST.pieces.map(q => [q.id, q.seconds]), ...LIST.names.flatMap(q => [[`${q.id}-c`, q.seconds[0]], [`${q.id}-x`, q.seconds[1]]])]); assert.deepEqual(played, []); pass(`all ${LIST.pieces.length + 2 * LIST.names.length} recorded clips can be played, are as long as they should be, and none is silent`);
   // ---- the names of the owner's own people: chosen once, kept here, shown and sent nowhere ----
   assert.equal(await pc.textContent('#tv-names'), 'Our names'); assert.ok(await pc.locator('#tv-forget').isHidden()); writeFileSync('test-results/own.zip', own(['阿寶', 'Zoe'])); writeFileSync('test-results/other.zip', 'not a zip file'); const sent = []; pc.on('request', r => sent.push(r.url()));
   await choose(pc, 'test-results/other.zip'); await pc.waitForFunction(() => /our-names-pack/.test(document.querySelector('#tv .note').textContent)); assert.equal(await pc.textContent('#tv-names'), 'Our names');

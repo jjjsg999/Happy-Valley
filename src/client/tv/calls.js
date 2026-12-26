@@ -44,9 +44,9 @@ export const CALLS = {
     straight: [d => `${d.straight ? `最後${metres(d.m)}喇！` : '入直路喇！'}${d.n < 2 ? `${d.a} 帶頭，${d.b} 跟到實！` : `${d.a} 拋離${lengths(d.n)}！`}`],
     pass: [d => `${d.a} 過頭喇！`, d => `爬頭喇！${d.a}！`, d => `${d.a} 上咗頭喇！`],
     two: [d => `最後二百米！${d.n < 1.2 ? `${d.b} 追緊 ${d.a}！` : `${d.a} 仲有${lengths(d.n)}！`}`],
-    one: [d => `最後一百米！${d.a} 頂住呀！`], last: [d => `${d.a}！`, d => `${d.a} 呀！`], fifty: [d => `仲有五十米！${d.a}！`, d => `最後五十米！${d.a}！${d.a}！`],
+    one: [d => `最後一百米！${d.a} 頂住呀！`], last: [d => `${d.a}！`, d => `${d.a} 呀！`, () => '頂住呀！'], fifty: [d => `仲有五十米！${d.a}！`, d => `最後五十米！${d.a} 帶住頭！`],
     duel: [d => `${d.a} 同 ${d.b}，頭並頭！`, d => `${d.a}！${d.b}！鬥到盡呀！`, d => `${d.a}！${d.b}！邊個快啲？`, d => `${d.a} 同 ${d.b} 鬥緊！`],
-    holds: [d => `${d.a} 仲頂得住！`, d => `${d.a} 帶住頭！`, d => `${d.a}！${d.a}！仲係 ${d.a}！`, d => `${d.a} 唔肯放！`, d => `行先嘅仲係 ${d.a}！`],
+    holds: [d => `${d.a} 仲頂得住！`, d => `${d.a} 帶住頭！`, d => `仲係 ${d.a}！`, d => `${d.a} 唔肯放！`, d => `行先嘅仲係 ${d.a}！`],
     charge: [d => `${d.a} 衝上嚟喇！`, d => `${d.a} 越追越近！`, d => `仲有 ${d.a}！`, d => `${d.a} 發力喇！`, d => `${d.a} 飛上嚟！`],
     whip: [d => `${d.a} 出鞭！`],
     wins: [d => d.n > 2.5 ? `過終點！${d.a} 輕鬆贏出！` : `過終點！${d.a} 贏咗！`], tight: [() => '過終點！嘩，爭好少呀！'],
@@ -106,15 +106,17 @@ export const CALLS = {
 export const KEYS = Object.keys(CALLS.zh);
 // Turns calls into sentences, taking the versions in turn. turn: how many races were called before this one, so that lines heard once in a race also vary. names: how each jockey is called aloud, and horses, both in gate order; race as above.
 export class Speaker {
-  constructor(language, { names, horses, race, turn = 0 }) { Object.assign(this, { language, names, horses, race, turn, used: {}, heard: [] }); }
+  constructor(language, { names, horses, race, turn = 0 }) { Object.assign(this, { language, names, horses, race, turn, used: {}, heard: [], end: '' }); }
   say(call) {
     const said = call.names ?? call.who.map(i => this.names[i]), [a, b, c] = said, list = CALLS[this.language][call.key];
-    const words = { ...this.race, a, b, c, names: said, horse: this.horses[call.who[0]], n: call.n, m: call.m, margin: call.margin, time: call.time }, from = (this.used[call.key] ?? this.turn - 1) + 1; let best = null;
-    for (let k = from; k < from + list.length; k++) { // the next version, unless it was heard a moment ago. If all of them were, the one heard longest ago
-      let text = list[k % list.length](words); if (this.language === 'zh') text = text.replace(/([\u4e00-\u9fff，。！？、]) (?=[\u4e00-\u9fff])/g, '$1').replace(/([，。！？、]) /g, '$1'); // spaces only beside names in Latin letters
-      const ago = this.heard.lastIndexOf(text); if (!best || ago < best.ago) best = { k, text, ago }; if (ago < 0) break;
+    const words = { ...this.race, a, b, c, names: said, horse: this.horses[call.who[0]], n: call.n, m: call.m, margin: call.margin, time: call.time }, from = (this.used[call.key] ?? this.turn - 1) + 1, zh = this.language === 'zh'; let best = null;
+    // The next version, unless it was heard a moment ago. If all of them were, the one heard longest ago.
+    // In Cantonese no name is said twice in a row: a recorded name sounds the same every time, and the owner heard that at once (26 December 2026). So a version that begins with the name just said comes after the others.
+    for (let k = from; k < from + list.length; k++) {
+      let text = list[k % list.length](words); if (zh) text = text.replace(/([\u4e00-\u9fff，。！？、]) (?=[\u4e00-\u9fff])/g, '$1').replace(/([，。！？、]) /g, '$1'); // spaces only beside names in Latin letters
+      const ago = this.heard.lastIndexOf(text), rank = (ago < 0 ? 0 : 2) + (zh && this.end && text.startsWith(this.end) ? 1 : 0); if (!best || rank < best.rank || (rank === best.rank && ago < best.ago)) best = { k, text, ago, rank }; if (!rank) break;
     }
-    const { text } = best; this.used[call.key] = best.k;
+    const { text } = best, bare = text.replace(/[，。！？、呀\s]+$/, ''); this.used[call.key] = best.k; this.end = said.find(q => q && bare.endsWith(q)) ?? '';
     this.heard = [...this.heard.slice(-9), text]; return text;
   }
 }
