@@ -36,7 +36,7 @@ export async function phone(b, label, { width = 390, height = 844, query = '?tes
   page.on('pageerror', e => bad(String(e)));
   page.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && /WebGL|THREE\./.test(m.text()) && !/GPU stall|software WebGL/i.test(m.text()))) bad(m.text()); });
   await page.goto(URL_ + '/' + query);
-  await page.waitForFunction(() => [...document.querySelectorAll('#panel > *')].some(e => e.offsetParent) || ['race', 'replay', 'photo'].includes(document.body.dataset.screen), null, { timeout: 60000, polling: 50 }); // a phone that comes back to its race sees no panel, or only for a moment
+  await page.waitForFunction(() => [...document.querySelectorAll('#panel > *')].some(e => e.offsetParent) || ['race', 'replay', 'photo'].includes(document.body.dataset.screen), null, { timeout: 180000, polling: 50 }); // measured on 26 December 2026: 5 to 9 s alone, up to 82 s beside two phones in a race, all on two processors. A phone that comes back to its race sees no panel, or only for a moment
   if (join && lang && /room=/.test(query)) await page.click('#joinrace');
   page.label = label; return page;
 }
@@ -59,7 +59,8 @@ export async function joinByCode(p, name, code) { await p.fill('#name', name); a
 // Returns the phone that can start the race. That is not always the first one: the host role moves on when a phone goes quiet in mid-race.
 export async function readyAll(pages) {
   for (const p of pages) await p.click('#ready');
-  return Promise.any(pages.map(p => p.waitForFunction(() => { const b = document.querySelector('#start'); return b && !b.disabled; }, null, { timeout: 30000 }).then(() => p)));
+  const seen = async () => (await Promise.all(pages.map(async p => `${p.label}: ${JSON.stringify(await p.evaluate(() => { const q = window.__hv.state(); return { screen: q.screen, note: q.note, you: q.you, riders: q.riders?.map(r => [r.id, r.ready ? 'ready' : 'not ready', r.host && 'host', r.away && 'away', r.racing && 'racing']), start: document.querySelector('#start')?.disabled }; }))}`))).join('\n');
+  return Promise.any(pages.map(p => p.waitForFunction(() => { const b = document.querySelector('#start'); return b && !b.disabled; }, null, { timeout: 120000 }).then(() => p))).catch(async () => assert.fail(`nobody could start the race:\n${await seen()}`));
 }
 // Makes a rider do something sensible for the whole race, through the on-screen controls' keys.
 export async function drive(p, effort) { for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowDown'); for (let i = 0; i < effort; i++) await p.keyboard.press('ArrowUp'); }
