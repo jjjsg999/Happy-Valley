@@ -16,7 +16,7 @@ A computer, usually a laptop connected to a television, that only watches, so th
 |---|---|
 | Waiting | QR code, code, course, who has joined and who is ready |
 | Cup, between races | The next course, the programme, who has picked (never what), and the time left |
-| Race, **TV view** | As Hong Kong race broadcasts film it: the starting gate, the jump, wide and close pictures from inside the track, the last bend, head-on, then one camera high in the stands. That camera stops with the line, the winning post and the arch in the middle while every horse runs past. Race time, section times, a map and the running order. No words over the last 70 m |
+| Race, **TV view** | As Hong Kong race broadcasts film it: the starting gate, the jump, wide and close pictures from inside the track, the last bend, head-on (only where the straight is long enough: Sha Tin), then one camera high in the stands. Every camera stays on for at least three seconds. That camera stops with the line, the winning post and the arch in the middle while every horse runs past. Race time, section times, a map and the running order. No words over the last 70 m |
 | Race, **Split screen** | Every rider's own view with place, Stamina and Heart. With one or three riders the spare space shows the TV view |
 | Close finish | The slow-motion replay, then the photo, as on the phones |
 | After | The result, then in a cup the standings, the podium and the final standings |

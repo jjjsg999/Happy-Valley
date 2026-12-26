@@ -26,6 +26,14 @@
 
 Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
 
+## Cameras that were cut off (26 December 2026)
+
+The owner, on a television: "a screen was stuck in a prior camera angle for half a second while it was flickering". Found and filmed here, on the branch `camera-cuts`:
+- **Happy Valley 1650 m, in 53% of 150 simulated races:** the closer picture came on less than a second before the camera at the bend took over (at worst 0.02 s). A blend lasts 0.42 s and holds a still of the picture before, so two blends ran into each other: ghosts, then a frozen close picture over the new camera. No other course had it.
+- **Both Happy Valley courses, in every race:** the head-on camera had only 1.1 to 1.4 s before the one in the stands, so two blends followed at once.
+- **Now** no picture comes on with less than 75 m (`ROOM`, about 4.5 s) before the next fixed camera, and at Happy Valley the camera at the bend stays on until the stands take over. Sha Tin keeps its head-on camera. Every camera has at least three seconds: `tests/unit/director.test.mjs`, which fails on the old rules.
+- **Not the cause:** poor Wi-Fi. In 720 races replayed through the game's own prediction, with gaps of up to 1.2 s, no camera flipped back. Nor does a new camera load anything: the graphics programs, textures and shapes are the same before and after.
+
 ## The recorded caller: the game's side (25 December 2026)
 Built on the branch `recorded-voice`. The clips were made on the owner's laptop (`docs/VOICE-FULL.md`) and are in the game since 26 December 2026.
 

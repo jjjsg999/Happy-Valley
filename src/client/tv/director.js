@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { at } from '../scene.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mean = l => l.reduce((a, b) => a + b, 0) / l.length;
 const softMin = (a, b, k) => { const m = Math.min(a, b); return m - k * Math.log(Math.exp((m - a) / k) + Math.exp((m - b) / k)); }; // the smaller of two, with the corner rounded over about k metres
+const ROOM = 75; // metres, about 4.5 seconds: the least that a picture on the way round is given
 const RUN_IN = 285; // metres to go when the camera in the stands takes over, until the end
 
 // The horses for a closer picture: the best bunch within 13 m of each other. More horses are better, people's horses count for more, and so does being near the front.
@@ -20,10 +21,11 @@ export class Director {
     if (first && (race.finished >= race.horses.length ? t > last + 1.4 : t > first + 13)) return 'after'; // every horse runs past the fixed camera first
     if (left < RUN_IN) return 'runin';
     const b = this.bend, corner = b && L > b.from + b.len * 0.58, straight = b ? L > b.from + b.len + 6 : left < 420;
-    if (straight) return 'headon'; if (corner) return 'corner';
+    if (straight && (!b || c.len - RUN_IN - b.from - b.len > ROOM)) return 'headon'; if (corner) return 'corner'; // at Happy Valley the straight is so short that the camera at the bend stays on until the stands take over
     // on the way round: a wide picture of the whole field, then a closer one of the leaders, and so on
     if (now !== 'wide' && now !== 'pack') return 'wide';
-    return held > (now === 'wide' ? 9 : 6.5) ? (now === 'wide' ? 'pack' : 'wide') : now;
+    // No new picture just before the camera at the bend (or the head-on one, on a straight course) takes over. It would be cut off at once, and two blends would run into each other
+    return held > (now === 'wide' ? 9 : 6.5) && (b ? b.from + b.len * 0.58 : c.len - 420) - L > ROOM ? (now === 'wide' ? 'pack' : 'wide') : now;
   }
   // Points the camera. Returns true if the shot has just changed.
   aim(cam, race, dt, wait, aspect) {
