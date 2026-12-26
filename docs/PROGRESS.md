@@ -27,10 +27,17 @@
 Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
 
 ## The recorded caller: the game's side (25 December 2026)
-Built on the branch `recorded-voice`. **Not published: the owner hears the real voice in a race first.** The clips themselves are being made on the owner's laptop (`docs/VOICE-FULL.md`).
+Built on the branch `recorded-voice`. The clips were made on the owner's laptop (`docs/VOICE-FULL.md`) and are in the game since 26 December 2026.
+
+**26 December 2026, the real clips:** 714 of 714, 5.6 MB (`src/client/tv/pack/caller-pack.zip`). 621 passed the laptop's own check, 93 are doubtful, most of them because a recogniser misheard 拋離 or 郁喇. The owner heard three races made from them: good enough to use, not yet top class. What sounded least like a person was the same name two or three times in one sentence.
+- **No name twice in a sentence.** 「X！X！仲係 X！」 is now 「仲係 X！」, and 「最後五十米！X！X！」 is 「最後五十米！X 帶住頭！」. In Cantonese a sentence also avoids beginning with the name that ended the one before; just before the line he may say 「頂住呀！」 alone. In 480 simulated races, a name was heard twice in a row 1,326 times before and 188 times now, never within a sentence. All of it uses clips that were already recorded. The rule is in `Speaker` and in `acceptance/caller.test.mjs`.
+- **He is slower than planned:** about 6 characters a second, where the plan said 7 to 8.5. Measured on 160 races with the real lengths: he talks 80% of the time, the calls at 200, 100 and 50 m are nearly always there, and the line is called within 0.1 s. The tests now use the real lengths (`seconds` in `voice/clips.json`).
+- **Loudness:** 8 to 14 dB above the crowd and the hooves, measured. `LEVEL` stays 1.
+- **A fault found:** in a browser that cannot play Ogg Opus (an old Safari) he would have said nothing at all. Now the browser's own voice goes on.
+- **Ids are for good.** `voice/list.mjs` used to number the clips by how often they are used, so a change of wording would have renumbered them. Now a recorded piece keeps its id.
 | Part | State | Proof |
 |---|---|---|
-| Sentences from clips, joined to the millisecond | Done | `tests/unit/recorded.test.mjs`, with tones as long as the voice would take. 48 whole races, cup finals too: nothing missing, the riders greeted before every one, talking 76% of the time, never silent for more than 2.3 s |
+| Sentences from clips, joined to the millisecond | Done | `tests/unit/recorded.test.mjs`, with tones exactly as long as the clips. 48 whole races, cup finals too: nothing missing, the riders greeted before every one, talking 81% of the time, never silent for more than 3.0 s |
 | Our own names, kept on one computer | Done | `tests/browser/recorded.mjs`: no request leaves the page, and the names are in neither the page nor its local storage |
 | As before without the clips | Done | The same test, and `tests/browser/caller.mjs` |
 
@@ -39,7 +46,7 @@ Built on the branch `recorded-voice`. **Not published: the owner hears the real 
 - 22 (caller): it counted 15 sentences where it wanted more than 15. The caller looks up once a picture, so the test now goes by how many pictures this machine draws.
 - 23 (recorded caller): the sound stood still on this slow machine and the caller waited for it. **A change in the game:** a sentence that takes one and a half times as long as it should is given up, as with the browser's voice.
 
-Not tested: the real clips. How the joins, the loudness beside the crowd (`LEVEL` in `recorded.js`) and the names sound can only be judged by ear.
+How the joins, the loudness beside the crowd and the names sound on the owner's own loudspeakers can only be judged by ear.
 
 ## A group's own race, from J Games Library (25 December 2026)
 One private link for a group of friends. They choose a name once in the library, and a tap on the card goes straight into the group's race.
