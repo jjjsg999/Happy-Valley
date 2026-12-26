@@ -6,7 +6,7 @@ import { roomOf } from '../../src/shared/group.js';
 import { VERSION } from '../../src/shared/protocol.js';
 import { server, browser, phone, state, until, onScreen, shot, readyAll, choose, drive, sleep, errors, URL_ } from './lib.mjs';
 
-const stop = await server(), b = await browser(), small = { width: 240, height: 420 };
+const stop = await server(), b = await browser(), small = { width: 240, height: 420, pictures: 3 };
 const key = Array.from({ length: 12 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join(''), link = (rest = '') => ({ query: `?test=1#g.${key}${rest}` });
 const room = (await roomOf(key)).slice(2), guest = (rest = '') => ({ query: `?test=1#r.${room}${rest}` });
 const names = s => s.riders.map(r => r.name), as = (id, name) => link(`.${id}.${encodeURIComponent(name)}`);

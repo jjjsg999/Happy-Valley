@@ -89,5 +89,5 @@ export class Recorded {
 
 // ---- the owner's own names, kept in this browser ----
 const store = (mode, f) => new Promise((done, fail) => { const o = indexedDB.open('hv-caller', 1); o.onupgradeneeded = () => o.result.createObjectStore('packs'); o.onerror = () => fail(o.error); o.onsuccess = () => { const t = o.result.transaction('packs', mode), r = f(t.objectStore('packs')); t.oncomplete = () => { o.result.close(); done(r.result); }; t.onerror = t.onabort = () => { o.result.close(); fail(t.error); }; }; });
-export const remembered = () => store('readonly', s => s.get('names')).catch(() => null), remember = file => store('readwrite', s => s.put(file, 'names')), forget = () => store('readwrite', s => s.delete('names')).catch(() => {});
+export const remembered = () => store('readonly', s => s.get('names')).catch(() => null), remember = file => store('readwrite', s => s.put(file, 'names')), forget = () => store('readwrite', s => s.delete('names')).then(() => true, () => false); // true when they are really gone
 export { NAME, HORSE };

@@ -24,17 +24,19 @@ export const errors = [];
 export function pageError(where, text) { errors.push(`${where}: ${text}`); appendFileSync('test-results/page-errors.txt', `${where}: ${text}\n`); }
 
 // One phone: its own browser context. `expect` lists console errors a test causes on purpose.
-export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1, lang = 'en', locale = 'en-GB', fast = 0, join = true } = {}) { // join: a phone that opens a shared link goes in at once, as it is dressed
+export async function phone(b, label, { width = 390, height = 844, query = '?test=1', expect = [], touch = true, dpr = 1, lang = 'en', locale = 'en-GB', fast = 0, pictures = 0, join = true } = {}) { // join: a phone that opens a shared link goes in at once, as it is dressed
   // lang: null is a first visit. fast: the page's own clock runs this many times quicker (Ride alone races on it)
   const context = await b.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch, locale });
   if (lang) await context.addInitScript(k => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', k); } catch {} }, lang);
   if (fast) await context.addInitScript(k => { const real = performance.now.bind(performance); let last = real(), made = last; window.__fast = k; performance.now = () => { const t = real(); made += (t - last) * window.__fast; last = t; return made; }; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(() => f(performance.now())); }, fast);
+  // pictures: draw no more than this many a second. For phones that only have to be there, so that this machine, which has no graphics card, has time for the screen that is being checked
+  if (pictures) await context.addInitScript(k => { const raf = window.requestAnimationFrame.bind(window); let last = 0; window.requestAnimationFrame = f => raf(function go(t) { if (t - last < 1000 / k) return void raf(go); last = t; f(t); }); }, pictures);
   const page = await context.newPage();
   const bad = t => { if (!expect.some(re => re.test(t))) pageError(label, t); };
   page.on('pageerror', e => bad(String(e)));
   page.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && /WebGL|THREE\./.test(m.text()) && !/GPU stall|software WebGL/i.test(m.text()))) bad(m.text()); });
   await page.goto(URL_ + '/' + query);
-  await page.waitForSelector('#panel > *', { timeout: 60000 });
+  await page.waitForFunction(() => [...document.querySelectorAll('#panel > *')].some(e => e.offsetParent) || ['race', 'replay', 'photo'].includes(document.body.dataset.screen), null, { timeout: 60000, polling: 50 }); // a phone that comes back to its race sees no panel, or only for a moment
   if (join && lang && /room=/.test(query)) await page.click('#joinrace');
   page.label = label; return page;
 }

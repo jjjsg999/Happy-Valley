@@ -147,7 +147,7 @@ export class Watch {
   // ---- the computer's own keys and buttons. They change what this screen shows, never the race. ----
   controls() {
     const b = (id, f) => el('button', { type: 'button', id: `tv-${id}`, onclick: () => { f(); this.buttons(); this.stir(); } });
-    this.bar = el('div', { className: 'keys' }, this.bTv = b('tv', () => this.view('tv')), this.bSplit = b('split', () => this.view('split')), this.bCaller = b('caller', () => this.callerNext()), this.bPace = b('pace', () => this.caller.hurry()), this.bNames = b('names', () => this.askNames()), this.bForget = b('forget', () => { forget(); this.caller.recorded.own = null; this.known = 0; }), this.bSound = b('sound', () => this.sound.set(!this.sound.on)), this.bFull = b('full', () => fullScreen(this.root)), this.bLeave = b('leave', () => this.stop()));
+    this.bar = el('div', { className: 'keys' }, this.bTv = b('tv', () => this.view('tv')), this.bSplit = b('split', () => this.view('split')), this.bCaller = b('caller', () => this.callerNext()), this.bPace = b('pace', () => this.caller.hurry()), this.bNames = b('names', () => this.askNames()), this.bForget = b('forget', () => { this.caller.recorded.own = null; forget().then(gone => { if (gone) this.known = 0; this.buttons(); }); }), this.bSound = b('sound', () => this.sound.set(!this.sound.on)), this.bFull = b('full', () => fullScreen(this.root)), this.bLeave = b('leave', () => this.stop()));
     this.hint = el('p', { className: 'hint' }); this.root.append(this.bar, this.hint); this.buttons();
   }
   buttons() {
