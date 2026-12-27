@@ -28,7 +28,7 @@ Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse
 
 ## Version 4: the jockey career (27 December 2026)
 
-Built on the branch `jockey-career` as the owner approved it. Rules, reasons and what differs from the drawings: `docs/SPEC-4.md`.
+Built as the owner approved it, and published on 28 December 2026 on the owner's word. The version before it: branch `backup-2026-12-28-before-career`. Rules, reasons and what differs from the drawings: `docs/SPEC-4.md`.
 
 **Looked at in screenshots:** the career page, the screen after a race and the new rank at 390x844, 375x667, 320x568 and 844x390, in both languages; the two big-screen pictures at 1280x720, with four and with six people; the four earned patterns from the side and from behind; the gold cloth in the race.
 

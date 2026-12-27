@@ -1,6 +1,6 @@
 # Version 4: the jockey career
 
-**State: built on the branch `jockey-career`, as approved by the owner on 27 December 2026. Not live: publishing waits for the owner's word.** The approved drawings: `docs/reference/career-phones.jpg` and `docs/reference/career-tv.jpg` (names in them are made up).
+**State: approved by the owner on 27 December 2026 and published on 28 December 2026.** The version before it: branch `backup-2026-12-28-before-career`. The approved drawings: `docs/reference/career-phones.jpg` and `docs/reference/career-tv.jpg` (names in them are made up).
 
 ## Agreed with the owner, 27 December 2026
 1. **The family season leads.** The personal ladder and the trophies come second.
