@@ -22,7 +22,7 @@
 | T5, T6 the race caller | Done | `acceptance/caller.test.mjs` on 384 races; `tests/browser/caller.mjs` with a stand-in voice |
 | A photo for any win by 0.12 s | Done, asked for on 24 December | `acceptance/rules2.test.mjs`, `tests/unit/photo.test.mjs`; section 7 of `docs/SPEC-3.md` |
 
-`npm run verify` runs 22 checks: the 15 listed in `docs/PLAN-2.md`, `smooth.mjs`, `screen.mjs`, and the five added in `docs/PLAN-3.md`. `npm run verify -- 20 21` runs only those. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
+`npm run verify` runs 25 checks: the 15 listed in `docs/PLAN-2.md`, `smooth.mjs`, `screen.mjs`, the five added in `docs/PLAN-3.md`, a group's race, the recorded caller and the career. `npm run verify -- 20 21` runs only those. `node scripts/shots-sizes.mjs` retakes the screen-size screenshots into `test-results/shots/`.
 
 Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
 
@@ -35,6 +35,10 @@ Built on the branch `jockey-career` as the owner approved it. Rules, reasons and
 **Proven by tests:** two of the family and a guest; alone nothing counts; one of the family with a guest; a phone that drops in mid-race and comes back; a cup; a new month and a new champion; no names in what the server keeps; a phone that has forgotten everything gets its career back; the careers are still there after the server restarts; race results unchanged.
 
 **A fault found on the way, also in the version that is live: an empty picture for a moment on a slower phone.** A phone that struggles lowers its picture quality, up to five times. It did so just after drawing, and a change of size wipes the picture, so the phone showed only the background until the next one. In 56 screenshots of races on this slow machine 2 were empty; with the change made before drawing instead, none of 56. (`draw` in `src/client/view.js`.)
+
+**Verify, 27 December 2026: all 25 checks have passed on this version, not all in one run.** 1 to 14 passed in one run and 15 to 19, 21 and 23 to 25 in the next. 20 waited for the last table where a phone now first shows what the cup was worth: its test goes on past that screen now. 22 failed for three reasons, none of them in the game: one line of the call is only a rider's name, and with the name Ann there is no Chinese in it; this machine once drew too few pictures; and the next point. After the tests were corrected, 1, 3, 4, 16 and 19 to 25 passed again. No game code changed after the build that 1 to 14 ran on, apart from a comment.
+
+**The grey Start button of 26 December is explained: it was the test, not the game.** Twice a test had said that nobody could start although everybody was ready, and nobody could make it happen again. It came back in check 22, also with the version that is live, and this time the test said what the phone showed: the button was not grey. Helper phones draw only a few pictures a second, and that trick gave every turn to the game's own drawing, so a test that waits for its turn never got to look (6 of 6 times in a small experiment; 0 of 6 now). See `pictures` in `tests/browser/lib.mjs`.
 
 **Not tested:** on real phones or a real television; how it feels over a month; whether the steps of the ladder suit how often this family races.
 
