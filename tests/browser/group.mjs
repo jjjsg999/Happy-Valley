@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import qrcode from 'qrcode-generator';
 import { roomOf } from '../../src/shared/group.js';
 import { VERSION } from '../../src/shared/protocol.js';
-import { server, browser, phone, state, until, onScreen, shot, readyAll, choose, drive, sleep, errors, URL_ } from './lib.mjs';
+import { onward, server, browser, phone, state, until, onScreen, shot, readyAll, choose, drive, sleep, errors, URL_ } from './lib.mjs';
 
 const stop = await server(), b = await browser(), small = { width: 240, height: 420, pictures: 3 };
 const key = Array.from({ length: 12 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join(''), link = (rest = '') => ({ query: `?test=1#g.${key}${rest}` });
@@ -68,7 +68,7 @@ try {
   const mine = (await state(ben)).index; await ben.reload(); s = await onScreen(ben, 'race', 60000); assert.equal(s.index, mine, 'the same horse after a reload');
   const ben2 = await phone(b, 'Ben, second phone', { ...small, ...as(2, 'Ben') }); s = await until(ben2, q => q.index !== undefined && ['race', 'replay', 'photo', 'result'].includes(q.screen), 'its race', 90000); assert.equal(s.index, mine, 'the same horse on another phone');
   await until(ben, q => q.screen === 'home' && /another phone/.test(q.note), 'the first phone to be told'); assert.equal(s.riders.length, 2, 'still two riders'); await ben.context().close();
-  await onScreen(ann, 'result', 150000); await ann.click('#again'); s = await onScreen(ann, 'lobby'); assert.equal(s.code, (await state(ben2)).code);
+  await onScreen(ann, 'result', 150000); s = await onward(ann); assert.equal(s.code, (await state(ben2)).code);
   // ---- races with a code are as they were ----
   await ann.click('#back'); await onScreen(ann, 'home'); await ann.click('#create'); s = await onScreen(ann, 'lobby'); assert.match(s.code, /^[A-Z]{4}$/); assert.equal(await ann.textContent('#roomcode'), s.code); assert.equal(s.riders.length, 1);
   assert.deepEqual(errors, []); console.log('group: straight in, guest link and no key in it, full, front page, big screen, reload and second phone all as they should be');

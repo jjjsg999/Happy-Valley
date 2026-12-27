@@ -41,6 +41,7 @@ check('Browser: a spectator in a cup of three, and as the host', 'node tests/bro
 check('Browser: a group\'s own race, with no code', 'node tests/browser/group.mjs');
 check('Browser: the race caller, and computers without a voice for it', 'node tests/browser/caller.mjs');
 check('Browser: the recorded caller, and our own names', 'node tests/browser/recorded.mjs');
+check('Browser: the jockey career', 'node tests/browser/career.mjs');
 stop();
 check('No page errors and no secrets', 'node scripts/secrets.mjs');
 

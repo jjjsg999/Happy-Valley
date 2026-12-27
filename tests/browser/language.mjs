@@ -1,6 +1,6 @@
 // The first visit asks for a language and a name. English and Chinese phones share one race, each in its own language.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, readyAll, drive, choose, pick, toPick, fast, atPodium, errors } from './lib.mjs';
+import { onward, server, browser, phone, state, until, onScreen, shot, readyAll, drive, choose, pick, toPick, fast, atPodium, errors } from './lib.mjs';
 
 const text = p => p.evaluate(() => [...document.querySelectorAll('#panel, #pad, #place, #bubble, #banner, #photocard, #phototag')].filter(e => e.offsetParent).map(e => e.innerText).join('\n'));
 // English left on a Chinese screen, apart from names, race codes, "QR Code" and the language buttons
@@ -48,7 +48,10 @@ try {
   console.log('  Chinese and English phones: one race, same result, each in its own language');
 
   // a cup in both languages, at the real speed: opening, pick, table and podium
-  await ming.click('#again'); const two = [ming, ann];
+  // what the race was worth, and the career page, in both languages
+  const two = [ming, ann]; for (const p of two) { if (!await p.locator('#on').count()) continue; await p.click('#on'); await onScreen(p, 'after'); const zh = p === ming, name = zh ? 'Chinese' : 'English', look = async what => { await fits(p, `${what} (${name})`); if (zh) assert.deepEqual(await english(ming, 'Ann'), [], what); else assert.equal(await chinese(ann), false, what); await shot(p, `${zh ? 'zh' : 'en'}-${what}`); };
+    await look('after'); await p.click('#career'); await onScreen(p, 'career'); await look('career'); await p.click('#back'); await onScreen(p, 'after'); }
+  await Promise.all([...two, kit].map(p => onward(p)));
   await kit.click('#back'); await Promise.all(two.map(p => onScreen(p, 'lobby'))); await until(ming, s => s.riders.length === 2, 'two riders');
   const host = await ming.locator('#games').count() ? ming : ann; await choose(host, { game: 3 });
   // screens that move on by themselves are looked at with the phones' clocks stopped: a picture takes seconds to take here
@@ -83,7 +86,7 @@ try {
   await Promise.all(two.map(atPodium));
   const labels = p => p.locator('#podiumtags').innerText();
   assert.ok(!/[A-Za-z]{2,}/.test((await labels(ming)).replace(/Ann/g, '')), 'podium in Chinese'); assert.ok(!/[\u4e00-\u9fff]/.test((await labels(ann)).replace(/阿明/g, '')), 'podium in English'); await check('podium');
-  await Promise.all(two.map(p => onScreen(p, 'final', 30000))); await check('final');
+  await Promise.all(two.map(p => onward(p, 'final'))); await check('final');
   console.log('  a cup in both languages: opening, pick, table, podium and final table');
   assert.deepEqual(errors, []);
 } finally { await b.close(); stop(); }

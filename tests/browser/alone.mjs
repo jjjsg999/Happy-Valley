@@ -20,6 +20,7 @@ try {
   assert.deepEqual(courses, drawn, 'raced in the order drawn'); assert.equal(new Set(courses.slice(0, 4)).size, 4, 'all four before any repeats'); assert.notEqual(courses[4], courses[3]);
   await atPodium(p); await p.waitForTimeout(500); await shot(p, 'alone-podium'); await fast(p, 1);
   const end = await onScreen(p, 'final', 30000); assert.equal(end.cup.riders.find(r => r.person).ran.length, 5);
+  assert.equal(end.career.total.n, 0, 'alone against the computer nothing counts for the career');
   await shot(p, 'alone-final'); await p.click('#another'); await until(p, s => s.cup?.race === 0 && ['opening', 'pick'].includes(s.screen), 'another cup');
   console.log('  a cup of five alone, with no connection, and another one started');
   assert.deepEqual(errors, []);

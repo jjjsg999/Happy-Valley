@@ -2,7 +2,7 @@
 // The host chooses the course and
 // Normal for the first race and Expert for the second; every phone and the room use what the host chose. Also takes the screenshots of every screen with four phones in one room.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, entries, errors } from './lib.mjs';
+import { onward, server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, entries, errors } from './lib.mjs';
 
 const stop = await server(), b = await browser();
 try {
@@ -55,8 +55,7 @@ try {
   for (const p of all) assert.equal(await p.locator('#report li').count(), 3, 'three lines from the coach, private to each phone');
   await shot(a, 'result'); await shot(dee, 'result-landscape');
   // race again: everyone returns to the lobby with the same code
-  await ben.click('#again');
-  const back = await Promise.all(all.map(p => onScreen(p, 'lobby')));
+  const back = await Promise.all(all.map(p => onward(p)));
   assert.ok(back.every(s => s.code === code)); assert.equal(back[0].riders.length, 4);
   const host = await readyAll(all);
   await choose(host, { course: 'shatin1600', mode: 'expert' });

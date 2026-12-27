@@ -1,7 +1,7 @@
 // The race caller on the big screen, with a stand-in for the browser's voice that writes down every sentence and when it was said.
 // How it really sounds can only be judged by ear. This checks that it says the right thing at the right time, in the right language, and never holds the race up.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, onScreen, shot, readyAll, drive, choose, pick, toPick, sleep, errors } from './lib.mjs';
+import { onward, server, browser, phone, state, onScreen, shot, readyAll, drive, choose, pick, toPick, sleep, errors } from './lib.mjs';
 import { seconds } from '../../src/client/tv/calls.js';
 
 const stop = await server(), b = await browser(), tv = p => p.evaluate(() => window.__hv.screen()), small = { width: 240, height: 420 }, HAN = /[\u4e00-\u9fff]/;
@@ -24,7 +24,7 @@ const computer = async (label, kind, query = '?test=1') => { // a computer with 
   const context = await b.newContext({ viewport: { width: 960, height: 540 }, locale: 'en-GB' }); await context.addInitScript(() => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', 'en'); } catch {} }); await context.addInitScript(VOICE, { kind, pace: 5.2 }); await context.addInitScript(() => { window.__pack = null; }); // the browser's own voice: the recorded one has recorded.mjs
   const p = await context.newPage(); p.label = label; p.on('pageerror', e => errors.push(`${label}: ${e}`)); await p.goto(`http://127.0.0.1:${process.env.PORT || 8799}/${query}`); await p.waitForSelector('#panel > *', { timeout: 60000 }); await p.click('#watch'); return p;
 };
-const said = p => p.evaluate(() => window.__said), again = async p => { await p.click('#again'); };
+const said = p => p.evaluate(() => window.__said), again = p => onward(p);
 const start = async pages => (await readyAll(pages)).click('#start');
 try {
   // ---- Cantonese: a race with a photo finish, at its real speed ----

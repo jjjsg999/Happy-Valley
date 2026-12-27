@@ -1,7 +1,7 @@
 // Four phones play a whole cup of three, at the real speed. Picks stay secret, the points match cup.js,
 // every phone shows the same podium, and Another cup works.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, pick, toPick, fast, atPodium, entries, errors } from './lib.mjs';
+import { onward, server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, choose, pick, toPick, fast, atPodium, entries, errors } from './lib.mjs';
 import { POINTS, standings } from '../../src/shared/cup.js';
 
 const stop = await server(), b = await browser();
@@ -59,7 +59,7 @@ try {
   assert.deepEqual(await a.evaluate(() => window.__hv.arch()), { course: 'valley1650', time: 'night', final: true }, 'the ceremony is on the final’s course, under the Cup final arch');
   console.log('  podium on all four:', podiums[0], `(${info.calls} draw calls)`);
   await Promise.all(all.map(p => fast(p, 1)));
-  await Promise.all(all.map(p => onScreen(p, 'final', 30000))); await shot(a, 'cup-final');
+  await Promise.all(all.map(p => onward(p, 'final'))); await shot(a, 'cup-final');
   const finals = await Promise.all(all.map(p => p.locator('#table li').evaluateAll(l => l.map(e => e.querySelector('.who').textContent + e.querySelector('.pts').textContent).join('|'))));
   assert.equal(new Set(finals).size, 1, 'the same full table');
   await ben.click('#another');

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { LIST, own } from '../pack.mjs';
-import { server, browser, phone, state, onScreen, shot, readyAll, drive, sleep, errors, URL_ } from './lib.mjs';
+import { onward, server, browser, phone, state, onScreen, shot, readyAll, drive, sleep, errors, URL_ } from './lib.mjs';
 
 const stop = await server(), b = await browser(), small = { width: 240, height: 420 }, pass = t => console.log(`  ok: ${t}`), tv = p => p.evaluate(() => window.__hv.screen()), PACK = readFileSync(new URL('../../src/client/tv/pack/caller-pack.zip', import.meta.url)); mkdirSync('test-results', { recursive: true });
 const see = async (p, fn, what, timeout = 120000) => { const end = Date.now() + timeout; let s; while (Date.now() < end) { s = await tv(p).catch(() => null); if (s && fn(s)) return s; await sleep(100); } assert.fail(`the big screen: timed out waiting for ${what}; last state ${JSON.stringify({ at: s?.at, raceT: s?.raceT, caller: { ...s?.caller, log: s?.caller?.log?.length } })}`); };
@@ -38,7 +38,7 @@ try {
   assert.ok(words.includes('阿寶'), 'a name of our own'); assert.ok(!words.includes('Xqzy') && words.includes(HORSES[horse]), 'and somebody unknown by the horse’s name'); await see(pc, q => q.sound.under > 0.9 || q.sound.crowd === 0, 'the crowd at its full height again, or over: a browser no longer updates the number then', 20000); pass(`a race with the recorded voice: ${log.length} sentences, our own name, and an unknown rider by the horse’s name`);
 
   // ---- English is still the browser's, and the names are here after a reload, until they are forgotten ----
-  await ann.click('#again'); await see(pc, q => q.at === 'wait', 'the waiting room'); await pc.keyboard.press('c'); await rules(ann, 5); await (await readyAll([ann, ben])).click('#start'); s = await see(pc, q => q.at === 'race' && q.raceT > 14, 'an English race'); assert.match(s.caller.voice, /Ryan/); assert.ok(await pc.evaluate(() => window.__browserSaid.length) > 0); assert.equal(await pc.locator('#tv-names').isHidden(), true);
+  await onward(ann); await see(pc, q => q.at === 'wait', 'the waiting room'); await pc.keyboard.press('c'); await rules(ann, 5); await (await readyAll([ann, ben])).click('#start'); s = await see(pc, q => q.at === 'race' && q.raceT > 14, 'an English race'); assert.match(s.caller.voice, /Ryan/); assert.ok(await pc.evaluate(() => window.__browserSaid.length) > 0); assert.equal(await pc.locator('#tv-names').isHidden(), true);
   await pc.evaluate(() => localStorage.setItem('hv-caller', 'zh')); await pc.close(); const back = await computer({ context }); await back.p.click('#watchnew'); await see(back.p, q => q.at === 'wait' && q.caller.recorded, 'the clips again'); await back.p.waitForFunction(() => document.querySelector('#tv-names')?.textContent === 'Our names: 2');
   await back.p.evaluate(() => document.querySelector('#tv-forget').click()); await back.p.waitForFunction(() => document.querySelector('#tv-names').textContent === 'Our names', null, { polling: 20 }); await back.p.close(); /* at once: what the button says is already true */ const later = await computer({ context }); await later.p.click('#watchnew'); await see(later.p, q => q.at === 'wait' && q.caller.recorded, 'the clips once more'); await sleep(500); assert.equal(await later.p.textContent('#tv-names'), 'Our names'); await context.close(); pass('English as before; the names are remembered, and gone once they are forgotten');
 

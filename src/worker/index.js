@@ -16,7 +16,7 @@ export class RaceRoom extends DurableObject {
     const career = CAREER.exec(new URL(req.url).pathname); if (career) return this.career(req, +career[2]);
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     const code = new URL(req.url).pathname.slice(4); if (isGroup(code)) await this.open(); // after /ws/
-    this.room ||= new Room({ send: (cid, m) => this.send(cid, m), code, testing: this.env.HV_TEST === '1', book: this.book, save: () => this.save() }); // HV_TEST is set only by the tests
+    this.room ||= new Room({ send: (cid, m) => this.send(cid, m), code, testing: this.env.HV_TEST === '1', book: this.unread ? null : this.book, save: () => this.save() }); // with no book to trust, the phones count for themselves // HV_TEST is set only by the tests
     const [client, server] = Object.values(new WebSocketPair()); server.accept();
     const cid = crypto.randomUUID(); this.sockets.set(cid, server);
     server.addEventListener('message', e => { this.room.message(cid, e.data, Date.now() / 1000); this.run(); });
@@ -31,7 +31,7 @@ export class RaceRoom extends DurableObject {
   }
   save() { if (this.unread) return; try { this.ctx.storage.put('book', this.book.data).catch(() => {}); } catch {} } // a book that could not be read is never written over
   async career(req, person) { // GET: what the server has. POST: a phone also leaves the safe copy of what it has counted elsewhere. Both give the same answer
-    await this.open(); const text = req.method === 'POST' || req.method === 'PUT' ? await req.text() : ''; if (text.length > 6000) return new Response('Too long', { status: 413 });
+    await this.open(); if (this.unread) return new Response('Try again later', { status: 503 }); const text = req.method === 'POST' || req.method === 'PUT' ? await req.text() : ''; if (text.length > 6000) return new Response('Too long', { status: 413 });
     let sent = null; if (text) try { sent = JSON.parse(text); } catch { return new Response('Not JSON', { status: 400 }); }
     if (req.method === 'PUT') { if (this.env.HV_TEST !== '1') return new Response('No', { status: 405 }); this.book.data = new Book(sent).data; this.save(); } // only a test server
     const kept = req.method === 'POST' && this.book.keep(person, sent); if (this.book.settle(Date.now()) || kept) this.save();

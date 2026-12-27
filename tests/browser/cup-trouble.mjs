@@ -1,7 +1,7 @@
 // Things going wrong in a cup: a drop while picking, a drop between races, the host leaving, a late arrival.
 // The races are run faster, which only a test server allows.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, choose, pick, toPick, errors, sleep } from './lib.mjs';
+import { onward, server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, choose, pick, toPick, errors, sleep } from './lib.mjs';
 
 const small = { width: 360, height: 640 }, pass = t => console.log('  ok:', t);
 const stop = await server(), b = await browser();
@@ -45,8 +45,8 @@ try {
   await Promise.all([ben, cat].map(p => onScreen(p, 'table', 120000))); assert.equal(await late.locator('#running').count(), 1);
   for (const p of [ben, cat]) await p.click('#nextrace');
   await Promise.all([ben, cat].map(p => onScreen(p, 'podium', 30000))); await ben.locator('#stage').click({ position: { x: 20, y: 20 } }).catch(() => {}); await sleep(1500); await ben.locator('#stage').click({ position: { x: 20, y: 20 } }).catch(() => {});
-  await onScreen(ben, 'final', 30000); assert.equal(await ben.locator('#table li').count(), 10); pass('a tap moves on from the podium');
-  await ben.click('#tolobby'); await Promise.all([ben, cat, late].map(p => until(p, s => s.screen === 'lobby' && !s.racing, 'the lobby')));
+  await onward(ben, 'final'); assert.equal(await ben.locator('#table li').count(), 10); pass('a tap moves on from the podium');
+  await ben.click('#tolobby'); await Promise.all([ben, cat, late].map(p => onward(p))); await until(late, s => !s.racing, 'the lobby');
   assert.equal((await state(late)).riders.length, 3); pass('back to the lobby, with the late arrival in the next one');
   assert.deepEqual(errors, []);
 } finally { await b.close(); stop(); }

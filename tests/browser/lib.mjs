@@ -58,9 +58,16 @@ export async function createRace(p, name) { await p.fill('#name', name); await p
 export async function joinByCode(p, name, code) { await p.fill('#name', name); await p.click('#join'); await p.fill('#code', code); await p.click('#joingo'); await p.click('#joinrace'); await onScreen(p, 'lobby'); }
 // Returns the phone that can start the race. That is not always the first one: the host role moves on when a phone goes quiet in mid-race.
 export async function readyAll(pages) {
+  for (const p of pages) await onward(p); // a phone may still be looking at what the last race was worth
   for (const p of pages) await p.click('#ready');
   const seen = async () => (await Promise.all(pages.map(async p => `${p.label}: ${JSON.stringify(await p.evaluate(() => { const q = window.__hv.state(); return { screen: q.screen, note: q.note, you: q.you, riders: q.riders?.map(r => [r.id, r.ready ? 'ready' : 'not ready', r.host && 'host', r.away && 'away', r.racing && 'racing']), start: document.querySelector('#start')?.disabled }; }))}`))).join('\n');
   return Promise.any(pages.map(p => p.waitForFunction(() => { const b = document.querySelector('#start'); return b && !b.disabled; }, null, { timeout: 120000 }).then(() => p))).catch(async () => assert.fail(`nobody could start the race:\n${await seen()}`));
+}
+// After a race that counted (two people or more), a phone first shows what it was worth for the career. This goes on past it: to the waiting room, or after a cup to the last table.
+export async function onward(p, to = 'lobby', timeout = 60000) {
+  const end = Date.now() + timeout; let s;
+  while (Date.now() < end) { s = await state(p); if (s.screen === to) return s; await p.evaluate(() => { const at = document.body.dataset.screen, q = { result: '#on, #again', after: '#on', moveup: '#notnow' }[at]; if (q) document.querySelector(q)?.click(); }); await sleep(200); }
+  assert.fail(`${p.label}: never came to the ${to} screen; still on ${s?.screen}`);
 }
 // Makes a rider do something sensible for the whole race, through the on-screen controls' keys.
 export async function drive(p, effort) { for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowDown'); for (let i = 0; i < effort; i++) await p.keyboard.press('ArrowUp'); }

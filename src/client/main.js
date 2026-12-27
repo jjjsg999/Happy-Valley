@@ -652,6 +652,7 @@ if (testing) window.__hv = { // read-only game state for the browser tests, plus
   screen: () => big?.state(), big: () => big,
   send: m => (net ?? big?.net)?.send(m), // only a test server listens to {k: 'test'}
   renderPeak,
+  worth: (last, atCupEnd) => { record.last = last; showAfter(atCupEnd); }, // the screen after a race, for whatever is news on this phone
   arch: () => ({ course: view.world?.course?.key ?? view.key, time: view.world?.time, final: !!view.world?.final }), // what the 3D world is built as
   peak: () => { const p = view.peak; view.peak = { calls: 0, triangles: 0 }; return p; }, // the dearest frame since last asked
   // Draws the podium on its own, to count what it costs.

@@ -1,7 +1,7 @@
 // The big screen: a computer that only watches. It opens a room, two phones join it, and it shows their race, the replay, the photo and the result;
 // then a cup, up to the podium. The phones go quiet while it is there, and make their own sound again when it leaves.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, joinByCode, readyAll, drive, choose, pick, toPick, sleep, errors } from './lib.mjs';
+import { onward, server, browser, phone, state, until, onScreen, shot, joinByCode, readyAll, drive, choose, pick, toPick, sleep, errors } from './lib.mjs';
 
 const stop = await server(), b = await browser();
 const tv = p => p.evaluate(() => window.__hv.screen());
@@ -34,13 +34,13 @@ try {
   const end = await see(pc, s => s.seq === 'replay' || s.seq === 'photo', 'the replay'); assert.equal(end.photo.place, 1); await shot(pc, 'screen-replay'); await see(pc, s => s.seq === 'photo', 'the photo'); await sleep(2500); await shot(pc, 'screen-photo');
   await see(pc, s => s.seq === 'board', 'the result'); const order = await pc.locator('.board > div').evaluateAll(l => l.map(e => +e.dataset.i));
   const results = await Promise.all([ann, ben].map(p => onScreen(p, 'result', 60000))); for (const r of results) assert.deepEqual(r.result, order, 'the same result on the phones and the big screen'); await sleep(900); await shot(pc, 'screen-result'); console.log(`  one race: photo for 1st, ${end.photo.margin}; order ${order.join(' ')} everywhere`);
-  await ann.click('#again'); await see(pc, s => s.at === 'wait', 'the waiting room again');
+  await Promise.all([ann, ben].map(p => onward(p))); await see(pc, s => s.at === 'wait', 'the waiting room again');
 
   // ---- the computer is reloaded in the middle of a longer race ----
   const host1 = (await state(ann)).riders.find(r => r.host).name === 'Ann' ? ann : ben; await choose(host1, { course: 'valley1650' }); await faster(ann, 1); await (await readyAll([ann, ben])).click('#start');
   await see(pc, s => s.raceT > 6, 'the field away'); await pc.reload(); const back = await see(pc, s => s.at === 'race' && s.shot, 'the race again after a reload'); assert.ok(back.late, 'it came back in mid-race'); await shot(pc, 'screen-late');
   assert.ok((await state(ben)).riders.every(r => !r.away && r.racing) || (await state(ben)).result, 'no rider lost a horse'); await see(pc, s => s.seq === 'board', 'the result', 200000); const later = await onScreen(ann, 'result', 60000); assert.deepEqual((await tv(pc)).result, later.result); console.log(`  reloaded in mid-race: back at ${back.raceT.toFixed(0)} s, and the same result`);
-  await ann.click('#again'); await see(pc, s => s.at === 'wait', 'the waiting room');
+  await Promise.all([ann, ben].map(p => onward(p))); await see(pc, s => s.at === 'wait', 'the waiting room');
 
   // ---- a cup, quicker ----
   const host = (await state(ann)).riders.find(r => r.host).name === 'Ann' ? ann : ben; await choose(host, { game: 3 }); await faster(ann, 6); await (await readyAll([ann, ben])).click('#start');

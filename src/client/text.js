@@ -60,7 +60,7 @@ const en = {
   with: who => `You are with ${who}`, pickedWho: who => `picked ${who}`, finished: (who, o) => `${who} finished ${o}`, needRider: 'Choose Ride, and the race can start.', ridersPick: 'Riders are picking their horses', nextIs: 'Next race',
   // the jockey career. *Words between stars* are set in bold
   career: {
-    mine: 'My career', back: 'Back', pointsWord: 'points', championWord: 'Champion Jockey', champion: month => `Champion Jockey of ${month}`, months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    mine: 'My career', back: 'Back', pointsWord: 'points', then: (a, b) => `${a} ${b}`, championWord: 'Champion Jockey', champion: month => `Champion Jockey of ${month}`, months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     ranks: ['Apprentice −10', 'Apprentice −7', 'Apprentice −5', 'Senior jockey', 'Star jockey'], gifts: ['Six patterns to start with', 'Pattern: Diamonds', 'Pattern: Quarters', 'Pattern: Stars', 'The gold jacket'], opens: ['the new pattern *Diamonds*', 'the new pattern *Quarters*', 'the new pattern *Stars*', '*the gold jacket*'], fresh: ['New pattern for your jacket: *Diamonds*', 'New pattern for your jacket: *Quarters*', 'New pattern for your jacket: *Stars*', 'Yours to wear: *the gold jacket*'],
     points: n => `${n} ${n === 1 ? 'point' : 'points'}`, toNext: (n, rank, gift) => `${n} more ${n === 1 ? 'point' : 'points'} to *${rank}*, and ${gift}`, short: (n, rank) => `${n} more to ${rank}.`, top: 'You are at the top of the ladder.',
     races: 'races', wins: 'wins', topThree: 'in the first three', racesN: n => `${n} ${n === 1 ? 'race' : 'races'}`, begin: 'Ride with someone to earn your first points.',
@@ -144,7 +144,7 @@ const zh = {
   spectator: '觀眾', watching: '觀戰中', watchJob: '每場賽事前，選出你最看好的騎師。騎師得多少分，你就得多少分。', whoBest: '你看好哪一位？', sameAs: '你選中的騎師得多少分，你就得多少分。',
   with: who => `你看好 ${who}`, pickedWho: who => `看好 ${who}`, finished: (who, o) => `${who} 獲得${o}`, needRider: '選擇「策騎」，就可以開始比賽。', ridersPick: '騎師選馬中', nextIs: '下一場',
   career: {
-    mine: '我的騎師生涯', back: '返回', pointsWord: '積分', championWord: '冠軍騎師', champion: month => `${month}冠軍騎師`, months: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
+    mine: '我的騎師生涯', back: '返回', pointsWord: '積分', then: (a, b) => `${a}${b}`, championWord: '冠軍騎師', champion: month => `${month}冠軍騎師`, months: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
     ranks: ['見習騎師 −10', '見習騎師 −7', '見習騎師 −5', '正式騎師', '星級騎師'], gifts: ['最初的六款圖案', '圖案：菱形', '圖案：四格', '圖案：星星', '金色彩衣'], opens: ['新圖案*菱形*', '新圖案*四格*', '新圖案*星星*', '*金色彩衣*'], fresh: ['彩衣新圖案：*菱形*', '彩衣新圖案：*四格*', '彩衣新圖案：*星星*', '你可以穿上*金色彩衣*'],
     points: n => `${n} 分`, toNext: (n, rank, gift) => `還差 ${n} 分便晉升*${rank}*，並得到${gift}`, short: (n, rank) => `還差 ${n} 分晉升${rank}。`, top: '你已登上最高級別。',
     races: '場次', wins: '頭馬', topThree: '上名率', racesN: n => `${n} 場`, begin: '與其他騎師同場出賽，就可以賺取第一分。',

@@ -1,6 +1,6 @@
 // Sounds, the sound switch, the Heart you can see, the coach on and off, and the replay and photo on two phones.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, fast, errors, sleep } from './lib.mjs';
+import { onward, server, browser, phone, state, until, onScreen, shot, createRace, joinByCode, readyAll, drive, fast, errors, sleep } from './lib.mjs';
 
 const stop = await server(), b = await browser();
 try {
@@ -52,7 +52,7 @@ try {
   const code = await createRace(a, 'Ann'); await joinByCode(ben, 'Ben', code);
   const noWire = async (q, where) => assert.equal(await q.locator('#wire').evaluate(e => getComputedStyle(e).display), 'none', `a white line on ${where}`);
   for (const place of [1, 2, 3]) {
-    if (place > 1) { await a.click('#again'); await Promise.all(two.map(q => onScreen(q, 'lobby'))); }
+    if (place > 1) await Promise.all(two.map(q => onward(q)));
     await a.evaluate(c => window.__hv.send({ k: 'test', speed: 1, close: c }), place);
     await (await readyAll(two)).click('#start'); await Promise.all(two.map(q => onScreen(q, 'race', 40000))); await drive(a, 3); await drive(ben, 2); await noWire(a, 'the race');
     snapshots.length = 0;
