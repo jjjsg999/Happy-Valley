@@ -37,7 +37,7 @@ Passing automated checks. Not yet tried on real phones or a real television. Bal
 | Step | What | Decided |
 |---|---|---|
 | 1 | A recorded voice for the caller | Made on the owner's laptop with VoxCPM2 (open, free, no key), from a written description and never from a real person's voice. **First a trial:** `docs/VOICE-TRIAL.md`, ten lines in three voices. The owner chose the voice of A's clip 10, the classic television caller (25 December 2026); the other clips of A sounded like somebody else. In round two (`docs/VOICE-TRIAL-2.md`) all lines were made in that voice, and the owner accepted them, names joined to a sentence too. The full set, 714 clips (`docs/VOICE-FULL.md`), was recorded and put into the game on 26 December 2026. **Later, if wanted:** record the pieces again that sound least natural. The owner finds it good enough to use, not yet top class |
-| 2 | Jockey career | Saved on each phone: name, colours, trophy shelf, favourite kind of horse, career statistics, and a description of how the person rides. Design it in depth first |
+| 2 | Jockey career | Saved on each phone: name, colours, trophy shelf, favourite kind of horse, career statistics, and a description of how the person rides. Being designed with the owner: `docs/SPEC-4.md`. Do not build it yet |
 | 3 | Weather | **Do more research and design before building it.** The owner wants more realism and depth. The weather ideas under *Later* are a good start, not the finished design |
 
 ## Later: interesting, kept out to keep the design simple
