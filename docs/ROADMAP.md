@@ -47,6 +47,7 @@ Passing automated checks. Not yet tried on real phones or a real television. Bal
 | Drying ground | The rain stops during a cup and the edge returns to Leaders race by race |
 | Horses that love rain | An umbrella marks two or three runners, and one of your own three styles in each cup. Shown, never hidden |
 | Fast lane after rain | A strip of lighter grass is quicker. The horse points it out in Normal; in Expert you have to spot it |
+| The caller greets the champion | The recorded Cantonese voice names last month's Champion Jockey before a race. After the jockey career; needs a few new clips from the owner's laptop |
 | Weather forecast | Shown before the pick. Certain in Normal, a chance in Expert |
 | Sha Tin dirt track | Sheltering behind costs you because of flying dirt. Leaders were far too strong in the first trial (24 to 33% of wins each) |
 | Wet dirt | Leaders gain a lot. Needs the dirt track first |
