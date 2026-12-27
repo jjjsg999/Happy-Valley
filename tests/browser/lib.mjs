@@ -30,7 +30,8 @@ export async function phone(b, label, { width = 390, height = 844, query = '?tes
   if (lang) await context.addInitScript(k => { try { if (!localStorage.getItem('hv-lang')) localStorage.setItem('hv-lang', k); } catch {} }, lang);
   if (fast) await context.addInitScript(k => { const real = performance.now.bind(performance); let last = real(), made = last; window.__fast = k; performance.now = () => { const t = real(); made += (t - last) * window.__fast; last = t; return made; }; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(() => f(performance.now())); }, fast);
   // pictures: draw no more than this many a second. For phones that only have to be there, so that this machine, which has no graphics card, has time for the screen that is being checked
-  if (pictures) await context.addInitScript(k => { const raf = window.requestAnimationFrame.bind(window); let last = 0; window.requestAnimationFrame = f => raf(function go(t) { if (t - last < 1000 / k) return void raf(go); last = t; f(t); }); }, pictures);
+  // Everybody who asked for the next picture is served when it comes. (Until 27 December 2026 each was held back by itself, and the game's own loop took every turn: a test that waited with waitForFunction then never got to look, and said that Start stayed grey when it was not.)
+  if (pictures) await context.addInitScript(k => { const raf = window.requestAnimationFrame.bind(window); let last = 0, line = []; const go = t => { if (t - last < 1000 / k) return void raf(go); last = t; const now = line; line = []; for (const f of now) f(t); }; window.requestAnimationFrame = f => { if (line.push(f) === 1) raf(go); }; }, pictures);
   const page = await context.newPage();
   const bad = t => { if (!expect.some(re => re.test(t))) pageError(label, t); };
   page.on('pageerror', e => bad(String(e)));
@@ -61,7 +62,7 @@ export async function readyAll(pages) {
   for (const p of pages) await onward(p); // a phone may still be looking at what the last race was worth
   for (const p of pages) await p.click('#ready');
   const seen = async () => (await Promise.all(pages.map(async p => `${p.label}: ${JSON.stringify(await p.evaluate(() => { const q = window.__hv.state(); return { screen: q.screen, note: q.note, you: q.you, riders: q.riders?.map(r => [r.id, r.ready ? 'ready' : 'not ready', r.host && 'host', r.away && 'away', r.racing && 'racing']), start: document.querySelector('#start')?.disabled }; }))}`))).join('\n');
-  return Promise.any(pages.map(p => p.waitForFunction(() => { const b = document.querySelector('#start'); return b && !b.disabled; }, null, { timeout: 120000 }).then(() => p))).catch(async () => assert.fail(`nobody could start the race:\n${await seen()}`));
+  return Promise.any(pages.map(p => p.waitForFunction(() => { const b = document.querySelector('#start'); return b && !b.disabled; }, null, { timeout: 120000, polling: 100 }).then(() => p))).catch(async () => assert.fail(`nobody could start the race:\n${await seen()}`));
 }
 // After a race that counted (two people or more), a phone first shows what it was worth for the career. This goes on past it: to the waiting room, or after a cup to the last table.
 export async function onward(p, to = 'lobby', timeout = 60000) {

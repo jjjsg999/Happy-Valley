@@ -1,6 +1,6 @@
 // Riding or watching: two riders, a spectator and a big screen play a cup of three. The spectator picks, follows the running order, earns points, drops out and comes back, and once does not pick at all. Then a spectator as the host.
 import assert from 'node:assert/strict';
-import { server, browser, phone, state, until, onScreen, shot, readyAll, choose, pick, toPick, drive, sleep, errors } from './lib.mjs';
+import { onward, server, browser, phone, state, until, onScreen, shot, readyAll, choose, pick, toPick, drive, sleep, errors } from './lib.mjs';
 import { POINTS } from '../../src/shared/cup.js';
 
 const stop = await server(), b = await browser(), small = { width: 220, height: 380 }, pass = text => console.log(`  ok: ${text}`), rules = (p, speed) => p.evaluate(m => window.__hv.send(m), { k: 'test', speed, close: 0 });
@@ -26,7 +26,7 @@ try {
     await rules(ann, 6); await onScreen(dee, 'table', 150000); s = await state(dee); const cup = s.cup, order = (await state(ann)).order ?? s.order, place = (order || []).findIndex(o => o.i === with_); if (place >= 0) total += POINTS[place] * (race === 2 ? 2 : 1); else total = cup.fans[0].points; assert.equal(cup.fans[0].points, total, `the runner's own points${race === 2 ? ', doubled in the final' : ''}`);
     const row = await dee.textContent('#fans li'); assert.match(row, new RegExp(`Dee.*picked .*${total} pts`)); await onScreen(ann, 'table', 60000); assert.equal(await ann.textContent('#fans li'), row, 'the riders see it under their table'); assert.equal(await dee.locator('#nextrace').count(), 0, 'only riders move the cup on'); if (!race) { await sleep(2400); await shot(dee, 'watch-table'); } await see(q => q.at === 'table', 'the standings'); assert.match(await pc.textContent('.fans'), /Dee/); await rules(ann, 1); for (const p of [ann, ben]) { await onScreen(p, 'table', 60000); await p.click('#nextrace'); }
   }
-  pass(`three races: ${total} points, and one race without a pick`); await onScreen(dee, 'podium', 60000); await onScreen(dee, 'final', 60000); assert.match(await dee.textContent('#fans li'), new RegExp(`${total} pts`)); assert.equal(await dee.locator('#yourplace').count(), 0); await shot(dee, 'watch-final'); await onScreen(ann, 'final', 60000); await ann.click('#tolobby'); for (const p of [ann, ben, dee]) await onScreen(p, 'lobby', 60000); pass('the podium, the last table, and back to the waiting room together');
+  pass(`three races: ${total} points, and one race without a pick`); await onScreen(dee, 'podium', 60000); await onScreen(dee, 'final', 60000); assert.match(await dee.textContent('#fans li'), new RegExp(`${total} pts`)); assert.equal(await dee.locator('#yourplace').count(), 0); await shot(dee, 'watch-final'); await onward(ann, 'final'); await ann.click('#tolobby'); for (const p of [ann, ben, dee]) await onward(p); pass('the podium, the last table, and back to the waiting room together');
 
   // ---- changing sides, and a spectator as the host ----
   await ben.click('#back'); await onScreen(ben, 'home'); await ann.click('#dress'); await ann.click('#roles [data-v="spectator"]'); await ann.click('#dressed'); await onScreen(ann, 'lobby'); await until(dee, s => s.riders.every(r => r.role === 'spectator'), 'nobody rides'); assert.equal(await ann.locator('#start').isDisabled(), true); assert.match(await ann.textContent('#actions'), /Choose Ride/);
