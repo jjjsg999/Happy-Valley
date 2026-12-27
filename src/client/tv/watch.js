@@ -13,6 +13,8 @@ import { Watched } from '../sessions.js';
 import { T, TEXT } from '../text.js';
 import { BigScreen, runnersOf } from './tv.js';
 import { RISE } from '../podium.js';
+import { People } from '../career.js';
+import { COUNTDOWN } from '../../shared/room.js';
 import { Commentator } from './commentator.js';
 import { remembered, remember, forget } from './recorded.js';
 
@@ -21,7 +23,7 @@ const PACK = Object.values(import.meta.glob('./pack/*.zip', { query: '?url', imp
 const packFor = testing => testing && window.__pack !== undefined ? window.__pack : PACK;
 
 const now = () => performance.now() / 1000, EN = TEXT.en, ZH = TEXT.zh;
-const HOLD = { afterResult: 1.4, photo: 6.5, board: 8, podium: 15 }; // seconds each is on the screen before the next one
+const HOLD = { afterResult: 1.4, photo: 6.5, board: 8, table: 14, podium: 15, final: 12 }; // seconds each is on the screen before the next one
 const REST = 30 * 60;                                                // with nobody riding for this long, close the line: an open one uses up the free allowance
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 export const fullScreen = root => { try { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen?.()?.catch(() => {}); } catch {} };
@@ -60,6 +62,7 @@ export class Watch {
     if (m.k === 's') return this.session?.snapshot(now(), m);
     if (m.k === 'result') { if (this.session) { this.session.result = this.big.official = m.order; this.session.resultAt = now(); } return; }
     if (m.k === 'cup') return this.cupNews(m);
+    if (m.k === 'season') { this.season = m.season; return; }
     if (m.k === 'again') { this.session = this.seq = this.cup = null; this.caller.silence(); return this.wait(); }
   }
   open() {
@@ -70,17 +73,20 @@ export class Watch {
     const url = this.url = location.origin + address(this.code, { testing: this.testing }), q = qrcode(0, 'M'); q.addData(url); q.make(); this.qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   }
   lobbyNews(m) {
-    this.lobby = m; this.say(''); if (m.riders.length) this.busy = now(); if (this.cup && !m.cup) this.cup = null;
+    this.lobby = m; People.meet(m.riders); this.say(''); if (m.riders.length) this.busy = now(); if (this.cup && !m.cup) this.cup = null;
     if (!m.riders.length || (!m.racing && this.session && !this.session.result)) this.session = this.seq = this.cup = null; // everyone has gone, or it ended while we were away
     if (!this.session && !m.cup && !(m.racing && this.at === 'joining')) this.wait();
   }
   cupNews(m) {
     this.cup = m; this.deadline = m.left === null ? 0 : now() + m.left; const k = Math.min(m.race, m.of - 1);
     if (!this.big.world) this.big.stage({ course: m.courses[k], time: cupTimes(m.courses)[k], final: k === m.of - 1 }); // came in between two races
-    if (m.phase === 'pick') { const fresh = this.at !== 'pick'; this.session = this.seq = null; this.at = 'pick'; if (fresh) { this.sound.quiet(); this.order = undefined; this.big.stage({ course: m.courses[k], time: cupTimes(m.courses)[k], final: k === m.of - 1 }); } this.big.picking(m); }
+    if (m.phase === 'pick') { this.ended = false; const fresh = this.at !== 'pick'; this.session = this.seq = null; this.at = 'pick'; if (fresh) { this.sound.quiet(); this.order = undefined; this.big.stage({ course: m.courses[k], time: cupTimes(m.courses)[k], final: k === m.of - 1 }); } this.big.picking(m); }
+    else if (this.at === 'month' && (m.phase === 'table' || this.ended)) return; // the family's table stays until the riders go on
     else if (m.phase === 'table') { if (this.at === 'table') this.big.table(m, { fresh: false }); else if (!this.session) this.table(); } // after a race, the result comes first
     else if (m.phase === 'podium' && this.at !== 'podium' && this.at !== 'final') this.podium();
   }
+  // The family's table for the month, if there is one: after the result of a single race, after the standings of a cup, and after its last table.
+  month(hint = '') { if (!this.season?.rows.length) return false; this.at = 'month'; this.sound.quiet(); this.big.month(this.season, hint); this.buttons(); return true; }
   wait() {
     const m = this.lobby; if (!m || !this.big) return; if (this.at !== 'wait') { this.at = 'wait'; this.sound.quiet(); this.caller.silence(); this.buttons(); }
     // the host may tap through the courses: build the one they stop at
@@ -91,7 +97,7 @@ export class Watch {
   // ---- a race, and what follows it ----
   start(m) {
     clearTimeout(this.build); const s = this.session = new Watched(m, now()); s.cup = m.cup; s.time = m.time; s.course = COURSES[m.course]; this.seq = null; this.off = false; this.whips = 0; this.at = 'race'; this.order = undefined;
-    const runners = runnersOf(m.roster), race = { no: (m.cup?.race ?? 0) + 1, of: m.cup?.of ?? 1 }, c = s.course;
+    this.gold = this.season?.champion ? m.roster.findIndex(e => e.gold) : -1; this.ended = false; const runners = runnersOf(m.roster), race = { no: (m.cup?.race ?? 0) + 1, of: m.cup?.of ?? 1 }, c = s.course;
     this.big.lang = this.caller.language; this.big.open({ course: m.course, time: m.time, final: m.final, runners, race });
     this.caller.open({ course: c, runners: runners.map((q, i) => ({ ...q, id: m.roster[i].id })), roster: m.roster, race: { ...race, place: c.place, night: m.time === 'night', len: c.len, straight: !c.bends.length, final: !!m.final } }); this.buttons();
   }
@@ -101,11 +107,13 @@ export class Watch {
     if (this.seq?.phase === 'photo') { this.caller.photo(this.seq.shot, (t - this.seq.start) * speed); if (t - this.seq.start > HOLD.photo / speed) { this.seq.phase = 'board'; this.seq.start = t; } return; } // it stands still
     const { race } = s.frame(t, dt);
     if (s.result && t - s.resultAt > HOLD.afterResult / speed && race.t > race.order[0].done + 1) big.dir.over = true;
+    if (wait > COUNTDOWN && this.gold >= 0) { big.intro(t, dt, this.gold, this.season.champion); return this.caller.watch(race, wait); } // the room waits longer when there is somebody to introduce
     if (!this.seq && big.ended(race, wait)) this.after(race, t);
     if (this.seq && this.seq.phase !== 'board') return;
     big.frame(race, dt, wait); this.hear(race, wait); if (!this.seq?.shot) this.caller.watch(race, wait); // after a photo only the result is left to say
     if (this.seq && s.result) this.caller.result(s.result, (t - this.seq.start) * speed);
     if (this.seq && this.cup?.phase === 'table' && t - this.seq.start > HOLD.board / speed) this.table();
+    else if (this.seq && !s.cup && s.result && t - Math.max(this.seq.start, s.resultAt) > HOLD.board / speed) { this.order = this.seq.order.map(o => o.i); this.month(); }
   }
   after(race, t) { // the horses are home. A close finish first goes to the replay and the photo
     const s = this.session, order = s.result ? s.result.map(o => ({ ...o, person: s.roster[o.i].human })) : home(race.horses), shot = order.length > 3 ? contested(order) : null;
@@ -122,7 +130,7 @@ export class Watch {
     if (this.seq) { if (now() - this.seq.start < 5) this.sound.hear(0.6); else this.sound.quiet(); return; }
     const L = race.order[0], c = this.session.course, left = race.horses.reduce((a, h) => a + h.whips, 0); this.sound.race(race, L, c); if (left < this.whips && c.len - L.s < c.sprint) this.sound.whip(); this.whips = left;
   }
-  table() { this.session = this.seq = null; this.at = 'table'; this.sound.quiet(); this.big.table(this.cup); this.caller.table(this.cup); }
+  table() { this.session = this.seq = null; this.at = 'table'; this.since = now(); this.sound.quiet(); this.big.table(this.cup); this.caller.table(this.cup); }
   podium() {
     const c = this.cup, key = c.courses.at(-1); this.session = this.seq = null; this.at = 'podium'; this.since = now(); this.cheered = false; this.sound.quiet();
     this.big.stage({ course: key, time: 'night', final: true }); this.big.podium(c.order.slice(0, 3).map(id => c.riders.find(r => r.id === id)));
@@ -134,9 +142,10 @@ export class Watch {
     if (this.at === 'race') { if (this.session) this.race(t, d); }
     else if (this.at === 'podium') {
       const e = t - this.since; big.podiumFrame(e); if (!this.cheered && e > RISE[0] + 1.8) { this.cheered = true; this.sound.gate(); this.caller.champion(this.cup); } this.sound.hear(this.cheered ? 0.7 : 0.15);
-      if (e > HOLD.podium) { this.at = 'final'; this.sound.quiet(); big.endPodium(); this.order = undefined; big.table(this.cup, { last: true }); }
+      if (e > HOLD.podium) { this.at = 'final'; this.ended = true; this.since = t; this.sound.quiet(); big.endPodium(); this.order = undefined; big.table(this.cup, { last: true }); }
     } else {
       if (!this.testing || this.moving) big.idle(t, d, this.order); else if (this.drawn !== this.at + big.c?.key + big.world?.time) { this.drawn = this.at + big.c?.key + big.world?.time; big.idle(1, 0.016, this.order); } // the tests keep this picture still
+      if (this.at === 'table' && t - this.since > HOLD.table) this.month(this.cup.race >= this.cup.of ? 'hurryLast' : 'hurry'); else if (this.at === 'final' && t - this.since > HOLD.final) this.month();
       if (this.at === 'pick') big.seconds(Math.max(0, Math.ceil(this.deadline - t)));
       if (this.at === 'wait' && !this.lobby.riders.length && t - this.busy > REST) this.sleep();
     }
@@ -177,6 +186,6 @@ export class Watch {
   stop(message = '') { clearTimeout(this.again); clearTimeout(this.build); this.abort.abort(); this.net?.leave(); this.sound.quiet(); this.caller.silence(); try { this.lock?.release(); } catch {} this.exit(message); }
   state() { // for the browser tests
     const s = this.session, b = this.big; return { at: this.at, code: this.code, view: b?.mode, mode: this.box.dataset.mode, shot: b?.dir?.shot, seq: this.seq?.phase, photo: this.seq?.shot && { place: this.seq.shot.place, margin: this.seq.shot.margin }, raceT: s?.p.race.t, late: s?.late, course: b?.c?.key, time: b?.world?.time, final: !!b?.world?.final,
-      horses: s?.p.race.horses.map(h => h.s), result: s?.result?.map(o => o.i), lobby: this.lobby, cup: this.cup, info: b?.info, programs: b?.r.info.programs.length, frames: this.frames, sound: this.sound.state(), caller: this.caller.state(), looks: b?.looks, runners: b?.runners?.map(q => ({ en: q.en, zh: q.zh, horse: q.horse.en, person: q.person })), riders: b?.riders };
+      horses: s?.p.race.horses.map(h => h.s), result: s?.result?.map(o => o.i), lobby: this.lobby, cup: this.cup, season: this.season, gold: this.gold, info: b?.info, programs: b?.r.info.programs.length, frames: this.frames, sound: this.sound.state(), caller: this.caller.state(), looks: b?.looks, runners: b?.runners?.map(q => ({ en: q.en, zh: q.zh, horse: q.horse.en, person: q.person })), riders: b?.riders };
   }
 }

@@ -123,12 +123,13 @@ export class View {
   lighten() { if (!this.heavy || !this.r.shadowMap.enabled) return; this.world.sun.castShadow = false; this.r.shadowMap.enabled = false; this.world.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); this.world.ready = null; }
   draw(race, me, dt, photo) { // photo: the places of horses waiting for one, as { horse index: true }
     if (this.dead) return;
-    this.still = null; this.shot = null; this.render(race, me, dt, true); this.hud(race, me, photo); this.nameTags(race);
-    // lower the picture quality if frames are slow, as the prototype does
+    this.still = null; this.shot = null;
+    // Lower the picture quality if frames are slow, as the prototype does. Before drawing, never after it: a change of size wipes the picture, and the phone would show an empty one until the next frame.
     this.slow = this.slow * 0.95 + Math.min(dt, 0.1) * 0.05;
     // (0.038: a phone in low power mode draws 30 frames a second on purpose, and that is not a struggle)
     if (this.slow > 0.038 && this.ratio > 0.8) { this.ratio = Math.max(0.75, this.ratio * 0.8); this.slow = 0.016; this.size(); }
     else if (this.slow > 0.045 && this.ratio <= 0.8) this.heavy = true;
+    this.render(race, me, dt, true); this.hud(race, me, photo); this.nameTags(race);
   }
   hud(race, me, photo) {
     const c = this.course, k = burning(c, me), hb = $('hb'), place = h => photo?.[h.i] ? T.photo : T.ord(h.rank);

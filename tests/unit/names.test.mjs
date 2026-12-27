@@ -40,7 +40,7 @@ test('in a cup the rivals keep their names, and everyone rides a horse of the st
 });
 test('jackets: checked, kept, changed only in the waiting room, and two may be the same', () => {
   assert.deepEqual(cleanJacket([0, 1, 2]), [0, 0, 2], 'a red cap on a red jacket turns white'); assert.deepEqual(cleanJacket([7, 7, 5]), [7, 0, 5]); assert.deepEqual(cleanJacket([5, 5, 5]), [5, 5, 5]);
-  for (const bad of [null, 'red', [1, 2], [8, 0, 0], [0, 8, 0], [0, 0, 6], [0.5, 0, 0], [0, 0, 0, 0], ['0', 0, 0]]) assert.equal(cleanJacket(bad), null);
+  for (const bad of [null, 'red', [1, 2], [8, 0, 0], [0, 8, 0], [0, 0, 10], [0.5, 0, 0], [0, 0, 0, 0], ['0', 0, 0]]) assert.equal(cleanJacket(bad), null);
   const rnd = seeded(3); for (let n = 0; n < 500; n++) { const j = anyJacket(rnd); assert.deepEqual(cleanJacket(j), j); }
   assert.equal(parse('{"k":"jacket","jacket":[9,9,9]}'), null); assert.equal(parse('{"k":"role","role":"king"}'), null);
   const t = open(); t.join('Ann', { jacket: [1, 5, 3] }); t.join('Ben', { jacket: [1, 5, 3] }); const seen = () => t.last('Ben', 'lobby').riders.map(q => q.jacket); assert.deepEqual(seen(), [[1, 5, 3], [1, 5, 3]]);

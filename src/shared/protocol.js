@@ -4,14 +4,14 @@
 //                 pick {style, gate} from a rider in a cup, pick {runner} from a spectator before a race  next  again  lobby  leave  away  in {steer: -1|0|1, effort: 0..3, whip: 1}  ping {c}
 //                 test {speed, close}  (only a test server listens to it)
 // Big screen to room:  watch {v, create}  away  leave  ping {c}. A big screen only watches: anything else it sends is ignored
-// Room to phone:  lobby  cup  start  wait (a shorter countdown)  with (which runner a spectator is with)  s (snapshot)  result  again  pong  full  none  taken  dropped  moved (this person is on another phone now)  old. A big screen gets the same, with nobody's name in `you`
+// Room to phone:  lobby  cup  start  wait (a shorter countdown)  with (which runner a spectator is with)  s (snapshot)  result  again  pong  full  none  taken  dropped  moved (this person is on another phone now)  old  career {fact, view} (what a race was worth: career.js). A big screen gets the same, with nobody's name in `you`, and season (the group's table for the month)
 // Phones send intentions only. There is no message that carries a position.
 import { STYLE_KEYS, FIELD_SIZE } from './field.js';
 import { ROLES, cleanJacket } from './stable.js';
 import { COURSES, MODES } from './race.js';
 import { GATES, TIMES, usualTime } from './cup.js';
 
-export const VERSION = 5; // a page older than the server is told to reload
+export const VERSION = 6; // a page older than the server is told to reload
 export const MAX_BYTES = 300, NAME_MAX = 12;
 export const GAMES = ['single', 3, 5];
 export const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O: they read like 1 and 0

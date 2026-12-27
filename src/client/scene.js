@@ -48,7 +48,7 @@ function base(kind) {
   return cache[kind] = { g, reg: d.reg, tack: d.TACK, piv: m.piv, pos: d.pos };
 }
 // What horses and riders are painted with. Each point has its own colour, and the jacket's pattern is worked out here for every dot of the picture, so that its edges are clean at any size and no horse needs a texture.
-// second: the colour of the cap and the pattern, and in w the pattern: 0 plain, 1 hoops, 2 stripes, 3 sash, 4 chevron, 5 spots. inside(d) is 1 where d is below 0, with a soft edge one dot wide.
+// second: the colour of the cap and the pattern, and in w the pattern: 0 plain, 1 hoops, 2 stripes, 3 sash, 4 chevron, 5 spots, 6 diamonds, 7 quarters, 8 stars, 9 the gold jacket. inside(d) is 1 where d is below 0, with a soft edge one dot wide.
 export function horseMaterial(o = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0, ...o });
   m.onBeforeCompile = s => {
@@ -56,6 +56,7 @@ export function horseMaterial(o = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vOn, vSecond;
       float inside(float d) { float e = max(fwidth(d), 1e-4); return 1. - smoothstep(-.7 * e, .7 * e, d); }
+      float star(vec2 p, float r) { float a = abs(mod(atan(p.x, p.y) + .6283185, 1.2566371) - .6283185), l = length(p); vec2 q = l * vec2(cos(a), sin(a)), u = vec2(r, 0.), v = .42 * r * vec2(cos(.6283185), sin(.6283185)) - u; return dot(q - u, normalize(vec2(v.y, -v.x))); }
       float jacket() {
         float d = vOn.x, a = vOn.y, k = vSecond.w; if (vOn.w > 1.5) return inside(.6 - vOn.z);                     // a cuff
         if (k < .5) return 0.;
@@ -63,6 +64,10 @@ export function horseMaterial(o = {}) {
         if (k < 2.5) return inside(abs(fract(a / .125 + .5) - .5) * .125 - .031);
         if (k < 3.5) return inside(abs(a - .62 * (d - .42)) - .06);
         if (k < 4.5) { float v = d + 1.05 * abs(a); return inside(min(abs(v - .36), abs(v - .68)) - .062); }
+        if (k > 8.5) return max(inside(d - .12), inside(abs(a) - .034));
+        if (k > 7.5) return max(inside(star(vec2(a, .27 - d), .085)), max(inside(star(vec2(abs(a) - .085, .47 - d), .058)), inside(star(vec2(abs(a) - .235, .33 - d), .085)))); // on the back, and one on each side
+        if (k > 6.5) { float p = inside(a), q = inside(d - .36); return mix(1. - q, q, p); }
+        if (k > 5.5) { vec2 c = vec2(d / .17, a / .13); if (mod(floor(c.x), 2.) > .5) c.y += .5; c = abs(fract(c + vec2(0., .5)) - .5); return inside((c.x + c.y * .9 - .4) * .13); }
         vec2 g = vec2(d / .15, a / .13); g.x += .15; if (mod(floor(g.x), 2.) > .5) g.y += .5; g = fract(g + vec2(0., .5)) - .5; return inside(length(g * vec2(.15, .13)) - .043);
       }`).replace('#include <color_fragment>', '#include <color_fragment>\nif (vOn.w > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vSecond.rgb, jacket());');
   };
@@ -99,12 +104,12 @@ export class Horse {
   // look: { horse: its number in the stable, main, second, pattern: the rider's jacket, skin }. Only colours change, so this may be done at any time before a race.
   wear(look) {
     const key = JSON.stringify(look); if (this.worn === key) return; this.worn = key;
-    const b = base(this.kind), g = this.mesh.geometry, i = look.horse % COATS.length, co = COATS[i], pal = { coat: co[0], mane: co[1], sock: co[2], hoof: '#2b2422', eye: '#141014', cloth: '#ffffff', silk: look.main, pants: '#f6f3ee', helmet: look.second, skin: ['#f1c39b', '#c98d62', '#8a5a3c'][look.skin % 3], glove: '#2a2a30', boot: '#1f1c20' };
+    const b = base(this.kind), g = this.mesh.geometry, i = look.horse % COATS.length, co = COATS[i], pal = { coat: co[0], mane: co[1], sock: co[2], hoof: '#2b2422', eye: '#141014', cloth: look.gold ? '#ffc21f' : '#ffffff', silk: look.main, pants: '#f6f3ee', helmet: look.second, skin: ['#f1c39b', '#c98d62', '#8a5a3c'][look.skin % 3], glove: '#2a2a30', boot: '#1f1c20' };
     const cs = [...REGIONS.map(r => new THREE.Color(pal[r])), new THREE.Color('#c4232b')], two = new THREE.Color(look.second), hood = new THREE.Color('#17161a'), dark = new THREE.Color(co[1]), t = new THREE.Color(), c = g.getAttribute('color'), q = g.getAttribute('second');
     for (let k = 0; k < b.reg.length; k++) { t.copy(cs[b.reg[k]]); const y = b.pos[k * 3 + 1];
       if (b.reg[k] === 0) { if (y < 0.72) t.lerp(dark, Math.min(0.75, (0.72 - y) * 1.6)); t.offsetHSL(0, 0, (y - 1.1) * 0.035); if (HOODS.includes(i) && b.pos[k * 3 + 2] > 1.2 && b.pos[k * 3 + 2] < 1.56) t.copy(hood); }
       c.setXYZ(k, t.r, t.g, t.b); q.setXYZW(k, two.r, two.g, two.b, look.pattern); }
-    c.needsUpdate = q.needsUpdate = true;
+    c.needsUpdate = q.needsUpdate = true; this.number.material.color.set(look.gold ? '#ffc21f' : '#ffffff'); // the number is printed on a white cloth: this dyes it
   }
   // How far the nose is in front of the horse's own position, in metres, as it is posed now. The rules time a horse by its position, so the replay and the photo shift it back by this much.
   nose() { const p = this.mesh.geometry.getAttribute('position'), b = this.b, v = new THREE.Vector3(); this.tips ||= [...Array(p.count).keys()].filter(k => p.getZ(k) > 1.6); this.root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(this.root.matrixWorld).invert(); let z = 0; for (const k of this.tips) { this.mesh.getVertexPosition(k, v).applyMatrix4(this.mesh.matrixWorld).applyMatrix4(inv); if (v.z > z) z = v.z; } return z; }

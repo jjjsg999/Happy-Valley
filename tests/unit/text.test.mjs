@@ -9,7 +9,7 @@ import { zhChars } from '../../scripts/zh-chars.mjs';
 const shape = (v, at = '') => v && typeof v === 'object' ? Object.keys(v).sort().flatMap(k => shape(v[k], `${at}.${k}`)) : [`${at}:${typeof v}${typeof v === 'function' ? v.length : ''}`];
 test('both languages have exactly the same entries', () => assert.deepEqual(shape(TEXT.zh), shape(TEXT.en)));
 test('no Chinese entry is empty or left in English', () => {
-  const walk = (v, at) => { if (typeof v === 'string') { assert.ok(v.trim(), at); assert.ok(/[\u4e00-\u9fff]/.test(v) || at === '.comma', `${at}: ${v}`); } else if (v && typeof v === 'object') for (const k in v) walk(v[k], `${at}.${k}`); };
+  const walk = (v, at) => { if (typeof v === 'string') { assert.ok(v.trim(), at); assert.ok(/[\u4e00-\u9fff]/.test(v) || ['.comma', '.stop', '.colon'].includes(at), `${at}: ${v}`); } else if (v && typeof v === 'object') for (const k in v) walk(v[k], `${at}.${k}`); };
   walk(TEXT.zh, '');
 });
 test('no simplified or Cantonese-only characters', () => { for (const c of '马骑赛选择开场组号队结终体连线显响师稳钟乐无为这个们还间时书长门问题嘅咗唔冇佢哋啲') assert.ok(!zhChars.includes(c), c); });

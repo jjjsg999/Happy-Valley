@@ -6,7 +6,9 @@ import { COURSES } from '../../shared/race.js';
 import { cupTimes } from '../../shared/cup.js';
 import { contested, home } from '../../shared/photo.js';
 import { World, at } from '../scene.js';
-import { icon, wears, field3d, usual } from '../jackets.js';
+import { icon, wears, person, badge, field3d, usual } from '../jackets.js';
+import { People, monthName } from '../career.js';
+import { cleanJacket, readyJacket } from '../../shared/stable.js';
 import { Podium, RISE } from '../podium.js';
 import { mapPath } from '../maps.js';
 import { TEXT } from '../text.js';
@@ -41,8 +43,8 @@ export class BigScreen {
       <div class="gfx"><div class="title"><b></b><i></i><span></span></div><div class="tag"></div><div class="clock"></div><div class="secs"></div>
       <div class="map"><svg viewBox="0 0 100 60"></svg><p><b></b> m</p><p><b></b> km/h</p></div><div class="strip"></div><div class="count"></div><div class="board"></div></div>
       <div class="cells"></div><div class="bar"></div><div class="side"></div>
-      <div class="flag"></div><div class="photo"><i></i><div class="seal"><canvas width="192" height="192"></canvas><b></b></div><p></p></div><div class="tags"></div>`;
-    const $ = q => root.querySelector(q); this.$ = Object.fromEntries(['title', 'tag', 'clock', 'secs', 'map', 'strip', 'count', 'board', 'cells', 'bar', 'side', 'gfx', 'flag', 'photo', 'tags'].map(k => [k, $('.' + k)])); this.cv = $('.pic'); this.fade = $('.fade');
+      <div class="champ"></div><div class="season"></div><div class="flag"></div><div class="photo"><i></i><div class="seal"><canvas width="192" height="192"></canvas><b></b></div><p></p></div><div class="tags"></div>`;
+    const $ = q => root.querySelector(q); this.$ = Object.fromEntries(['title', 'tag', 'clock', 'secs', 'map', 'strip', 'count', 'board', 'cells', 'bar', 'side', 'gfx', 'champ', 'season', 'flag', 'photo', 'tags'].map(k => [k, $('.' + k)])); this.cv = $('.pic'); this.fade = $('.fade');
     this.$.flag.innerHTML = both(t => t.replay);
     const r = this.r = new THREE.WebGLRenderer({ canvas: this.cv, antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
     this.ratio = 1; this.slow = 0.016; this.thin = false; this.odd = 0; this.mode = 'tv'; this.riders = []; this.cams = Array.from({ length: 5 }, () => new THREE.PerspectiveCamera(50, 1, 0.1, 2400)); this.info = {}; this.names = EN.rivals.concat(EN.defaultName); this.looks = usual(); this.lang = 'zh';
@@ -164,6 +166,20 @@ export class BigScreen {
     G.board.innerHTML = `<h2>${both(t => t.result)}</h2>` + list.map((o, k) => { const q = this.runners[o.i], p = q.person, two = (en, zh_) => `${esc(en)}<span lang="zh-Hant">${esc(zh_)}</span>`; return `<div class="${p ? 'rider' : ''}" data-k="${Math.min(k, 4)}" data-i="${o.i}" style="${p ? paint(q.look) : ''}"><b>${k + 1}</b>${icon(q.look)}${p ? `<strong${han(q.en)} style="${fit(q.en, 2.5, 13)}">${esc(q.en)}</strong>` : `<strong>${two(q.en, q.zh)}</strong>`}<small>${two(q.horse.en, q.horse.zh)}</small><span>${!o.done ? '' : k ? '+' + (o.done - first).toFixed(2) : clock(first)}</span>${cup ? `<em>${EN.gained(o.points)}</em>` : ''}</div>`; }).join('');
   }
 
+  // ---- last month's champion, before a race they ride in: their horse leads the slow-motion picture, in its gold cloth. i: their gate. champion: from Book.champion ----
+  intro(t, dt, i, champion) {
+    const q = this.runners[i], G = this.$.champ, seen = `${i} ${champion.month}`; this.as('champ'); this.shot = null;
+    if (this.champ !== seen || !G.firstChild) { this.champ = seen; G.innerHTML = `<div class="pic2">${icon(q.look)}</div><div><p>${both(t => t.career.championWord)}</p><h1${han(q.en)} style="${fit(q.en, 4.85, 26)}">${esc(q.en)}</h1></div><dl><div><dd>${champion.p}</dd><dt>${both(t => t.career.pointsWord)}</dt></div><div><dd>${champion.w}</dd><dt>${both(t => t.career.wins)}</dt></div><div class="two">${both(t => monthName(champion.month, t))}</div></dl>`; }
+    this.idle(t, dt, [i, ...this.runners.map(r => r.index).filter(k => k !== i)]); this.gate.root.visible = true;
+  }
+  // ---- between races: the family's table for the month. hint: what to do on the phones, a key of text.js ----
+  month(season, hint = '') {
+    this.as('season'); this.shot = null; const rows = season.rows.slice(0, 8), any = m => `${EN.defaultName} ${ZH.defaultName} ${m}`, champ = season.champion; this.champ = null;
+    this.$.season.innerHTML = `<header><h1>${esc(EN.career.season(monthName(season.month, EN)))}<span lang="zh-Hant">${esc(ZH.career.season(monthName(season.month, ZH)))}</span></h1><p class="two">${both(t => t.career.left(season.left))}</p></header>
+      <ol class="${rows.length > 4 ? 'many' : ''}">${rows.map((r, k) => { const look = person(cleanJacket(r.j) ?? readyJacket(r.m - 1)), name = People.name(r.m) || any(r.m); return `<li data-k="${Math.min(k, 4)}" data-m="${r.m}" style="${paint(look)}"><b>${k + 1}</b>${tile(look)}<strong${han(name)} style="${fit(name, rows.length > 4 ? 2.5 : 3.4, champ?.m === r.m ? 20 : 24)}">${esc(name)}</strong>${champ?.m === r.m ? badge() : ''}<u>${r.p}</u></li>`; }).join('')}</ol>
+      ${champ ? `<p class="last">${badge()}<span>${both(t => t.career.champion(monthName(champ.month, t)))}</span></p>` : ''}${hint ? `<p class="soft">${both(t => t.tv[hint])}</p>` : ''}`;
+  }
+
   // ---- after a close finish: the replay in slow motion, from the stands, then the photo ----
   replay(horses, t, first, dt) { // horses: every horse at this moment of the race, in gate order
     const w = this.world, r = this.r, cam = this.cams[0], len = this.c.len, race = { t, horses, order: horses.slice().sort((a, b) => b.s - a.s) }, f = horses[first]; if (!this.w) return;
@@ -187,7 +203,7 @@ export class BigScreen {
     const c = COURSES[lobby.course], cup = lobby.game !== 'single', host = lobby.riders.find(r => r.host), name = r => r.name || `${EN.defaultName} ${ZH.defaultName}`;
     this.side(`<h1>${esc(EN.tv.join)}</h1><p class="zh" lang="zh-Hant">${esc(ZH.tv.join)}</p><div class="qr">${qr}</div>${code ? `<p class="two">${both(t => t.tv.scan)}</p><p class="address">${esc(address)}</p><p class="codeword two">${both(t => t.tv.code)}</p><p class="code">${esc(code)}</p>` : `<p class="two">${both(t => t.tv.ours)}</p>`}`,
       `<h2>${cup ? both(t => t.games[lobby.game]) : PLACE(c).join(' ')}</h2><p>${cup ? '' : `${c.len} m · ${both(t => t.times[lobby.time])} · `}${both(t => t.modes[lobby.mode][0])}${cup ? ` · ${both(t => t.orders[lobby.random ? 'random' : 'fixed'])}` : ''}</p>
-      <ul>${Array.from({ length: 4 }, (_, k) => { const r = lobby.riders[k]; return r && r.role === 'spectator' ? `<li class="fan"><b${han(name(r))} style="${fit(name(r), 2, 19)}">${esc(name(r))}</b><span>${both(t => t.watching)}</span></li>` : r ? `<li class="rider" style="${paint(wears(r))}">${tile(wears(r))}<b${han(name(r))} style="${fit(name(r), 2, 14.4)}">${esc(name(r))}</b><span>${r.ready ? `✓ ${both(t => t.tv.ready)}` : both(t => t.tv.preparing)}</span></li>` : `<li class="open">${both(t => t.tv.room)}</li>`; }).join('')}</ul><p class="soft two">${host ? both(t => t.tv.starts(host.name || t.defaultName)) : both(t => t.tv.first)}</p>${edge ? `<p class="edge two">${both(t => t.tv.edge)}</p>` : ''}`, 'wait');
+      <ul>${Array.from({ length: 4 }, (_, k) => { const r = lobby.riders[k]; return r && r.role === 'spectator' ? `<li class="fan"><b${han(name(r))} style="${fit(name(r), 2, 19)}">${esc(name(r))}</b><span>${both(t => t.watching)}</span></li>` : r ? `<li class="rider" style="${paint(wears(r))}">${tile(wears(r))}<b${han(name(r))} style="${fit(name(r), 2, r.gold ? 12 : 14.4)}">${esc(name(r))}</b>${r.gold ? badge() : ''}<span>${r.ready ? `✓ ${both(t => t.tv.ready)}` : both(t => t.tv.preparing)}</span></li>` : `<li class="open">${both(t => t.tv.room)}</li>`; }).join('')}</ul><p class="soft two">${host ? both(t => t.tv.starts(host.name || t.defaultName)) : both(t => t.tv.first)}</p>${edge ? `<p class="edge two">${both(t => t.tv.edge)}</p>` : ''}`, 'wait');
   }
   // The programme of a cup, with the race that comes next picked out.
   programme(cup) { return `<ol class="programme">${cup.courses.map((k, i) => { const c = COURSES[k]; return `<li class="${i === cup.race ? 'now' : i < cup.race ? 'run' : ''}"><b>${i + 1}</b><span>${esc(EN.places2[c.place])} <br><span lang="zh-Hant">${ZH.places2[c.place]}</span> ${c.len} m</span></li>`; }).join('')}</ol>`; }

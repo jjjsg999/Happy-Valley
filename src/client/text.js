@@ -3,7 +3,7 @@ export const SIGNS = { wide: ['HAPPY VALLEY 跑馬地', 'GOOD LUCK 馬到功成'
 // Every word the player reads is here, in each language. Add a key to one language and the unit tests ask for the others.
 // After changing the Chinese, run scripts/font-zh.sh so that the display font has every character. Terms: docs/GLOSSARY.md
 const en = {
-  welcome: 'Welcome', next: 'Continue', comma: ', ', signSprint: 'SPRINT',
+  welcome: 'Welcome', next: 'Continue', comma: ', ', stop: '.', colon: ':', signSprint: 'SPRINT',
   title: 'Happy Valley', tagline: 'Set your effort and leave it there. Watch the pack, find your spot, pick your moment.',
   nameLabel: 'Your name', namePlaceholder: 'Up to 12 letters', defaultName: 'Rider',
   create: 'Create a race', join: 'Join a race', alone: 'Ride alone', codeLabel: 'Race code', joinGo: 'Join', home: 'Home', connecting: 'Connecting…',
@@ -55,9 +55,25 @@ const en = {
   // jackets, and riding or watching
   joinRace: 'Join the race', roleLabel: 'Ride or watch', roles: { jockey: 'Ride', spectator: 'Watch' }, jacket: 'Jacket', capPattern: 'Cap and pattern', patternLabel: 'Pattern', changeJacket: 'Change jacket', done: 'Done',
   colours: { white: 'White', red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple', pink: 'Pink', black: 'Black' },
-  patterns: { plain: 'Plain', hoops: 'Hoops', stripes: 'Stripes', sash: 'Sash', chevron: 'Chevron', spots: 'Spots' },
+  patterns: { plain: 'Plain', hoops: 'Hoops', stripes: 'Stripes', sash: 'Sash', chevron: 'Chevron', spots: 'Spots', diamonds: 'Diamonds', quarters: 'Quarters', stars: 'Stars', gold: 'Gold jacket' },
   spectator: 'Spectator', watching: 'Watching', watchJob: 'Before each race, pick the runner you think will do best. You earn the same points it does.', whoBest: 'Who will do best?', sameAs: 'You earn the same points as your runner.',
   with: who => `You are with ${who}`, pickedWho: who => `picked ${who}`, finished: (who, o) => `${who} finished ${o}`, needRider: 'Choose Ride, and the race can start.', ridersPick: 'Riders are picking their horses', nextIs: 'Next race',
+  // the jockey career. *Words between stars* are set in bold
+  career: {
+    mine: 'My career', back: 'Back', pointsWord: 'points', championWord: 'Champion Jockey', champion: month => `Champion Jockey of ${month}`, months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    ranks: ['Apprentice −10', 'Apprentice −7', 'Apprentice −5', 'Senior jockey', 'Star jockey'], gifts: ['Six patterns to start with', 'Pattern: Diamonds', 'Pattern: Quarters', 'Pattern: Stars', 'The gold jacket'], opens: ['the new pattern *Diamonds*', 'the new pattern *Quarters*', 'the new pattern *Stars*', '*the gold jacket*'], fresh: ['New pattern for your jacket: *Diamonds*', 'New pattern for your jacket: *Quarters*', 'New pattern for your jacket: *Stars*', 'Yours to wear: *the gold jacket*'],
+    points: n => `${n} ${n === 1 ? 'point' : 'points'}`, toNext: (n, rank, gift) => `${n} more ${n === 1 ? 'point' : 'points'} to *${rank}*, and ${gift}`, short: (n, rank) => `${n} more to ${rank}.`, top: 'You are at the top of the ladder.',
+    races: 'races', wins: 'wins', topThree: 'in the first three', racesN: n => `${n} ${n === 1 ? 'race' : 'races'}`, begin: 'Ride with someone to earn your first points.',
+    season: month => `${month} season`, left: n => n === 0 ? 'Last day' : n === 1 ? '1 day left' : `${n} days left`, rule: month => `First on the last day is Champion Jockey, and rides ${month} with the gold number cloth.`, seasonOpen: 'Race with one of the family to open this month’s table.',
+    trophies: 'Trophies', ofAll: (n, all) => `${n} of ${all}`, tapOne: 'Tap a trophy to see how to win it.',
+    trophy: { champion: 'Champion Jockey', cup: 'Won a cup', first: 'First win', nose: 'Won by a nose', behind: 'Came from behind', valley1200: 'Happy Valley 1200\u00a0m', shatin1600: 'Sha Tin 1600\u00a0m', valley1650: 'Happy Valley 1650\u00a0m', shatin1000: 'Sha Tin 1000\u00a0m', styles: 'Win with all three types', expert: 'Win in Expert', cup5: 'Win a cup of five' },
+    how: { champion: 'Finish a month at the top of the family’s table.', cup: 'Win a cup of three or five races.', first: 'Be first past the post.', nose: 'Win a photo finish by a nose.', behind: 'Be 15\u00a0m or more behind the leader at the orange sign, and win.', valley1200: 'Win over 1200\u00a0m at Happy Valley.', shatin1600: 'Win over 1600\u00a0m at Sha Tin.', valley1650: 'Win over 1650\u00a0m at Happy Valley.', shatin1000: 'Win over the straight 1000\u00a0m at Sha Tin.', styles: 'Win on a Leader, on a Stalker and on a Closer.', expert: 'Win a race in Expert.', cup5: 'Win a cup of five races.' },
+    ways: { start: ['How you ride', 'After three races, this shows how you like to ride.'], front: ['You ride from the front', 'You are first or second at the orange sign in most races.'], patience: ['You ride with patience', 'You wait behind the leaders, and save your horse for the run home.'], close: ['You ride close to the pace', 'You stay near the leaders, ready to move at the orange sign.'] }, passed: n => `You have passed ${n} horses in the home straight so far.`,
+    tryNext: { leader: '*Try next:* a Leader. Stay in the first two and see how long you can hold them.', stalker: '*Try next:* a Stalker. Sit 3rd to 5th, and move at the orange sign.', closer: '*Try next:* a Closer. Tuck in behind the others, and save your horse for the home straight.' },
+    family: 'Against the family', ahead: (n, of) => `in front ${n} of ${of}`,
+    newTrophy: 'New trophy', trophyNo: (n, all) => `Trophy ${n} of ${all}`, yours: 'Your career', on: (who, horse) => `*${who}* on ${horse}`, by: m => `by ${/^T/.test(m) ? '' : 'a '}${m.toLowerCase()}`, upFrom: o => `up from ${o}`, toLead: n => `${n} ${n === 1 ? 'point' : 'points'} would put you in front.`, toPlace: (n, o) => `${n} ${n === 1 ? 'point' : 'points'} would take you to ${o}.`, leadBy: n => `You lead by ${n} ${n === 1 ? 'point' : 'points'}.`, level: 'You lead, level on points.', leader: 'You are in front.',
+    earned: n => `Career +${n}`, movesUp: who => `${who} moves up`, wear: 'Wear it', notNow: 'Not now',
+  },
   // the big screen: a computer that only watches. On the screen itself both languages are shown together
   // a group's own race, reached from J Games Library
   ours: 'Our race', joinOurs: 'Join our race', shareOurs: 'Everyone in your group comes straight here from J Games. A friend can scan this.', shareGuest: 'Another friend can scan this to join.', moved: 'You are in this race on another phone now.', allGames: 'All games',
@@ -73,7 +89,7 @@ const en = {
 };
 
 const zh = {
-  welcome: '歡迎', next: '繼續', comma: '、', signSprint: '衝刺',
+  welcome: '歡迎', next: '繼續', comma: '、', stop: '。', colon: '：', signSprint: '衝刺',
   title: '跑馬地', tagline: '定好力度就放手，不用連按。看清馬群，搶好位置，把握時機。',
   nameLabel: '你的名字', namePlaceholder: '最多 12 個字', defaultName: '騎師',
   create: '開新賽事', join: '加入賽事', alone: '單人比賽', codeLabel: '賽事代碼', joinGo: '加入', home: '主頁', connecting: '連接中……',
@@ -124,9 +140,24 @@ const zh = {
   shorts: ['梅姨', '電車伯', '錦鯉船長', '點心博士', '幸運林', '算盤教授', '燈籠小姐', '老船錨', '小彗星'],
   joinRace: '加入賽事', roleLabel: '策騎或觀戰', roles: { jockey: '策騎', spectator: '觀戰' }, jacket: '彩衣', capPattern: '帽與圖案', patternLabel: '圖案', changeJacket: '更換彩衣', done: '完成',
   colours: { white: '白', red: '紅', orange: '橙', yellow: '黃', green: '綠', blue: '藍', purple: '紫', pink: '粉紅', black: '黑' },
-  patterns: { plain: '淨色', hoops: '橫間', stripes: '直間', sash: '斜帶', chevron: '人字', spots: '圓點' },
+  patterns: { plain: '淨色', hoops: '橫間', stripes: '直間', sash: '斜帶', chevron: '人字', spots: '圓點', diamonds: '菱形', quarters: '四格', stars: '星星', gold: '金色彩衣' },
   spectator: '觀眾', watching: '觀戰中', watchJob: '每場賽事前，選出你最看好的騎師。騎師得多少分，你就得多少分。', whoBest: '你看好哪一位？', sameAs: '你選中的騎師得多少分，你就得多少分。',
   with: who => `你看好 ${who}`, pickedWho: who => `看好 ${who}`, finished: (who, o) => `${who} 獲得${o}`, needRider: '選擇「策騎」，就可以開始比賽。', ridersPick: '騎師選馬中', nextIs: '下一場',
+  career: {
+    mine: '我的騎師生涯', back: '返回', pointsWord: '積分', championWord: '冠軍騎師', champion: month => `${month}冠軍騎師`, months: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
+    ranks: ['見習騎師 −10', '見習騎師 −7', '見習騎師 −5', '正式騎師', '星級騎師'], gifts: ['最初的六款圖案', '圖案：菱形', '圖案：四格', '圖案：星星', '金色彩衣'], opens: ['新圖案*菱形*', '新圖案*四格*', '新圖案*星星*', '*金色彩衣*'], fresh: ['彩衣新圖案：*菱形*', '彩衣新圖案：*四格*', '彩衣新圖案：*星星*', '你可以穿上*金色彩衣*'],
+    points: n => `${n} 分`, toNext: (n, rank, gift) => `還差 ${n} 分便晉升*${rank}*，並得到${gift}`, short: (n, rank) => `還差 ${n} 分晉升${rank}。`, top: '你已登上最高級別。',
+    races: '場次', wins: '頭馬', topThree: '上名率', racesN: n => `${n} 場`, begin: '與其他騎師同場出賽，就可以賺取第一分。',
+    season: month => `${month}騎師榜`, left: n => n === 0 ? '最後一日' : `尚餘 ${n} 日`, rule: month => `月底排第一的就是冠軍騎師，${month}出賽時用金色號碼布。`, seasonOpen: '與家人同場出賽，就可以登上本月騎師榜。',
+    trophies: '獎座', ofAll: (n, all) => `${n} / ${all}`, tapOne: '點按獎座，看看怎樣贏得。',
+    trophy: { champion: '冠軍騎師', cup: '盃賽冠軍', first: '首場頭馬', nose: '鼻位險勝', behind: '後來居上', valley1200: '跑馬地 1200\u00a0米', shatin1600: '沙田 1600\u00a0米', valley1650: '跑馬地 1650\u00a0米', shatin1000: '沙田 1000\u00a0米', styles: '三種馬都跑出頭馬', expert: '專家模式頭馬', cup5: '五場盃賽冠軍' },
+    how: { champion: '月底時在家人的騎師榜排第一。', cup: '贏得三場或五場盃賽。', first: '第一個衝過終點。', nose: '影相定勝負，以鼻位勝出。', behind: '在橙色牌落後領先馬 15\u00a0米或以上，仍然勝出。', valley1200: '在跑馬地 1200\u00a0米勝出。', shatin1600: '在沙田 1600\u00a0米勝出。', valley1650: '在跑馬地 1650\u00a0米勝出。', shatin1000: '在沙田 1000\u00a0米直路勝出。', styles: '分別策騎領放、跟前和後上馬勝出。', expert: '在專家模式勝出。', cup5: '贏得五場盃賽。' },
+    ways: { start: ['你的騎法', '出賽三場後，這裏會顯示你喜歡的騎法。'], front: ['你喜歡領放', '大部分賽事，你在橙色牌時都排頭兩位。'], patience: ['你騎得有耐性', '你守在領先馬後面，把馬力留到終點直路。'], close: ['你貼近前列', '你緊跟領先馬，在橙色牌準備發力。'] }, passed: n => `至今你在終點直路追過了 ${n} 匹馬。`,
+    tryNext: { leader: '*下次試試：*領放馬。留在頭兩位，看看能領先多久。', stalker: '*下次試試：*跟前馬。守在第三至第五，到橙色牌就發力。', closer: '*下次試試：*後上馬。躲在馬群後面，把馬力留到終點直路。' },
+    family: '與家人對賽', ahead: (n, of) => `${of} 場領先 ${n} 場`,
+    newTrophy: '新獎座', trophyNo: (n, all) => `第 ${n} 個獎座，共 ${all} 個`, yours: '騎師生涯', on: (who, horse) => `*${who}* 策騎${horse}`, by: m => `以${m}勝出`, upFrom: o => `由${o}升上`, toLead: n => `再得 ${n} 分便可領先。`, toPlace: (n, o) => `再得 ${n} 分便可升上${o}。`, leadBy: n => `你領先 ${n} 分。`, level: '同分，你暫時領先。', leader: '你排第一。',
+    earned: n => `生涯 +${n}`, movesUp: who => `${who} 晉升`, wear: '穿上', notNow: '稍後',
+  },
   ours: '我們的賽事', joinOurs: '加入我們的賽事', shareOurs: '群組成員從 J Games 一按就到。朋友可掃描 QR Code。', shareGuest: '其他朋友可掃描 QR Code 加入。', moved: '你已在另一部手機加入這場賽事。', allGames: '所有遊戲',
   watchOurs: '顯示我們的賽事', screenOurs: '大螢幕：在電腦打開群組連結，在 Happy Valley 選擇「大螢幕」。',
   watch: '在此螢幕觀看', watchTitle: '大螢幕', watchHint: '這部電腦向全場播放賽事，各位用自己的手機策騎。', watchNew: '顯示 QR Code 供掃描', watchCode: '或輸入手機上的代碼', watchGo: '觀看',

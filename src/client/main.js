@@ -1,4 +1,4 @@
-// Screens: setup (first visit), home, lobby, countdown, race, photo finish, result; and for a cup: opening, pick, table, podium.
+// Screens: setup (first visit), home, lobby, countdown, race, photo finish, result; for a cup: opening, pick, table, podium; and for the career: see career.js.
 import '@fontsource/titan-one/400.css';
 import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/800.css';
@@ -9,10 +9,12 @@ import { GATES, TIMES, programme, cupTimes, usualTime } from '../shared/cup.js';
 import { STYLE_KEYS } from '../shared/field.js';
 import { CODE_RE, GAMES, makeCode, cleanName } from '../shared/protocol.js';
 import { contested, home as homeOrder, replayTime, REPLAY, PHOTO_SECONDS } from '../shared/photo.js';
-import { ROLES, cleanJacket, anyJacket } from '../shared/stable.js';
+import { ROLES, GOLD, cleanJacket, anyJacket } from '../shared/stable.js';
+import { rankOf, patternsAt, trophiesOf } from '../shared/career.js';
 import { Coach } from '../shared/coach.js';
 import { View, RISE, PODIUM_TIME } from './view.js';
-import { MAIN, CAP, PATTERN, COLOUR_NAMES, CAP_NAMES, person, wears, field3d, usual, icon } from './jackets.js';
+import { MAIN, CAP, PATTERN, COLOUR_NAMES, CAP_NAMES, person, wears, field3d, usual, icon, badge } from './jackets.js';
+import { Record, People, makeCareerScreens, wonBy } from './career.js';
 import { courseCard } from './maps.js';
 import { makeControls, lockPage } from './controls.js';
 import { Local, Alone, Shared, Watched } from './sessions.js';
@@ -36,6 +38,7 @@ let token = stored(sessionStorage, 'hv-token'); if (!token) { token = Array.from
 // net is the line to the room: a Net to the server, or a Local room for Ride alone.
 let screen = 'home', net = null, lobby = null, cup = null, session = null, run = null, photo = null, coach = null, podium = null, wake = null, last = 0;
 let big = null; // set while this page is a big screen that only watches: see tv/watch.js
+let record = new Record(null), counted = false, fresh = null, called = false; // the career on this phone; whether a race since the last look counted; the news on show; whether the room has gone back to its waiting room meanwhile
 let choice = {}, openingEnds = 0, opened = false, sendPrefs = false, deadline = 0, tableFrom = '';
 const solo = () => !!net?.local;
 // what the host chose last time
@@ -91,7 +94,7 @@ function setup(then, asksName = true) { // whoever comes by a link is asked for 
 
 // ---- home ----
 function home(message = '') {
-  net?.leave(); net = null; lobby = null; cup = null; session = null; leaders = []; store(sessionStorage, 'hv-in', ''); letSleep(); sound.quiet(); sound.hush(false);
+  net?.leave(); net = null; lobby = null; cup = null; session = null; leaders = []; fresh = null; counted = false; store(sessionStorage, 'hv-in', ''); letSleep(); sound.quiet(); sound.hush(false);
   history.replaceState(null, '', location.pathname + (testing ? '?test=1' : ''));
   const other = language === 'zh' ? 'en' : 'zh';
   const code = h('input', { id: 'code', maxLength: 4, placeholder: 'ABCD', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, 'aria-label': T.codeLabel, style: 'text-transform:uppercase;letter-spacing:.2em;text-align:center', onkeydown: e => { if (e.key === 'Enter') joinTyped(); } });
@@ -102,7 +105,7 @@ function home(message = '') {
     ours && button(T.joinOurs, 'main', () => { role = 'jockey'; enter(ours.code, { link: true }); }, { id: 'ours' }),
     button(T.create, 'main', () => { role = 'jockey'; enter(makeCode(), { create: true }); }, { id: 'create' }),
     h('div', { className: 'row' }, button(T.join, 'btn', () => { joinRow.hidden = false; code.focus(); }, { id: 'join' }), button(T.alone, 'btn', rideAlone, { id: 'alone' })),
-    joinRow, roomy() && button(T.watch, 'btn dark', () => watchMenu(), { id: 'watch' }), button('', 'quiet', flipSound, { id: 'sound' }), ours && h('a', { id: 'library', href: `${LIBRARY}#g.${ours.key}`, textContent: T.allGames }), h('p', { className: 'credit', textContent: T.credit }));
+    joinRow, careerButton(() => showCareer(() => home())), roomy() && button(T.watch, 'btn dark', () => watchMenu(), { id: 'watch' }), button('', 'quiet', flipSound, { id: 'sound' }), ours && h('a', { id: 'library', href: `${LIBRARY}#g.${ours.key}`, textContent: T.allGames }), h('p', { className: 'credit', textContent: T.credit }));
   soundButtons(); note(message); showBackdrop();
 }
 // ---- a computer that only watches: it takes no riding place ----
@@ -147,16 +150,19 @@ function received(m) {
   if (m.k === 'taken') { net.close(); return enter(makeCode(), { create: true }); }
   if (m.k === 'old') { if (!stored(sessionStorage, 'hv-reloaded')) { store(sessionStorage, 'hv-reloaded', '1'); store(sessionStorage, 'hv-in', net?.code || ''); net?.close(); return location.reload(); } return home(T.reload); }
   if (m.k === 'lobby') return lobbyNews(m);
-  if (m.k === 'start') { opened = true; cup = null; const at_ = now(); session = solo() ? new Alone(m, net.room.race, at_) : m.fan ? new Watched(m, at_) : new Shared(m, net.rtt, at_); session.cup = m.cup; session.final = m.final; if (m.fan) return beginWatching(m); net.pace(500); return beginRace(m); }
+  if (m.k === 'career') return careerNews(m);
+  if (m.k === 'start') { fresh = null; called = false; opened = true; cup = null; const at_ = now(); session = solo() ? new Alone(m, net.room.race, at_) : m.fan ? new Watched(m, at_) : new Shared(m, net.rtt, at_); session.cup = m.cup; session.final = m.final; if (m.fan) return beginWatching(m); net.pace(500); return beginRace(m); }
   if (m.k === 'wait') { if (session) session.goAt = now() + m.wait / (session.speed || 1); return; }
   if (m.k === 'with') { if (session?.fan) { session.fan = m; if (screen === 'choose') showChoose(); } return; }
   if (m.k === 's') { session?.snapshot(now(), m); return; }
   if (m.k === 'result') { if (session) { session.result = m.order; session.resultAt = now(); } return; }
   if (m.k === 'cup') return cupNews(m);
-  if (m.k === 'again') { session = null; cup = null; opened = false; sound.quiet(); if (screen !== 'home' && screen !== 'lobby') showLobby(); }
+  if (m.k === 'again') { const news = counted && (viewingRace() || screen === 'podium') && record.news(); if (news && screen === 'podium') record.last = cupPlace(); session = null; cup = null; opened = false; called = true; sound.quiet();
+    if (fresh) return; // still looking at what the race was worth: the button there leads back
+    if (news) return showAfter(); if (screen !== 'home' && screen !== 'lobby') showLobby(); }
 }
 function lobbyNews(m) {
-  const first = !lobby; lobby = m; note(''); if (!solo()) store(sessionStorage, 'hv-in', m.code); sound.hush(m.screens > 0); document.body.classList.toggle('hushed', m.screens > 0); // a big screen in the room makes the sound
+  const first = !lobby; lobby = m; note(''); People.meet(m.riders); if (!solo()) store(sessionStorage, 'hv-in', m.code); sound.hush(m.screens > 0); document.body.classList.toggle('hushed', m.screens > 0); // a big screen in the room makes the sound
   const pace = m.racing && session && !session.fan ? 500 : 4000; if (net.every !== pace) net.pace(pace);
   const mine = m.riders.find(r => r.id === m.you); if (mine) { style = mine.style; if (screen !== 'dressing') role = mine.role; }
   if (sendPrefs && mine && (!mine.host || m.racing)) sendPrefs = false; // in the group's own race somebody else was here first: their choices stand
@@ -171,7 +177,7 @@ const watching = () => cup && !cup.riders.some(r => r.id === cup.you); // this p
 function cupNews(m) {
   cup = m; deadline = m.left === null ? 0 : now() + m.left; store(localStorage, 'hv-mode', m.mode);
   if (m.phase === 'pick') {
-    if (session) { session = null; letSleep(); sound.quiet(); }
+    fresh = null; if (session) { session = null; letSleep(); sound.quiet(); }
     if (tableFrom !== `${m.race}`) { tableFrom = `${m.race}`; choice = {}; }
     if (watching()) return showBetween();
     if (m.mine) choice = { style: m.mine.style, gate: m.mine.gate };
@@ -180,7 +186,7 @@ function cupNews(m) {
   }
   opened = false; tableFrom = '';
   if (viewingRace()) return; // the result screen goes on to the table by itself
-  if (m.phase === 'table') showTable(); else if (m.phase === 'podium' && screen !== 'podium' && screen !== 'final') showPodium();
+  if (m.phase === 'table') showTable(); else if (m.phase === 'podium' && screen !== 'podium' && screen !== 'final' && !fresh) showPodium();
 }
 
 // ---- one row for everyone in a list. People have a full bar in their jacket's colour, computer runners one small plain line. The jockey always comes first. ----
@@ -193,13 +199,14 @@ function fitNames() { // a long name is made smaller to fit, before anything is 
 addEventListener('resize', () => setTimeout(fitNames, 60));
 const picture = (look, line, cls = 'jk') => { const e = h('span', { className: cls }); e.innerHTML = icon(look, line); return e; }; // drawn by us, from colours we chose
 const tailsOf = tails => (tails || []).filter(Boolean).map(t => typeof t === 'string' ? h('span', { className: 'tail', textContent: t }) : t);
-function personRow(look, name_, { num, horse, mine, tails, data = {} } = {}) {
-  return h('li', { ...data, className: `rider${mine ? ' mine' : ''}`, style: `background:${look.main};color:${look.ink}` }, num && h('b', { className: 'num', textContent: num }), picture(look), h('span', { className: 'names' }, bigName(name_), horse && h('span', { className: 'horse', textContent: horse })), ...tailsOf(tails));
+const star = () => { const e = h('span', { className: 'star', title: T.career.championWord }); e.innerHTML = badge(); return e; }; // last month's champion
+function personRow(look, name_, { num, horse, mine, tails, gold, data = {} } = {}) {
+  return h('li', { ...data, className: `rider${mine ? ' mine' : ''}`, style: `background:${look.main};color:${look.ink}` }, num && h('b', { className: 'num', textContent: num }), picture(look), h('span', { className: 'names' }, bigName(name_), horse && h('span', { className: 'horse', textContent: horse })), gold && star(), ...tailsOf(tails));
 }
 function rivalRow(look, name_, { num, horse, mine, tails, data = {} } = {}) {
   return h('li', { ...data, className: `rival${mine ? ' mine' : ''}` }, num && h('b', { className: 'num', textContent: num }), picture(look, 5), h('span', { className: 'names' }, h('b', { className: 'who', textContent: name_ }), horse && h('span', { className: 'horse', textContent: horse })), ...tailsOf(tails));
 }
-const runnerRow = (e, about) => (e.human ? personRow : rivalRow)(wears(e), jockeyName(e), { horse: horseName(e), ...about });
+const runnerRow = (e, about) => (e.human ? personRow : rivalRow)(wears(e), jockeyName(e), { horse: horseName(e), gold: e.gold, ...about });
 
 // ---- your name, your jacket, and whether you ride or watch ----
 const glasses = () => { const e = h('span', { className: 'worn' }), st = 'stroke="#0b1524" stroke-width="3" stroke-linejoin="round"'; // binoculars
@@ -211,7 +218,8 @@ function dressing(then, { joining = false, inRoom = false, code = '' } = {}) {
   const chosen = { role: inRoom ? lobby.riders.find(r => r.id === lobby.you).role : role };
   const draw = () => {
     const rides = chosen.role === 'jockey' || !(joining || inRoom), look = person(jacket), top = panel.querySelector('.form')?.scrollTop ?? 0;
-    const pick = change => { jacket = cleanJacket(Object.assign([...jacket], change)); keepJacket(); draw(); };
+    const pick = change => { jacket = cleanJacket(Object.assign([...jacket], jacket[2] === GOLD && !(2 in change) ? { 2: 0 } : {}, change)); keepJacket(); draw(); }; // the gold jacket has colours of its own: another colour takes it off
+    const may = patternsAt(record.total.p);
     const swatches = (label, id, list, names, at, slot) => h('div', { className: 'swatches', id, role: 'group', 'aria-label': label }, ...list.map((c, i) => button('', '', () => pick({ [slot]: i }), { style: `background:${c}`, 'data-v': String(i), 'aria-label': T.colours[names[i]], title: T.colours[names[i]], 'aria-pressed': String(at === i) })));
     const preview = h('div', { className: 'preview' }, rides ? picture(look, 3, 'worn') : glasses(), h('b', { className: `big${HAN.test(name) ? ' han' : ''}`, id: 'worn', textContent: name || T.defaultName }));
     show('dressing', preview, h('div', { className: 'form' },
@@ -219,7 +227,7 @@ function dressing(then, { joining = false, inRoom = false, code = '' } = {}) {
       h('label', { className: 'line' }, h('b', { textContent: T.nameLabel }), nameInput(() => { $('worn').textContent = name || T.defaultName; $('worn').classList.toggle('han', HAN.test(name)); })),
       rides && h('b', { textContent: T.jacket }), rides && swatches(T.jacket, 'mains', MAIN, COLOUR_NAMES, jacket[0], 0),
       rides && h('b', { textContent: T.capPattern }), rides && swatches(T.capPattern, 'caps', CAP, CAP_NAMES, jacket[1], 1),
-      rides && h('div', { className: 'patterns', id: 'patterns', role: 'group', 'aria-label': T.patternLabel }, ...PATTERN.map((k, i) => button(T.patterns[k], '', () => pick({ 2: i }), { 'data-v': String(i), 'aria-pressed': String(jacket[2] === i) }))),
+      rides && h('div', { className: 'patterns', id: 'patterns', role: 'group', 'aria-label': T.patternLabel }, ...PATTERN.map((k, i) => (may.includes(i) || jacket[2] === i) && button(T.patterns[k], '', () => pick({ 2: i }), { 'data-v': String(i), 'aria-pressed': String(jacket[2] === i) }))),
       !rides && h('p', { textContent: T.watchJob }),
       h('div', { className: 'row' }, joining && button(T.home, 'btn', () => home(), { id: 'back' }), button(joining ? T.joinRace : T.done, 'main', () => { keepJacket(); if (joining || inRoom) { role = chosen.role; store(localStorage, 'hv-role', role); } then(); }, { id: joining ? 'joinrace' : 'dressed' }))));
     panel.querySelector('.form').scrollTop = top;
@@ -272,7 +280,7 @@ function showLobby() {
     const tags = r.host ? T.host : r.id === lobby.you ? T.you : '', tail = text => text && h('span', { className: 'tail', textContent: text });
     const doing = r.role === 'spectator' ? T.watching : r.away ? T.isAway : r.racing ? T.isRacing : r.ready ? `✓ ${T.isReady}` : T.choosing;
     if (r.role === 'spectator') riders.append(h('li', { className: 'fan', 'data-id': String(r.id) }, bigName(r.name || T.defaultName), tail(tags), tail(doing)));
-    else riders.append(personRow(wears(r), r.name || T.defaultName, { data: { 'data-id': String(r.id) }, mine: r.id === lobby.you, horse: r.id === lobby.you && !lobby.racing ? T.changeJacket : lobby.game === 'single' && T.styles[r.style][0], tails: [tags, doing] }));
+    else riders.append(personRow(wears(r), r.name || T.defaultName, { data: { 'data-id': String(r.id) }, gold: r.gold, mine: r.id === lobby.you, horse: r.id === lobby.you && !lobby.racing ? T.changeJacket : lobby.game === 'single' && T.styles[r.style][0], tails: [tags, doing] }));
   }
   const own = riders.querySelector(`[data-id="${lobby.you}"]`); // your own row leads to your jacket, and to riding or watching
   if (own && !lobby.racing) { if (!rides) own.querySelector('.who').after(h('span', { className: 'tail link', textContent: T.roleLabel })); else own.querySelector('.horse').classList.add('link'); Object.assign(own, { id: 'dress', onclick: changeJacket, tabIndex: 0, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); changeJacket(); } } }); own.setAttribute('role', 'button'); }
@@ -457,10 +465,11 @@ function showResult() {
     const e = session.roster[o.i];
     return runnerRow(e, { num: k + 1, mine: o.i === mark, data: { 'data-i': o.i }, tails: [h('span', { className: 'tail time', textContent: o.time ? T.seconds(o.time) : '' }), inCup && h('span', { className: 'tail pts', textContent: T.gained(o.points) })] });
   }));
-  const buttons = inCup ? [button(T.seeStandings, 'main', showTable, { id: 'tostandings' })]
+  const worth = session.fact, buttons = inCup ? [button(T.seeStandings, 'main', showTable, { id: 'tostandings' })]
+    : worth && record.news() ? [button(T.next, 'main', () => showAfter(), { id: 'on' }), button(T.home, 'btn', () => home(), { id: 'back' })]
     : [button(T.again, 'main', () => net.send({ k: 'again' }), { id: 'again' }), button(T.home, 'btn', () => home(), { id: 'back' })];
   const place = order.findIndex(o => o.i === mark) + 1;
-  show('result', h('h2', { textContent: fan ? T.finished(jockeyName(session.roster[mark]), T.ord(place)) : place === 1 ? T.won : T.placed(T.ord(place)) }), report(), list, h('div', { className: 'row' }, ...buttons));
+  show('result', h('h2', { textContent: fan ? T.finished(jockeyName(session.roster[mark]), T.ord(place)) : place === 1 ? T.won : T.placed(T.ord(place)) }), inCup && worth && h('p', { id: 'earned' }, h('b', { textContent: [worth.points > 0 && T.career.earned(worth.points), session.prizes.length > 0 && `${T.career.newTrophy}${T.colon} ${session.prizes.map(k => T.career.trophy[k]).join(T.comma)}`].filter(Boolean).join(' · ') })), report(), list, h('div', { className: 'row' }, ...buttons));
   session.shown = now(); leaders = order.map(o => o.i);
   showBackdrop([session.key, session.time, session.final]); // the same course, with the first horses home in front
 }
@@ -503,7 +512,7 @@ function showBetween() {
 function standingsList(order, prev, gained) {
   const rows = order.map((id, k) => {
     const r = cup.riders.find(q => q.id === id);
-    const tails = [r.person && (r.gone || r.away) && (r.gone ? T.gone : T.isAway), gained && h('span', { className: 'tail gained', textContent: T.gained(gained[id] ?? 0) }), h('span', { className: 'tail pts', textContent: T.points(r.points) })], about = { num: k + 1, mine: id === cup.you, tails, data: { 'data-id': String(id) } };
+    const tails = [r.person && (r.gone || r.away) && (r.gone ? T.gone : T.isAway), gained && h('span', { className: 'tail gained', textContent: T.gained(gained[id] ?? 0) }), h('span', { className: 'tail pts', textContent: T.points(r.points) })], about = { num: k + 1, mine: id === cup.you, gold: r.gold, tails, data: { 'data-id': String(id) } };
     return r.person ? personRow(wears(r), riderName(r), about) : rivalRow(wears(r), riderName(r), about);
   });
   return h('ol', { className: 'list standings', id: 'table' }, ...rows);
@@ -555,13 +564,32 @@ function podiumFrame(t) {
   if (e >= PODIUM_TIME) showFinal();
 }
 function showFinal() {
-  if (!cup) return;
+  if (!cup) return; if (counted && record.news()) return showAfter(true);
   sound.quiet();
   const mine = cup.order.indexOf(cup.you) + 1;
   show('final', h('h2', { textContent: T.finalTable }), mine > 0 && h('p', { id: 'yourplace' }, h('b', { textContent: T.yourPlace(T.ord(mine)) })), standingsList(cup.order, null, null), fansList(),
     h('div', { className: 'row' }, button(T.anotherCup, 'main', () => net.send({ k: 'again' }), { id: 'another' }), button(T.toLobby, 'btn', () => net.send({ k: 'lobby' }), { id: 'tolobby' })),
     button(T.home, 'btn', () => home(), { id: 'back' }));
   showBackdrop(cupRace(cup.of - 1));
+}
+
+// ---- the career: the page itself, and after a race or a cup what it was worth ----
+const careers = makeCareerScreens({ h, show, button, picture, bigName, my: () => ({ name, jacket }) });
+function careerButton(onclick) { const p = record.total.p, b = button('', 'btn careerbutton', onclick, { id: 'career' }); b.append(h('b', { textContent: T.career.mine }), h('span', { textContent: `${T.career.ranks[rankOf(p)]} · ${T.career.points(p)}` })); return b; }
+function careerNews(m) {
+  const had = trophiesOf(record.total), order = session?.result, e = session?.roster[session.index];
+  record.hear(m, { place: m.fact.place, horse: e && horseName(e), margin: m.fact.place === 1 && order ? wonBy(order) : null });
+  counted = true; if (session) { session.fact = m.fact; session.prizes = trophiesOf(record.total).filter(k => !had.includes(k)); }
+}
+function showCareer(back) {
+  const draw = () => careers.page(record, back, () => dressing(() => { if (lobby) { net?.send({ k: 'name', name }); net?.send({ k: 'jacket', jacket }); } showCareer(back); }));
+  note(''); draw(); record.sync().then(ok => { if (ok && screen === 'career') draw(); });
+}
+const cupPlace = () => ({ place: cup.order.indexOf(cup.you) + 1, cup: true });
+function showAfter(atCupEnd = false) {
+  const news = record.news() || fresh; if (atCupEnd && cup) record.last = cupPlace();
+  const on = () => { fresh = null; counted = false; if (cup) showFinal(); else if (called || !net) showLobby(); else net.send({ k: 'again' }); }; if (!news) return on(); fresh = news;
+  careers.after(record, news, { label: atCupEnd ? T.next : T.nextRace, career: () => showCareer(() => showAfter(atCupEnd)), go: () => news.rank === null ? on() : careers.moveUp(news.rank, j => { jacket = j; keepJacket(); net?.send({ k: 'jacket', jacket }); on(); }, on) });
 }
 
 const heroMoves = new URLSearchParams(location.search).has('hero'); // the browser tests keep the picture still, unless they ask
@@ -601,7 +629,7 @@ addEventListener('hashchange', () => { if (/^#[gr]\./.test(location.hash)) locat
   await Promise.race([document.fonts.load('20px "Titan One"'), new Promise(r => setTimeout(r, 1000))]).catch(() => {});
   const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   const watching = (new URLSearchParams(location.search).get('screen') || '').toUpperCase(), said = stored(sessionStorage, 'hv-say'); store(sessionStorage, 'hv-say', '');
-  const group = await findGroup(), back = stored(sessionStorage, 'hv-in') === (group ? group.code : room), mine = !!group && isOurs(group.code) && ours.person; // mine: who they are in the group, if this phone knows
+  const group = await findGroup(); record = new Record(ours); record.sync(); const back = stored(sessionStorage, 'hv-in') === (group ? group.code : room), mine = !!group && isOurs(group.code) && ours.person; // mine: who they are in the group, if this phone knows
   if (group) history.replaceState(null, '', address(group.code, { as: group.screen ? 'screen' : 'room', testing })); // the private link has been read: from here on the address is one that may be shared
   const into = () => enter(group.code, { link: true });
   if (mine?.name) { name = mine.name; store(localStorage, 'hv-name', name); } // the name they chose in J Games Library
@@ -615,7 +643,7 @@ addEventListener('hashchange', () => { if (/^#[gr]\./.test(location.hash)) locat
 })();
 
 if (testing) window.__hv = { // read-only game state for the browser tests, plus a way to cut the line
-  state: () => ({ screen, note: $('note').textContent, solo: solo(), code: lobby?.code, you: lobby?.you, role, jacket, riders: lobby?.riders, fan: session?.fan ?? null, looks: view.looks, racing: lobby?.racing, game: lobby?.game, lobbyCourse: lobby?.course, lobbyTime: lobby?.time, lobbyMode: lobby?.mode,
+  state: () => ({ screen, note: $('note').textContent, solo: solo(), code: lobby?.code, you: lobby?.you, role, jacket, riders: lobby?.riders, career: { total: record.total, season: record.season, news: record.news(), last: record.last, champion: record.champion }, fan: session?.fan ?? null, looks: view.looks, racing: lobby?.racing, game: lobby?.game, lobbyCourse: lobby?.course, lobbyTime: lobby?.time, lobbyMode: lobby?.mode,
     index: session?.index, result: session?.result?.map(o => o.i), order: session?.result, raceT: session?.p?.race.t ?? session?.race?.t, course: session?.key, time: session?.time, mode: session?.p?.race.mode ?? session?.race?.mode, roster: session?.roster,
     me: session?.me && (({ s, x, vx, effort, steer, whips, stamina, done, rank, heart, happy, near, tired, max }) => ({ s, x, vx, effort, steer, whips, stamina, done, rank, heart, happy, near, tired, max }))(session.me), info: view.info, size: { w: view.w, h: view.h },
     cup, photo: photo && { phase: photo.phase, pair: [photo.shot.first, photo.shot.second], place: photo.shot.place, margin: photo.shot.margin, line: photo.line, box: photo.box }, sound: sound.state(), bubble: run?.said ?? '', coach: coach ? run?.key ?? null : undefined, coaching: !!coach, report: session?.report, railGap: session?.me && screen === 'race' && !view.dead ? view.railGap(session.me) : null }),
