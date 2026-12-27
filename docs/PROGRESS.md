@@ -26,6 +26,18 @@
 
 Measured in the last version 2 run: on Happy Valley 1200 m and 1650 m, own horse 99% within 0.26 m and rivals within 0.38 m at 60 to 90 ms one-way delay; own horse within 0.69 m at 150 to 210 ms; about 10.7 KB/s to each phone; at most 134 draw calls and 0.87 million triangles on any home straight, replay, photo or podium (limits 160 and 1.2 million).
 
+## Version 4: the jockey career (27 December 2026)
+
+Built on the branch `jockey-career` as the owner approved it. Rules, reasons and what differs from the drawings: `docs/SPEC-4.md`.
+
+**Looked at in screenshots:** the career page, the screen after a race and the new rank at 390x844, 375x667, 320x568 and 844x390, in both languages; the two big-screen pictures at 1280x720, with four and with six people; the four earned patterns from the side and from behind; the gold cloth in the race.
+
+**Proven by tests:** two of the family and a guest; alone nothing counts; one of the family with a guest; a phone that drops in mid-race and comes back; a cup; a new month and a new champion; no names in what the server keeps; a phone that has forgotten everything gets its career back; the careers are still there after the server restarts; race results unchanged.
+
+**A fault found on the way, also in the version that is live: an empty picture for a moment on a slower phone.** A phone that struggles lowers its picture quality, up to five times. It did so just after drawing, and a change of size wipes the picture, so the phone showed only the background until the next one. In 56 screenshots of races on this slow machine 2 were empty; with the change made before drawing instead, none of 56. (`draw` in `src/client/view.js`.)
+
+**Not tested:** on real phones or a real television; how it feels over a month; whether the steps of the ladder suit how often this family races.
+
 ## Cameras that were cut off (26 December 2026)
 
 The owner, on a television: "a screen was stuck in a prior camera angle for half a second while it was flickering". Found and filmed here, on the branch `camera-cuts`:

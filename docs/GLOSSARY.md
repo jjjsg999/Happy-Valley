@@ -117,5 +117,17 @@ Version 3: jackets, spectators and the caller. What the caller *says* is not her
 | Cantonese / English / Off | 粵語 / 英語 / 關 |
 | To hear the caller, open this page in Microsoft Edge. | 用 Microsoft Edge 開啟此頁，即可聽到評述。 |
 | Three quarters of a length / Length / Length and a half / Two lengths | 四分三個馬位 / 一個馬位 / 一個半馬位 / 兩個馬位 |
+| My career | 我的騎師生涯 |
+| Champion Jockey | 冠軍騎師 |
+| Apprentice −10 / Apprentice −7 / Apprentice −5 / Senior jockey / Star jockey | 見習騎師 −10 / 見習騎師 −7 / 見習騎師 −5 / 正式騎師 / 星級騎師 |
+| Diamonds / Quarters / Stars / The gold jacket | 菱形 / 四格 / 星星 / 金色彩衣 |
+| races / wins / in the first three | 場次 / 頭馬 / 上名率 |
+| Trophies | 獎座 |
+| Won a cup / First win / Won by a nose / Came from behind | 盃賽冠軍 / 首場頭馬 / 鼻位險勝 / 後來居上 |
+| Win with all three types / Win in Expert / Win a cup of five | 三種馬都跑出頭馬 / 專家模式頭馬 / 五場盃賽冠軍 |
+| You ride from the front / You ride with patience / You ride close to the pace | 你喜歡領放 / 你騎得有耐性 / 你貼近前列 |
+| Against the family | 與家人對賽 |
+| New trophy / Your career / Wear it / Not now | 新獎座 / 騎師生涯 / 穿上 / 稍後 |
+| Ride with someone to earn your first points. | 與其他騎師同場出賽，就可以賺取第一分。 |
 
 Horses: 晨星, 翡翠燈籠, 銅壺, 夜渡輪, 幸運梅, 銀鑊, 海港薄霧, 紅封包, 翠竹飛馬, 紙鳶, 龍舟, 炮仗.

@@ -11,7 +11,7 @@ export const RANKS = [{ from: 0, gift: null }, { from: 60, gift: 6 }, { from: 16
 export const rankOf = points => RANKS.findLastIndex(r => points >= r.from);
 export const patternsAt = points => [0, 1, 2, 3, 4, 5, ...RANKS.filter(r => r.gift !== null && points >= r.from).map(r => r.gift)];
 export const TROPHIES = ['champion', 'cup', 'first', 'nose', 'behind', 'valley1200', 'shatin1600', 'valley1650', 'shatin1000', 'styles', 'expert', 'cup5'];
-export const BEHIND = 15; // metres behind the leader at the sprint sign, about six lengths, for the trophy for coming from behind. In 1,000 simulated races with four people somebody did it in one of eight; nobody ever came from last
+export const BEHIND = 15; // metres behind the leader at the sprint sign, about six lengths, for the trophy for coming from behind. In 640 simulated races with four people somebody did it in one of eight; in 1,000 nobody ever won from last
 const WAITS = 8;          // metres behind the leader at the sign that count as waiting
 
 // ---- one career. Only counts, so that two parts of it can simply be added up ----

@@ -16,3 +16,6 @@ Every later push to `main` updates the game. Preview addresses for other branche
 The free plan includes 100,000 Durable Object requests and 13,000 GB-seconds a day. By our estimate that is far more than family use: at the usual 128 MB per room, roughly 28 hours of racing a day. If a limit is reached, rooms stop until 00:00 UTC; nothing is charged. *Ride alone* does not use rooms.
 
 Sources: [Git builds](https://developers.cloudflare.com/workers/ci-cd/builds/), [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/), [preview addresses](https://developers.cloudflare.com/changelog/post/2025-07-23-workers-preview-urls/)
+
+## What the server keeps
+Since version 4 a group's room keeps its careers in the Durable Object's storage (`docs/SPEC-4.md`): numbers only, a few kilobytes for a family. It was already declared with storage, so `wrangler.jsonc` did not change and Cloudflare can still roll back to an older version. An older version does not look at the careers; they are there again when the newer one is back.

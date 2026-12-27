@@ -18,8 +18,9 @@ A computer, usually a laptop connected to a television, that only watches, so th
 | Cup, between races | The next course, the programme, who has picked (never what), and the time left |
 | Race, **TV view** | As Hong Kong race broadcasts film it: the starting gate, the jump, wide and close pictures from inside the track, the last bend, head-on (only where the straight is long enough: Sha Tin), then one camera high in the stands. Every camera stays on for at least three seconds. That camera stops with the line, the winning post and the arch in the middle while every horse runs past. Race time, section times, a map and the running order. No words over the last 70 m |
 | Race, **Split screen** | Every rider's own view with place, Stamina and Heart. With one or three riders the spare space shows the TV view |
+| Before a race, if last month's champion rides in it | **The champion**: their horse in its gold number cloth, with their points and wins of that month, for four seconds. Only for a group's own race (`docs/SPEC-4.md`) |
 | Close finish | The slow-motion replay, then the photo, as on the phones |
-| After | The result, then in a cup the standings, the podium and the final standings |
+| After | The result, then in a cup the standings, the podium and the final standings. In a group's own race, after each of these, **the family's table for the month** |
 
 All words on the screen are in English and Chinese together. The white line across the turf is drawn here, as on television; on the phones it is still only in the photo.
 
